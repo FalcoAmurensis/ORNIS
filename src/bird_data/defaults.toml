@@ -1,0 +1,39 @@
+[license]
+version = "1"
+photo = ["cc0", "cc-by"]
+local = ["owned", "permitted"]
+
+[quality]
+version = "1"
+min_side = 96
+min_blur = 8.0
+min_exposure = 0.02
+max_exposure = 0.98
+phash_distance = 4
+max_pixels = 32000000
+
+[http]
+timeout = 15
+max_bytes = 20000000
+interval = 1.1
+attempts = 3
+size = "large"
+
+[dataset]
+image_input = "auto"
+seed = 42
+ratios = [0.70, 0.15, 0.15]
+target = 500
+lineage = "seoul-yard"
+sources = []
+regions = []
+domains = []
+max_per_group = 0
+[dataset.targets]
+other_bird = 1500
+empty = 1000
+non_bird = 1000
+
+[detector]
+device = "auto"
+batch_size = 8

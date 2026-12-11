@@ -1,0 +1,17 @@
+[
+  {
+    "index": 0,
+    "species_id": "birdcam:tree_sparrow",
+    "name": "참새"
+  },
+  {
+    "index": 1,
+    "species_id": "birdcam:brown_eared_bulbul",
+    "name": "직박구리"
+  },
+  {
+    "index": 2,
+    "species_id": "birdcam:japanese_tit",
+    "name": "박새"
+  }
+]

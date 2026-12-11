@@ -1,0 +1,42 @@
+[device]
+id = "birdcam-demo"
+
+[capture]
+source = "synthetic"
+sample_fps = 2
+frame_count = 18
+realtime = false
+eof = "stop"
+
+[detector]
+model_package = "../../Model/examples/birdcam-models/detector/mock-detector/1.0.0"
+confidence_threshold = 0.5
+
+[classifier]
+model_package = "../../Model/examples/birdcam-models/classifier/mock-classifier/1.0.0"
+confidence_threshold = 0.7
+top_k = 5
+
+[observation]
+min_duration_sec = 1
+lost_timeout_sec = 2
+iou_threshold = 0.3
+
+[storage]
+database = "../../edge_data/observations.db"
+images = "../../edge_data/images"
+
+[sync]
+enabled = true
+server_url = "http://127.0.0.1:8000"
+timeout_sec = 3
+retry_interval_sec = 3
+heartbeat_interval_sec = 5
+
+[deployment]
+enabled = true
+poll_interval_sec = 3
+cache = "../../edge_data/model_cache"
+
+[runtime]
+device = "cpu"

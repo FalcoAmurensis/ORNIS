@@ -1,0 +1,42 @@
+[device]
+id = "birdcam-tx2-local"
+
+[capture]
+source = "synthetic"
+width = 1280
+height = 720
+sample_fps = 2
+eof = "loop"
+realtime = true
+
+[detector]
+model_id = "bird-detect-v0"
+version = "2.0.0"
+backend = "tensorrt"
+
+[classifier]
+model_id = "birdcam-b0"
+version = "2.0.0"
+backend = "tensorrt"
+confidence_threshold = 0.7
+
+[runtime]
+device = "tensorrt"
+tensorrt_precision = "fp16"
+tensorrt_workspace_mib = 256
+tensorrt_build_on_load = true
+
+[deployment]
+enabled = false
+activation_mode = "unload_first"
+cache = "/var/cache/birdcam/models"
+
+[registry]
+root = "/models"
+
+[sync]
+enabled = false
+
+[storage]
+database = "/var/lib/birdcam/observations.db"
+images = "/var/lib/birdcam/images"

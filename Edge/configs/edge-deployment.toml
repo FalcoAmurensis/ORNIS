@@ -1,0 +1,32 @@
+# Linux Edge. Mount the exported packages at /models and storage at /data.
+[device]
+id = "birdcam-01"
+[capture]
+source = "webcam:0"
+sample_fps = 2
+retry_interval_sec = 3
+max_retries = -1
+[detector]
+model_package = "/models/detector/bird-detect-v0/0.1.0"
+[classifier]
+model_package = "/models/classifier/birdcam-b0/1.0.0"
+confidence_threshold = 0.7
+top_k = 5
+[observation]
+min_duration_sec = 1
+lost_timeout_sec = 5
+iou_threshold = 0.3
+[storage]
+database = "/data/observations.db"
+images = "/data/images"
+[sync]
+enabled = true
+server_url = "http://server:8000"
+timeout_sec = 10
+retry_interval_sec = 10
+[deployment]
+enabled = true
+poll_interval_sec = 10
+cache = "/data/model_cache"
+[runtime]
+device = "auto"

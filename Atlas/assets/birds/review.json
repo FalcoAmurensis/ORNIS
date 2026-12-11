@@ -1,0 +1,302 @@
+{
+  "tree_sparrow": {
+    "visual": "통과",
+    "notes": "밤색 머리와 검은 뺨점, 짧은 종자 부리를 확인했다. 숙인 머리와 벌린 날개의 끝이 모두 프레임에 들어간다.",
+    "automatic": "통과",
+    "rgba_sha256": "cf95c9c97aec090ba789cd722e36245da3ca6c106c5f0e36ad76ffca67dfd1f9"
+  },
+  "brown_eared_bulbul": {
+    "visual": "통과",
+    "notes": "초상화의 갈색 귀깃과 세로 가슴 무늬, 월드의 가느다란 부리와 긴 꼬리를 확인했다. 고개 숙이기와 깃 손질 자세가 구별된다.",
+    "automatic": "통과",
+    "rgba_sha256": "f7447120a86bb82517c72f4c9a2cc98ee8385752881dbf2ca5dc2360bc2a2f50"
+  },
+  "japanese_tit": {
+    "visual": "통과",
+    "notes": "검은 가슴줄·모자와 흰 뺨, 올리브빛 등이 남는다. 지상 발과 네 비행 자세의 위치를 확인했다.",
+    "automatic": "통과",
+    "rgba_sha256": "74d61f9e464293cc590de23ffc2b9a209251d26886ee570d4c464cbce18422e2"
+  },
+  "oriental_magpie": {
+    "visual": "통과",
+    "notes": "어깨와 배의 흰 반점, 검은 가슴과 가늘게 뻗는 긴 꼬리를 확인했다. 비행 때 좌측 꼬리와 흰 날개깃이 잘리지 않는다.",
+    "automatic": "통과",
+    "rgba_sha256": "f97f04a5dd04b69d46e7e1cc4a621ac5a0b81b6a9280217f36a91b0a80a8cc7c"
+  },
+  "oriental_turtle_dove": {
+    "visual": "통과",
+    "notes": "목 옆의 흑백 줄, 황갈색 테두리의 비늘형 날개깃을 확인했다. 음수와 비행 자세에서도 몸통 비율이 유지된다.",
+    "automatic": "통과",
+    "rgba_sha256": "a2a6ed750f30ab8ebc56070a5c22315e5ab4c21892f09598a5dbb3123253767b"
+  },
+  "feral_pigeon": {
+    "visual": "통과",
+    "notes": "회색 깃과 접힌 날개의 짙은 두 줄, 초상화의 녹색·자주색 목 광택이 보인다. 정면 하향 자세와 비행을 확인했다.",
+    "automatic": "통과",
+    "rgba_sha256": "c4050d29c4530a1277cfdbf7ec6c03d8b97676aea9e5120f05a513bb8631a0e5"
+  },
+  "daurian_redstart": {
+    "visual": "통과",
+    "notes": "은회색 정수리, 주황색 꼬리와 가슴, 흰 날개 반점이 동작 사이에 이어진다.",
+    "automatic": "통과",
+    "rgba_sha256": "f83464aa534093d2cfc277370ff1617769cb47fc298a092f5822fc6d1f0d2da3"
+  },
+  "varied_tit": {
+    "visual": "통과",
+    "notes": "크림색 뺨과 적갈색 가슴, 푸른 회색 날개가 분리된다. 수면과 세 차례 깃 손질에서도 머리 위치가 읽힌다.",
+    "automatic": "통과",
+    "rgba_sha256": "fe2363c1f2cc74e8c3fde06f01a68da5af31a55aa91e97b67d61403ba70139ca"
+  },
+  "marsh_tit": {
+    "visual": "통과",
+    "notes": "자그마한 검은 턱점과 담갈색 등이 박새와 구별된다. 걷기, 음수, 수면 동작에서 옅은 가슴 윤곽을 확인했다.",
+    "automatic": "통과",
+    "rgba_sha256": "ceee32cbc75ce45af16ce00c05dc8d46452ac000926e1a73e5d29b35ed653c71"
+  },
+  "azure_winged_magpie": {
+    "visual": "통과",
+    "notes": "검은 모자와 연푸른 날개·긴 꼬리를 확인했다. 두 날개를 편 자세에서도 꼬리 끝이 들어간다.",
+    "automatic": "통과",
+    "rgba_sha256": "75441edec96532db7de45ed70f96e75a6c166cb1792379b5096104eb45e35405"
+  },
+  "vinous_throated_parrotbill": {
+    "visual": "통과",
+    "notes": "계피색 정수리와 짧고 둥근 부리를 확인했다. 꼬리깃을 1.65배 늘리고 지상 자세에서 꼬리 끝을 들어 실제 참조 사진의 실루엣에 맞췄다.",
+    "automatic": "통과",
+    "rgba_sha256": "c8af265de26faf85c05680900601738e28840a7ffd1c6c4dc4ab11ccd7150f38"
+  },
+  "long_tailed_tit": {
+    "visual": "통과",
+    "notes": "기본자세 꼬리가 짧게 보여 19개 월드 자세의 가는 꼬리깃을 1.5배 연장한 뒤 재검수했다. 흰 얼굴·검은 머리선과 긴 꼬리 실루엣이 함께 보인다.",
+    "automatic": "통과",
+    "rgba_sha256": "503b7282bd2ba55b74b14917a18072ba048cff3a3f76e6fda7f4ff57f7cb2214"
+  },
+  "large_billed_crow": {
+    "visual": "통과",
+    "notes": "육중한 목과 두터운 부리 윗선, 검은 깃의 청빛 명암을 확인했다. 날개를 편 네 프레임의 깃끝이 온전하다.",
+    "automatic": "통과",
+    "rgba_sha256": "b4e3ef5b8795dc990966f6dadf4f76b028d67a4339951f0b2a48bbc21dce2997"
+  },
+  "eurasian_nuthatch": {
+    "visual": "통과",
+    "notes": "눈을 가로지르는 검은 선, 청회색 등과 등황색 옆구리가 보인다. 앞으로 뻗은 가는 부리와 짧은 꼬리가 유지된다.",
+    "automatic": "통과",
+    "rgba_sha256": "4527217f6d83261d9882f1ed4692c04f1a649a809798ffd80809314bda15edda"
+  },
+  "oriental_greenfinch": {
+    "visual": "통과",
+    "notes": "육중한 씨앗 부리와 녹갈색 몸, 샛노란 날개 가장자리를 확인했다. 비행 시 노란 깃판이 특히 선명하다.",
+    "automatic": "통과",
+    "rgba_sha256": "c2b67dc01d696bd04e4a5182b9a6239299f7a5130d94993ee3565f61f9a4e0af"
+  },
+  "coal_tit": {
+    "visual": "통과",
+    "notes": "뒤통수의 밝은 점과 날개의 두 흰 띠, 작은 체격을 확인했다. 밝은 뺨은 음수와 수면 자세에서도 분리된다.",
+    "automatic": "통과",
+    "rgba_sha256": "7203c428e6d377cbe52ce13bbc3e34bfbec06518c07985630300b1fb125a4a9b"
+  },
+  "japanese_pygmy_woodpecker": {
+    "visual": "통과",
+    "notes": "갈색 머리, 긴 흰 뺨선, 어두운 날개 가로줄을 확인했다. 작은 체구의 등 패턴이 접힌 자세와 펼친 자세 모두 읽힌다.",
+    "automatic": "통과",
+    "rgba_sha256": "2b9ad8db83f73671ec4a8dcf7db23cf508a6f98a1b976555241d280f3d331584"
+  },
+  "eurasian_jay": {
+    "visual": "통과",
+    "notes": "분홍빛 갈색 몸과 검은 수염선, 어깨의 푸른 줄무늬가 보인다. 비행 시 흰 날개 패치와 청색 덮깃이 구별된다.",
+    "automatic": "통과",
+    "rgba_sha256": "b1d6821af02da508d507cec92fef502d639cb826689f8e99520309529d10acea"
+  },
+  "brambling": {
+    "visual": "통과",
+    "notes": "검푸른 머리, 주황색 어깨와 가슴, 밝은 배를 확인했다. 고개 숙이기와 날갯짓에서도 날개 띠가 유지된다.",
+    "automatic": "통과",
+    "rgba_sha256": "3e75a050cb3fe5d0f2d26bdf5674a89b5398f27d9f1a49d63c21dafa5f24c0f6"
+  },
+  "yellow_throated_bunting": {
+    "visual": "통과",
+    "notes": "검은 관우, 노란 눈썹과 목, 흰 가슴을 확인했다. 원본의 노란색 3단계를 48px 팔레트에 확보하여 작게 보아도 노란 턱이 남는다.",
+    "automatic": "통과",
+    "rgba_sha256": "b6f3d2c93cdbdf3b33463f90a57297d2a74ec6e1a945ec11dd2091d88b904194"
+  },
+  "warbling_white_eye": {
+    "visual": "통과",
+    "notes": "작은 황록색 몸과 하얀 눈테가 초상화에 뚜렷하다. 지상 자세에서 발 기준과 가느다란 부리 방향을 확인했다.",
+    "automatic": "통과",
+    "rgba_sha256": "9c51e6cd059514539f9658ef0df136c69631589a62f03f4609b39e39e5bbfef9"
+  },
+  "carrion_crow": {
+    "visual": "통과",
+    "notes": "완만한 이마와 길고 얇은 부리가 큰부리까마귀와 구별된다. 검은 날개깃의 명암과 비행 네 자세를 확인했다.",
+    "automatic": "통과",
+    "rgba_sha256": "1f6e4124cda89b81082ee159a43f71b1974abb0de94019352e53cdeba7b306bb"
+  },
+  "great_spotted_woodpecker": {
+    "visual": "통과",
+    "notes": "검은 정수리와 뒤통수 붉은 점, 흰 어깨판, 아래꼬리의 적색을 확인했다. 숙일 때와 날개를 벌릴 때도 식별 무늬가 남는다.",
+    "automatic": "통과",
+    "rgba_sha256": "f0c8fc48acaab5e5d369302c7096898f85766b2455303914a92ca2fe0ede59b5"
+  },
+  "gray_headed_woodpecker": {
+    "visual": "통과",
+    "notes": "회색 뺨과 가는 수염선, 작은 붉은 이마 점, 올리브색 등이 보인다. 유사한 크기의 오색딱다구리류와 색·두부 형태가 다르다.",
+    "automatic": "통과",
+    "rgba_sha256": "2fa6dda680388e285a6a6c9b86baf3e8a7be9dcd338a5956d7714ec12eb57023"
+  },
+  "white_backed_woodpecker": {
+    "visual": "통과",
+    "notes": "붉은 정수리와 검은 뺨선, 가슴 옆 세로 얼룩, 접힌 날개의 흑백 줄을 확인했다. 펼친 날개에서도 흰색 띠가 보인다.",
+    "automatic": "통과",
+    "rgba_sha256": "7fe59c6f713619ac6d9a94e878a57e0126ee9fecee49fe025b29f5502c06d4ef"
+  },
+  "ring_necked_pheasant": {
+    "visual": "통과",
+    "notes": "초록 목과 흰 목테, 구릿빛 등·붉은 눈 주위 피부를 확인했다. 꼬리깃을 1.7배 연장하고 분리된 끝 픽셀 3개를 정리했다.",
+    "automatic": "통과",
+    "rgba_sha256": "4213be0dab775380deb39d6397107fcadb297046acc51b8c2f62917e928774af"
+  },
+  "white_cheeked_starling": {
+    "visual": "통과",
+    "notes": "각진 검은 머리의 흰 귀깃과 주황색 다리·부리가 보인다. 음수와 깃 손질에서 머리와 몸의 위치가 읽힌다.",
+    "automatic": "통과",
+    "rgba_sha256": "e0a088c7906bccc27c6a41fef8021ca2680f30e1e4d7a579ec131a631d8ff158"
+  },
+  "bull_headed_shrike": {
+    "visual": "통과",
+    "notes": "밤색 정수리와 짙은 눈가리개, 회색 날개와 흰 날개 반점이 뚜렷하다. 이동·음수·날갯짓에서 긴 꼬리 끝이 보인다.",
+    "automatic": "통과",
+    "rgba_sha256": "dc00faa958743920cc9286fca531d0b137f7c2c170b31c909482fefa57efcb45"
+  },
+  "pale_thrush": {
+    "visual": "통과",
+    "notes": "회갈색 머리와 무늬 없는 흰 가슴·배의 경계가 보인다. 보행과 숙인 자세, 펼친 날개에서 길쭉한 지빠귀 비율을 확인했다.",
+    "automatic": "통과",
+    "rgba_sha256": "20e872171774701ee503c460c700d91600abf06ac904af5ef29999988f5c8011"
+  },
+  "naumanns_thrush": {
+    "visual": "통과",
+    "notes": "담갈색 눈썹과 짙은 뺨, 옆구리의 적갈색 얼룩이 보인다. 흰배지빠귀의 무늬 없는 아랫면과 달리 음수·비행 자세에서도 가슴 반점이 남는다.",
+    "automatic": "통과",
+    "rgba_sha256": "05631eadfcd6a2d3572cfeced855593cb57297fcd83462ca6d168d018e7699b3"
+  },
+  "dusky_thrush": {
+    "visual": "통과",
+    "notes": "흰 눈썹과 검은 귀깃, 적갈색 날개가 남는다. 가슴 반점은 1×에서 합쳐지며 초상화에서 선명하다.",
+    "automatic": "통과",
+    "rgba_sha256": "888c26651443c8dd16c5e5b88bde6e6fd08296e9ce164628353b504ddc9a560b"
+  },
+  "gray_backed_thrush": {
+    "visual": "통과",
+    "notes": "회색 머리와 등, 주황빛 옆구리와 흰 배의 경계가 물 마시기 및 비행에서도 보인다.",
+    "automatic": "통과",
+    "rgba_sha256": "6d149446279dc2991d16bf32f12981f9decc0b6add99b3b95726533d467aec4f"
+  },
+  "whites_thrush": {
+    "visual": "통과",
+    "notes": "황갈색 윗면과 아랫면의 초승달 무늬가 원본 사진과 일치하고, 고개를 숙여도 비늘무늬가 남는다.",
+    "automatic": "통과",
+    "rgba_sha256": "3273866bc8f7e6c99dc77f6a38ebc33b4b85a6bce386f31feedf5a3fd71cbba8"
+  },
+  "chinese_grosbeak": {
+    "visual": "통과",
+    "notes": "월드 팔레트 보정 후 검은 머리 끝의 노란 부리가 걷기·음수·비행에서도 구별된다. 초상화는 밝은 황갈색으로 표현됐다.",
+    "automatic": "통과",
+    "rgba_sha256": "aa0c15e3ea44bd8758020d3555543862169fd7c2e86a169ef6b59aa8033da77c"
+  },
+  "hawfinch": {
+    "visual": "통과",
+    "notes": "밤색 정수리, 회색 뒷목, 검은 턱과 굵은 잿빛 부리가 밀화부리와 뚜렷이 구분된다.",
+    "automatic": "통과",
+    "rgba_sha256": "a56b6ffdc7c05f6194f8708167f5eb41c3e3fa90ff8cd7665bf287f07f653ff2"
+  },
+  "rustic_bunting": {
+    "visual": "통과",
+    "notes": "흰 눈썹·검은 뺨, 가슴의 밤색 띠와 옆구리 줄무늬가 보인다. 숙이는 자세에서도 등줄과 뺨 테두리가 유지된다.",
+    "automatic": "통과",
+    "rgba_sha256": "f10879320cf47bee324a07cadad01b933cc79f82fdf20ac9bc3bded8c150e741"
+  },
+  "meadow_bunting": {
+    "visual": "통과",
+    "notes": "밝은 얼굴의 검은 눈선·턱선, 줄무늬가 적은 적갈색 가슴이 쑥새와 구분된다.",
+    "automatic": "통과",
+    "rgba_sha256": "aeb659d437819840b99328fbe7e50ff2f4348c4e363c488e221abaf0e30a54b5"
+  },
+  "black_faced_bunting": {
+    "visual": "통과",
+    "notes": "대표 수컷의 올리브빛 머리와 검은 얼굴, 누런 배의 세로줄이 촉새 식별 특징을 보여 준다.",
+    "automatic": "통과",
+    "rgba_sha256": "34a8ecba790608eb72d4fb1dcd27d67948b1d66b480fd74744558ce1915cecb9"
+  },
+  "eurasian_wren": {
+    "visual": "통과",
+    "notes": "작고 둥근 몸, 치켜든 짧은 꼬리와 가는 부리가 서거나 몸을 숙일 때도 유지된다.",
+    "automatic": "통과",
+    "rgba_sha256": "cbc63cc50df93fe48b630c4ae5a0f83cf1b4fd62a03555579a4376d55415ae1f"
+  },
+  "goldcrest": {
+    "visual": "통과",
+    "notes": "작은 체격과 검은 테두리 안의 노란 정수리가 구분된다. 월드 색 보정 뒤 음수·이동·비행에서도 노란 점이 보이며 초상화는 올리브색 뒷목을 유지한다.",
+    "automatic": "통과",
+    "rgba_sha256": "e5efea3750a971ebfac4a83babeee3b236d22b839ac8e892f16634941c9b550f"
+  },
+  "yellow_browed_warbler": {
+    "visual": "통과",
+    "notes": "옅은 황록색 눈썹과 두 줄의 날개띠가 보인다. 작은 월드에서는 산솔새와 비교할 때 날개띠를 확인하는 편이 쉽다.",
+    "automatic": "통과",
+    "rgba_sha256": "5ab7ea284d9a8d89fecb1002393305027aa451aad5fcf3653691732c026b80f3"
+  },
+  "eastern_crowned_warbler": {
+    "visual": "통과",
+    "notes": "길고 옅은 눈썹선, 올리브색 등과 흰 아랫면이 보인다. 정수리 줄은 초상화에서 확인하기 쉽다.",
+    "automatic": "통과",
+    "rgba_sha256": "17e7d6286ee4bf54a6b2ac81c59e370e43468dcdf63d8ab683fd6099fc95fc0c"
+  },
+  "barn_swallow": {
+    "visual": "통과",
+    "notes": "알파 보정 후 두 꼬리깃이 기본 자세와 이동에서 이어지며 갈라진 끝이 보인다. 적갈색 이마·턱, 남청색 등이 비행에서도 유지된다.",
+    "automatic": "통과",
+    "rgba_sha256": "3d18be178bfcb5112cfc3fc697c5f88280e55c3e2470265fed2b5a4770c91e46"
+  },
+  "black_naped_oriole": {
+    "visual": "통과",
+    "notes": "밝은 노란 몸, 눈 뒤로 이어지는 검은 띠와 검은 날개가 지도 배율에서도 식별된다.",
+    "automatic": "통과",
+    "rgba_sha256": "f2057583637d4b452b0cf2222d132ed06e36036feb088790a4449cf6f165ed19"
+  },
+  "oriental_dollarbird": {
+    "visual": "통과",
+    "notes": "어두운 머리와 두툼한 붉은 부리, 청록색 몸과 비행 때 드러나는 밝은 날개 반점이 확인된다.",
+    "automatic": "통과",
+    "rgba_sha256": "31cfabd44be22f9ec25f89476f19d679d17dc55d837ed0ff330bb638ffcc78e9"
+  },
+  "eurasian_kestrel": {
+    "visual": "통과",
+    "notes": "수컷의 회색 머리, 검은 뺨줄, 적갈색 등에 난 점무늬, 굽은 부리와 긴 꼬리가 보인다.",
+    "automatic": "통과",
+    "rgba_sha256": "c6b10482d98ca8eaf3f6386cf6e952756a3eae96d3855d6014f5865c4c308634"
+  },
+  "white_wagtail": {
+    "visual": "통과",
+    "notes": "흰 얼굴과 검은 턱받이, 회색 등과 긴 꼬리, 가는 다리가 자세를 바꿔도 유지된다.",
+    "automatic": "통과",
+    "rgba_sha256": "bb1cdc35931feb9f1fff036c568a363f9ee04abc5df714a299051da1eba73ede"
+  },
+  "common_kingfisher": {
+    "visual": "통과",
+    "notes": "길고 직선인 부리, 짧은 꼬리, 푸른 등과 주황색 가슴 및 흰 목무늬가 사진과 일치한다.",
+    "automatic": "통과",
+    "rgba_sha256": "629d4f85d765f7d22bfabd7fdca9e6e0554af84eeceb605ab1d416d7f5d0eaf0"
+  },
+  "eastern_spot_billed_duck": {
+    "visual": "통과",
+    "notes": "색 보정 후 검은 부리 끝의 노란 반점이 기본·이동·음수 자세와 초상화에 남는다. 어두운 눈선과 전반적인 갈색 깃이 사진과 대응한다.",
+    "automatic": "통과",
+    "rgba_sha256": "b070cdd654b7ee1399a9b75da927925d43b0b768330a55a540f339fe5ba470df"
+  },
+  "mallard": {
+    "visual": "통과",
+    "notes": "대표 수컷의 녹색 머리, 흰 목고리, 밤색 가슴, 회색 몸과 넓은 부리가 일관된다. 예시 사진에는 암컷·비번식깃도 포함된다.",
+    "automatic": "통과",
+    "rgba_sha256": "9314a66228c2690ec96bc17f687c509c7e0c0d4568f0d01d7e5c990013f9fa88"
+  }
+}

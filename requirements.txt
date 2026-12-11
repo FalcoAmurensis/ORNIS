@@ -1,0 +1,11 @@
+# Locked build, runtime and test dependencies for Python 3.11
+setuptools==80.9.0
+wheel==0.48.0
+pillow==13.0.0
+numpy==2.4.6
+pytest==9.2.0
+colorama==0.4.6 ; sys_platform == "win32"
+iniconfig==2.3.1
+packaging==26.4
+pluggy==1.7.0
+Pygments==2.21.0

@@ -1,0 +1,22 @@
+{
+  "template": {
+    "name": "birdcam-advanced-kd-50-s42",
+    "image": "${IMAGE_DIGEST}",
+    "registry": "${REGISTRY_AUTH_ID}",
+    "category": "NVIDIA",
+    "disk": 65,
+    "serverless": false,
+    "public": false,
+    "startSsh": false,
+    "startJupyter": false,
+    "env": {"BIRDCAM_AUTO_TERMINATE": "0"}
+  },
+  "pod": {
+    "name": "birdcam-advanced-kd-50-s42",
+    "templateId": "${TEMPLATE_ID}",
+    "cloud": "SECURE",
+    "gpu": {"id": "NVIDIA GeForce RTX 4090", "count": 1},
+    "dataCenterIds": ["EU-RO-1"],
+    "mounts": {"network": [{"volumeId": "oiz6kofny6", "path": "/workspace"}]}
+  }
+}

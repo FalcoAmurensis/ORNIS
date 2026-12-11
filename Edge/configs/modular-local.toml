@@ -1,0 +1,42 @@
+# Local inference example using both artifacts in one classifier package.
+[device]
+id = "birdcam-local"
+
+[capture]
+source = "synthetic"
+sample_fps = 2
+
+[registry]
+root = "../../models"
+
+[detector]
+model_id = "bird-detect-v0"
+version = "2.0.0"
+backend = "onnxruntime"
+device = "cpu"
+precision = "fp32"
+
+[classifier]
+model_id = "birdcam-b0"
+version = "2.0.0"
+backend = "pytorch"
+device = "auto"
+precision = "fp32"
+confidence_threshold = 0.7
+top_k = 5
+
+[inference]
+batch_size = 1
+warmup_iterations = 3
+allow_fallback = false
+
+[deployment]
+enabled = false
+bootstrap = "local"
+
+[sync]
+enabled = false
+
+[storage]
+database = "../../edge_data/modular-local/observations.db"
+images = "../../edge_data/modular-local/images"

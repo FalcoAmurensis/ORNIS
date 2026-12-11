@@ -1,0 +1,4359 @@
+{
+  "schemaVersion": 1,
+  "seasons": [
+    "spring",
+    "summer",
+    "autumn",
+    "winter"
+  ],
+  "atlas": "atlas.png",
+  "atlasSize": [
+    512,
+    512
+  ],
+  "assets": {
+    "short_grass": {
+      "label": "짧은 풀밭",
+      "category": "바닥",
+      "size": [
+        16,
+        16
+      ],
+      "placement": "지면 브러시",
+      "priority": "우선",
+      "descriptions": {
+        "spring": "연두 새순과 빈 땅",
+        "summer": "짙은 초록과 그늘",
+        "autumn": "색 바랜 초록과 마른 끝",
+        "winter": "누운 풀·부분 적설"
+      },
+      "visibility": {
+        "spring": "shown",
+        "summer": "shown",
+        "autumn": "shown",
+        "winter": "shown"
+      },
+      "species": [
+        3,
+        4,
+        12,
+        14,
+        21,
+        23,
+        25,
+        26,
+        29,
+        30,
+        36,
+        45,
+        46
+      ],
+      "sheet": "sprites/short_grass.png",
+      "anchor": [
+        0,
+        0
+      ],
+      "source": "source/short_grass.png",
+      "sourceSha256": "5f2f1180d4d8c7597e149958e22436aed4f2e5aa602347f78b784408d53be716",
+      "recipeSha256": "ead2073288dc8e78abbbe328d8f79f98daf8e741952f0ef5578f5b409ac8745b",
+      "bounds": {
+        "spring": [
+          0,
+          0,
+          16,
+          16
+        ],
+        "summer": [
+          0,
+          0,
+          16,
+          16
+        ],
+        "autumn": [
+          0,
+          0,
+          16,
+          16
+        ],
+        "winter": [
+          0,
+          0,
+          16,
+          16
+        ]
+      },
+      "frames": {
+        "spring": [
+          217,
+          321,
+          16,
+          16
+        ],
+        "summer": [
+          235,
+          321,
+          16,
+          16
+        ],
+        "autumn": [
+          217,
+          339,
+          16,
+          16
+        ],
+        "winter": [
+          235,
+          339,
+          16,
+          16
+        ]
+      }
+    },
+    "leaf_litter": {
+      "label": "낙엽 쌓인 숲 바닥",
+      "category": "바닥",
+      "size": [
+        16,
+        16
+      ],
+      "placement": "지면 브러시",
+      "priority": "우선",
+      "descriptions": {
+        "spring": "묵은 잎 틈의 새순",
+        "summer": "그늘진 갈잎과 젖은 흙",
+        "autumn": "기본 갈잎 위 새 낙엽",
+        "winter": "눌린 낙엽·틈으로 눈"
+      },
+      "visibility": {
+        "spring": "shown",
+        "summer": "shown",
+        "autumn": "shown",
+        "winter": "shown"
+      },
+      "species": [
+        4,
+        7,
+        8,
+        17,
+        18,
+        19,
+        23,
+        28,
+        30,
+        31,
+        32,
+        35,
+        38
+      ],
+      "sheet": "sprites/leaf_litter.png",
+      "anchor": [
+        0,
+        0
+      ],
+      "source": "source/leaf_litter.png",
+      "sourceSha256": "a0259c1f26df6babbe15b6be2e9c60c3dd1d6f0225817ed4675c2115909afceb",
+      "recipeSha256": "70957f04d526bf9e95c3bdf31906453e9913a0a5a83b544b5542024e3a75e36f",
+      "bounds": {
+        "spring": [
+          0,
+          0,
+          16,
+          16
+        ],
+        "summer": [
+          0,
+          0,
+          16,
+          16
+        ],
+        "autumn": [
+          0,
+          0,
+          16,
+          16
+        ],
+        "winter": [
+          0,
+          0,
+          16,
+          16
+        ]
+      },
+      "frames": {
+        "spring": [
+          465,
+          285,
+          16,
+          16
+        ],
+        "summer": [
+          483,
+          285,
+          16,
+          16
+        ],
+        "autumn": [
+          465,
+          303,
+          16,
+          16
+        ],
+        "winter": [
+          483,
+          303,
+          16,
+          16
+        ]
+      }
+    },
+    "needle_floor": {
+      "label": "솔잎 깔린 흙",
+      "category": "바닥",
+      "size": [
+        16,
+        16
+      ],
+      "placement": "지면 브러시",
+      "priority": "확장",
+      "descriptions": {
+        "spring": "갈색 솔잎 사이 새순",
+        "summer": "그늘진 적갈색 솔잎",
+        "autumn": "솔잎 일부 새로 겹침",
+        "winter": "솔잎 위 부분 적설"
+      },
+      "visibility": {
+        "spring": "shown",
+        "summer": "shown",
+        "autumn": "shown",
+        "winter": "shown"
+      },
+      "species": [
+        15,
+        22,
+        39
+      ],
+      "sheet": "sprites/needle_floor.png",
+      "anchor": [
+        0,
+        0
+      ],
+      "source": "source/needle_floor.png",
+      "sourceSha256": "c2656765b958fd70e70adcfc5c0183cdcbda0fc7bb6592573af273f2a466960b",
+      "recipeSha256": "89855773582433da31748267bb4ab2c9d1e93428c8f7a6b53d7b27ee18ddec21",
+      "bounds": {
+        "spring": [
+          0,
+          0,
+          16,
+          16
+        ],
+        "summer": [
+          0,
+          0,
+          16,
+          16
+        ],
+        "autumn": [
+          0,
+          0,
+          16,
+          16
+        ],
+        "winter": [
+          0,
+          0,
+          16,
+          16
+        ]
+      },
+      "frames": {
+        "spring": [
+          1,
+          321,
+          16,
+          16
+        ],
+        "summer": [
+          19,
+          321,
+          16,
+          16
+        ],
+        "autumn": [
+          1,
+          339,
+          16,
+          16
+        ],
+        "winter": [
+          19,
+          339,
+          16,
+          16
+        ]
+      }
+    },
+    "bare_soil": {
+      "label": "마당·밭 맨흙",
+      "category": "바닥",
+      "size": [
+        16,
+        16
+      ],
+      "placement": "지면 브러시",
+      "priority": "우선",
+      "descriptions": {
+        "spring": "마른 흙·새 고랑",
+        "summer": "관수 후 짙은 흙 변형",
+        "autumn": "수확 뒤 흙·낟알",
+        "winter": "맨흙 또는 적설"
+      },
+      "visibility": {
+        "spring": "shown",
+        "summer": "shown",
+        "autumn": "shown",
+        "winter": "shown"
+      },
+      "species": [
+        0,
+        4,
+        6,
+        14,
+        18,
+        19,
+        21,
+        25,
+        26,
+        29,
+        30,
+        31,
+        35,
+        36,
+        46
+      ],
+      "sheet": "sprites/bare_soil.png",
+      "anchor": [
+        0,
+        0
+      ],
+      "source": "source/bare_soil.png",
+      "sourceSha256": "82f269ee774d699f69bc0872d3ae94cae49c752eb0e4593c95c95e96c5641919",
+      "recipeSha256": "98d5cb650037afe46cee17ca218d986ce8e7321ef06cbf3c6814e94e3eac3437",
+      "bounds": {
+        "spring": [
+          0,
+          0,
+          16,
+          16
+        ],
+        "summer": [
+          0,
+          0,
+          16,
+          16
+        ],
+        "autumn": [
+          0,
+          0,
+          16,
+          16
+        ],
+        "winter": [
+          0,
+          0,
+          16,
+          16
+        ]
+      },
+      "frames": {
+        "spring": [
+          141,
+          285,
+          16,
+          16
+        ],
+        "summer": [
+          159,
+          285,
+          16,
+          16
+        ],
+        "autumn": [
+          141,
+          303,
+          16,
+          16
+        ],
+        "winter": [
+          159,
+          303,
+          16,
+          16
+        ]
+      }
+    },
+    "paddy": {
+      "label": "논",
+      "category": "바닥",
+      "size": [
+        16,
+        16
+      ],
+      "placement": "지면 브러시",
+      "priority": "우선",
+      "descriptions": {
+        "spring": "물 댄 논·모내기",
+        "summer": "줄이 보이는 초록 벼",
+        "autumn": "누렇게 익은 벼→벤 그루터기",
+        "winter": "마른 그루터기·물 댄 논 선택"
+      },
+      "visibility": {
+        "spring": "shown",
+        "summer": "shown",
+        "autumn": "shown",
+        "winter": "optional"
+      },
+      "species": [
+        0,
+        4,
+        14,
+        18,
+        21,
+        26,
+        29,
+        30,
+        35,
+        37,
+        42,
+        48,
+        49
+      ],
+      "sheet": "sprites/paddy.png",
+      "anchor": [
+        0,
+        0
+      ],
+      "source": "source/paddy.png",
+      "sourceSha256": "4cad866493d83bfe37972d619af25f67b1c24e35bc87ad6fe0c5091f849f487d",
+      "recipeSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "bounds": {
+        "spring": [
+          0,
+          0,
+          16,
+          16
+        ],
+        "summer": [
+          0,
+          0,
+          16,
+          16
+        ],
+        "autumn": [
+          0,
+          0,
+          16,
+          16
+        ],
+        "winter": [
+          0,
+          0,
+          16,
+          16
+        ]
+      },
+      "frames": {
+        "spring": [
+          73,
+          321,
+          16,
+          16
+        ],
+        "summer": [
+          91,
+          321,
+          16,
+          16
+        ],
+        "autumn": [
+          73,
+          339,
+          16,
+          16
+        ],
+        "winter": [
+          91,
+          339,
+          16,
+          16
+        ]
+      }
+    },
+    "stone_paving": {
+      "label": "돌 포장",
+      "category": "바닥",
+      "size": [
+        16,
+        16
+      ],
+      "placement": "지면 브러시",
+      "priority": "우선",
+      "descriptions": {
+        "spring": "포장 틈 새풀",
+        "summer": "유지·젖은 돌 선택",
+        "autumn": "듬성한 낙엽",
+        "winter": "돌 이음매가 드러난 적설"
+      },
+      "visibility": {
+        "spring": "shown",
+        "summer": "optional",
+        "autumn": "shown",
+        "winter": "shown"
+      },
+      "species": [
+        0,
+        5,
+        6,
+        26,
+        46
+      ],
+      "sheet": "sprites/stone_paving.png",
+      "anchor": [
+        0,
+        0
+      ],
+      "source": "source/stone_paving.png",
+      "sourceSha256": "e253eec81ee907b0a01235d740396693d820b3de89045aa7ccd22f2805c78edf",
+      "recipeSha256": "5d567317ce777b98d0f7f2a2a05d5ecc491426111cc53141ff907875a0b0e5d9",
+      "bounds": {
+        "spring": [
+          0,
+          0,
+          16,
+          16
+        ],
+        "summer": [
+          0,
+          0,
+          16,
+          16
+        ],
+        "autumn": [
+          0,
+          0,
+          16,
+          16
+        ],
+        "winter": [
+          0,
+          0,
+          16,
+          16
+        ]
+      },
+      "frames": {
+        "spring": [
+          253,
+          321,
+          16,
+          16
+        ],
+        "summer": [
+          271,
+          321,
+          16,
+          16
+        ],
+        "autumn": [
+          253,
+          339,
+          16,
+          16
+        ],
+        "winter": [
+          271,
+          339,
+          16,
+          16
+        ]
+      }
+    },
+    "gravel_bar": {
+      "label": "잔자갈 여울턱",
+      "category": "바닥",
+      "size": [
+        16,
+        16
+      ],
+      "placement": "지면 브러시",
+      "priority": "우선",
+      "descriptions": {
+        "spring": "밝은 마른 자갈",
+        "summer": "물에 젖은 어두운 자갈 선택",
+        "autumn": "드문 낙엽",
+        "winter": "자갈 윗면에 부분 적설"
+      },
+      "visibility": {
+        "spring": "shown",
+        "summer": "optional",
+        "autumn": "shown",
+        "winter": "shown"
+      },
+      "species": [
+        46,
+        47
+      ],
+      "sheet": "sprites/gravel_bar.png",
+      "anchor": [
+        0,
+        0
+      ],
+      "source": "source/gravel_bar.png",
+      "sourceSha256": "3024858e7ec0afaf5f196a4eef80e689fdf854de7f47e16e2a9b32959829c81f",
+      "recipeSha256": "fa354199ef862c48a6461150bf696027bf0d37c7d2680e6cbce9b27578eb2f22",
+      "bounds": {
+        "spring": [
+          0,
+          0,
+          16,
+          16
+        ],
+        "summer": [
+          0,
+          0,
+          16,
+          16
+        ],
+        "autumn": [
+          0,
+          0,
+          16,
+          16
+        ],
+        "winter": [
+          0,
+          0,
+          16,
+          16
+        ]
+      },
+      "frames": {
+        "spring": [
+          357,
+          285,
+          16,
+          16
+        ],
+        "summer": [
+          375,
+          285,
+          16,
+          16
+        ],
+        "autumn": [
+          357,
+          303,
+          16,
+          16
+        ],
+        "winter": [
+          375,
+          303,
+          16,
+          16
+        ]
+      }
+    },
+    "wet_mud": {
+      "label": "젖은 진흙",
+      "category": "바닥",
+      "size": [
+        16,
+        16
+      ],
+      "placement": "지면 브러시",
+      "priority": "우선",
+      "descriptions": {
+        "spring": "진흙·얕은 웅덩이",
+        "summer": "젖은 진흙",
+        "autumn": "걷힌 물과 진흙 턱",
+        "winter": "드러난 진흙 또는 가장자리 결빙"
+      },
+      "visibility": {
+        "spring": "shown",
+        "summer": "shown",
+        "autumn": "shown",
+        "winter": "shown"
+      },
+      "species": [
+        32,
+        37,
+        42,
+        46,
+        48,
+        49
+      ],
+      "sheet": "sprites/wet_mud.png",
+      "anchor": [
+        0,
+        0
+      ],
+      "source": "source/wet_mud.png",
+      "sourceSha256": "ac2afa29c71cef1ecd037ab006557a5e64cb5bb50ed8c94b96259ef9efd151c8",
+      "recipeSha256": "9f8e461b89065e39077594ac22c43928f823c7ea32196e22a556acf163493072",
+      "bounds": {
+        "spring": [
+          0,
+          0,
+          16,
+          16
+        ],
+        "summer": [
+          0,
+          0,
+          16,
+          16
+        ],
+        "autumn": [
+          0,
+          0,
+          16,
+          16
+        ],
+        "winter": [
+          0,
+          0,
+          16,
+          16
+        ]
+      },
+      "frames": {
+        "spring": [
+          325,
+          321,
+          16,
+          16
+        ],
+        "summer": [
+          343,
+          321,
+          16,
+          16
+        ],
+        "autumn": [
+          325,
+          339,
+          16,
+          16
+        ],
+        "winter": [
+          343,
+          339,
+          16,
+          16
+        ]
+      }
+    },
+    "shallow_water": {
+      "label": "바닥이 비치는 얕은 물",
+      "category": "바닥",
+      "size": [
+        16,
+        16
+      ],
+      "placement": "수면 브러시",
+      "priority": "우선",
+      "descriptions": {
+        "spring": "바닥 비침·꽃잎 가능",
+        "summer": "가장자리 수초 증가",
+        "autumn": "낙엽 몇 장",
+        "winter": "열린 물·잔잔한 가장자리 살얼음"
+      },
+      "visibility": {
+        "spring": "shown",
+        "summer": "shown",
+        "autumn": "shown",
+        "winter": "shown"
+      },
+      "species": [
+        37,
+        42,
+        46,
+        47,
+        48,
+        49
+      ],
+      "sheet": "sprites/shallow_water.png",
+      "anchor": [
+        0,
+        0
+      ],
+      "source": "source/shallow_water.png",
+      "sourceSha256": "5b21821e6838e4306126f4e05a921d8a24c91e3813ca9482d91d831338b76523",
+      "recipeSha256": "1c8eeccca0c8c358ebaff68c6822d58ebabbbd644e06e663c22d10c00cc35001",
+      "bounds": {
+        "spring": [
+          0,
+          0,
+          16,
+          16
+        ],
+        "summer": [
+          0,
+          0,
+          16,
+          16
+        ],
+        "autumn": [
+          0,
+          0,
+          16,
+          16
+        ],
+        "winter": [
+          0,
+          0,
+          16,
+          16
+        ]
+      },
+      "frames": {
+        "spring": [
+          145,
+          321,
+          16,
+          16
+        ],
+        "summer": [
+          163,
+          321,
+          16,
+          16
+        ],
+        "autumn": [
+          145,
+          339,
+          16,
+          16
+        ],
+        "winter": [
+          163,
+          339,
+          16,
+          16
+        ]
+      }
+    },
+    "open_water": {
+      "label": "열린 수면",
+      "category": "바닥",
+      "size": [
+        16,
+        16
+      ],
+      "placement": "수면 브러시",
+      "priority": "우선",
+      "descriptions": {
+        "spring": "수변 벚나무 곁 꽃잎",
+        "summer": "열린 수면·반짝임",
+        "autumn": "수변 낙엽 유입",
+        "winter": "열린 물 유지"
+      },
+      "visibility": {
+        "spring": "shown",
+        "summer": "shown",
+        "autumn": "shown",
+        "winter": "shown"
+      },
+      "species": [
+        42,
+        47,
+        48,
+        49
+      ],
+      "sheet": "sprites/open_water.png",
+      "anchor": [
+        0,
+        0
+      ],
+      "source": "source/open_water.png",
+      "sourceSha256": "9431eaff5bfc10e3a694ce1387692ebe4413bb54258e7707d90795eb35e8c10a",
+      "recipeSha256": "3e7073d1a7b703edb04c6314b0a3b7ac9be48e6986795b28e1e9a0d358dd7a7b",
+      "bounds": {
+        "spring": [
+          0,
+          0,
+          16,
+          16
+        ],
+        "summer": [
+          0,
+          0,
+          16,
+          16
+        ],
+        "autumn": [
+          0,
+          0,
+          16,
+          16
+        ],
+        "winter": [
+          0,
+          0,
+          16,
+          16
+        ]
+      },
+      "frames": {
+        "spring": [
+          37,
+          321,
+          16,
+          16
+        ],
+        "summer": [
+          55,
+          321,
+          16,
+          16
+        ],
+        "autumn": [
+          37,
+          339,
+          16,
+          16
+        ],
+        "winter": [
+          55,
+          339,
+          16,
+          16
+        ]
+      }
+    },
+    "wood_edge": {
+      "label": "숲과 들의 전이부",
+      "category": "경계",
+      "size": [
+        16,
+        16
+      ],
+      "placement": "연결 브러시",
+      "priority": "우선",
+      "descriptions": {
+        "spring": "성긴 새풀 경계",
+        "summer": "진한 풀·잎 경계",
+        "autumn": "누런 풀과 낙엽 띠",
+        "winter": "가지 실루엣·부분 적설"
+      },
+      "visibility": {
+        "spring": "shown",
+        "summer": "shown",
+        "autumn": "shown",
+        "winter": "shown"
+      },
+      "species": [
+        4,
+        6,
+        9,
+        12,
+        14,
+        17,
+        18,
+        19,
+        21,
+        25,
+        27,
+        32,
+        35,
+        36,
+        40,
+        44,
+        45
+      ],
+      "sheet": "sprites/wood_edge.png",
+      "anchor": [
+        5,
+        16
+      ],
+      "source": "source/wood_edge.png",
+      "sourceSha256": "11131c855130b7a15f08f7fffd2aa28f32be76b19d75ccc7f799263a82ccc6a5",
+      "recipeSha256": "9f8e461b89065e39077594ac22c43928f823c7ea32196e22a556acf163493072",
+      "bounds": {
+        "spring": [
+          0,
+          9,
+          16,
+          16
+        ],
+        "summer": [
+          0,
+          9,
+          16,
+          16
+        ],
+        "autumn": [
+          0,
+          9,
+          16,
+          16
+        ],
+        "winter": [
+          0,
+          9,
+          16,
+          16
+        ]
+      },
+      "frames": {
+        "spring": [
+          361,
+          321,
+          16,
+          16
+        ],
+        "summer": [
+          379,
+          321,
+          16,
+          16
+        ],
+        "autumn": [
+          361,
+          339,
+          16,
+          16
+        ],
+        "winter": [
+          379,
+          339,
+          16,
+          16
+        ]
+      }
+    },
+    "water_edge": {
+      "label": "완만한 물가",
+      "category": "경계",
+      "size": [
+        16,
+        16
+      ],
+      "placement": "연결 브러시",
+      "priority": "우선",
+      "descriptions": {
+        "spring": "새순·꽃잎이 모이는 안쪽",
+        "summer": "가장자리 짙은 식생",
+        "autumn": "낙엽이 물가에 모임",
+        "winter": "노출 수면·살얼음 선택"
+      },
+      "visibility": {
+        "spring": "shown",
+        "summer": "shown",
+        "autumn": "shown",
+        "winter": "optional"
+      },
+      "species": [
+        37,
+        42,
+        46,
+        47,
+        48,
+        49
+      ],
+      "sheet": "sprites/water_edge.png",
+      "anchor": [
+        8,
+        16
+      ],
+      "source": "source/water_edge.png",
+      "sourceSha256": "939505c5ef43802255e2bfefd8177b6c09399e14a19ad832685099039b135dca",
+      "recipeSha256": "9f8e461b89065e39077594ac22c43928f823c7ea32196e22a556acf163493072",
+      "bounds": {
+        "spring": [
+          1,
+          10,
+          16,
+          16
+        ],
+        "summer": [
+          0,
+          10,
+          16,
+          16
+        ],
+        "autumn": [
+          0,
+          11,
+          16,
+          16
+        ],
+        "winter": [
+          0,
+          11,
+          16,
+          16
+        ]
+      },
+      "frames": {
+        "spring": [
+          289,
+          321,
+          16,
+          16
+        ],
+        "summer": [
+          307,
+          321,
+          16,
+          16
+        ],
+        "autumn": [
+          289,
+          339,
+          16,
+          16
+        ],
+        "winter": [
+          307,
+          339,
+          16,
+          16
+        ]
+      }
+    },
+    "paddy_bund": {
+      "label": "논둑",
+      "category": "경계",
+      "size": [
+        16,
+        16
+      ],
+      "placement": "연결 브러시",
+      "priority": "우선",
+      "descriptions": {
+        "spring": "맨흙과 낮은 새풀",
+        "summer": "풀 돋은 논둑",
+        "autumn": "베어낸 풀과 마른 흙",
+        "winter": "흙둑 위 가는 적설선"
+      },
+      "visibility": {
+        "spring": "shown",
+        "summer": "shown",
+        "autumn": "shown",
+        "winter": "shown"
+      },
+      "species": [
+        0,
+        14,
+        25,
+        26,
+        29,
+        35,
+        37,
+        42,
+        45,
+        48,
+        49
+      ],
+      "sheet": "sprites/paddy_bund.png",
+      "anchor": [
+        9,
+        16
+      ],
+      "source": "source/paddy_bund.png",
+      "sourceSha256": "8a43fb6d13fcf93ecc3ad1bddc0fe2289ad90da5838fc81813509fb6b7d04d5b",
+      "recipeSha256": "9f8e461b89065e39077594ac22c43928f823c7ea32196e22a556acf163493072",
+      "bounds": {
+        "spring": [
+          0,
+          13,
+          15,
+          16
+        ],
+        "summer": [
+          1,
+          11,
+          16,
+          16
+        ],
+        "autumn": [
+          0,
+          13,
+          15,
+          16
+        ],
+        "winter": [
+          0,
+          13,
+          15,
+          16
+        ]
+      },
+      "frames": {
+        "spring": [
+          109,
+          321,
+          16,
+          16
+        ],
+        "summer": [
+          127,
+          321,
+          16,
+          16
+        ],
+        "autumn": [
+          109,
+          339,
+          16,
+          16
+        ],
+        "winter": [
+          127,
+          339,
+          16,
+          16
+        ]
+      }
+    },
+    "cut_bank": {
+      "label": "깎인 흙벼랑",
+      "category": "경계",
+      "size": [
+        32,
+        24
+      ],
+      "placement": "개울가·숲 비탈",
+      "priority": "확장",
+      "descriptions": {
+        "spring": "풀뿌리·흙 단면",
+        "summer": "둑 윗면의 풀 증가",
+        "autumn": "윗면의 마른 풀과 잎",
+        "winter": "턱 위에만 눈"
+      },
+      "visibility": {
+        "spring": "shown",
+        "summer": "shown",
+        "autumn": "shown",
+        "winter": "shown"
+      },
+      "species": [
+        38,
+        41,
+        47
+      ],
+      "sheet": "sprites/cut_bank.png",
+      "anchor": [
+        16,
+        23
+      ],
+      "source": "source/cut_bank.png",
+      "sourceSha256": "3a3473dd078886eeecae40bede33ea65eebf9cc0b5b877c289271a67c7f31370",
+      "recipeSha256": "9f8e461b89065e39077594ac22c43928f823c7ea32196e22a556acf163493072",
+      "bounds": {
+        "spring": [
+          1,
+          5,
+          31,
+          23
+        ],
+        "summer": [
+          1,
+          4,
+          31,
+          23
+        ],
+        "autumn": [
+          1,
+          3,
+          31,
+          23
+        ],
+        "winter": [
+          1,
+          3,
+          31,
+          23
+        ]
+      },
+      "frames": {
+        "spring": [
+          1,
+          233,
+          32,
+          24
+        ],
+        "summer": [
+          35,
+          233,
+          32,
+          24
+        ],
+        "autumn": [
+          1,
+          259,
+          32,
+          24
+        ],
+        "winter": [
+          35,
+          259,
+          32,
+          24
+        ]
+      }
+    },
+    "broadleaf_tree": {
+      "label": "큰 활엽수",
+      "category": "수목",
+      "size": [
+        48,
+        64
+      ],
+      "placement": "지면·수관",
+      "priority": "우선",
+      "descriptions": {
+        "spring": "연두 잎·빈 가지 혼합",
+        "summer": "풍성한 짙은 녹색 수관",
+        "autumn": "수종별 노랑·주황·적갈색",
+        "winter": "낙엽성 수관은 맨가지·눈 선택"
+      },
+      "visibility": {
+        "spring": "shown",
+        "summer": "shown",
+        "autumn": "shown",
+        "winter": "optional"
+      },
+      "species": [
+        1,
+        2,
+        3,
+        4,
+        7,
+        8,
+        9,
+        11,
+        12,
+        13,
+        16,
+        17,
+        22,
+        23,
+        32,
+        33,
+        34,
+        40,
+        41,
+        43,
+        44
+      ],
+      "sheet": "sprites/broadleaf_tree.png",
+      "anchor": [
+        23,
+        63
+      ],
+      "source": "source/broadleaf_tree.png",
+      "sourceSha256": "618262c9885767d0e20d93697955df3938af1dbf5849e11facf8abfd69144262",
+      "recipeSha256": "d5e7c2ea928c663b25d76d6de5daf600dcbb6613b57062c953d2f99d643c2989",
+      "bounds": {
+        "spring": [
+          1,
+          19,
+          46,
+          63
+        ],
+        "summer": [
+          1,
+          19,
+          47,
+          63
+        ],
+        "autumn": [
+          1,
+          18,
+          46,
+          63
+        ],
+        "winter": [
+          2,
+          20,
+          47,
+          63
+        ]
+      },
+      "frames": {
+        "spring": [
+          1,
+          1,
+          48,
+          64
+        ],
+        "summer": [
+          51,
+          1,
+          48,
+          64
+        ],
+        "autumn": [
+          1,
+          67,
+          48,
+          64
+        ],
+        "winter": [
+          51,
+          67,
+          48,
+          64
+        ]
+      }
+    },
+    "conifer_tree": {
+      "label": "침엽수",
+      "category": "수목",
+      "size": [
+        40,
+        56
+      ],
+      "placement": "지면·수관",
+      "priority": "우선",
+      "descriptions": {
+        "spring": "밝은 새순",
+        "summer": "진한 청록 바늘잎",
+        "autumn": "녹색 수관 유지",
+        "winter": "바늘잎을 남기고 가지 단 위 눈"
+      },
+      "visibility": {
+        "spring": "shown",
+        "summer": "shown",
+        "autumn": "shown",
+        "winter": "shown"
+      },
+      "species": [
+        2,
+        7,
+        15,
+        22,
+        39
+      ],
+      "sheet": "sprites/conifer_tree.png",
+      "anchor": [
+        20,
+        55
+      ],
+      "source": "source/conifer_tree.png",
+      "sourceSha256": "9f8b2bf8e9b661eec3cd14a53a955a3b4c48fd1e3b29cec0b7e6baebbd831535",
+      "recipeSha256": "319dfd94888b329c30d811e9926b01b9c0fe02d25bf909a390ffe5dbe6e03071",
+      "bounds": {
+        "spring": [
+          1,
+          3,
+          39,
+          55
+        ],
+        "summer": [
+          1,
+          3,
+          39,
+          55
+        ],
+        "autumn": [
+          1,
+          3,
+          39,
+          55
+        ],
+        "winter": [
+          1,
+          3,
+          39,
+          55
+        ]
+      },
+      "frames": {
+        "spring": [
+          301,
+          1,
+          40,
+          56
+        ],
+        "summer": [
+          343,
+          1,
+          40,
+          56
+        ],
+        "autumn": [
+          301,
+          59,
+          40,
+          56
+        ],
+        "winter": [
+          343,
+          59,
+          40,
+          56
+        ]
+      }
+    },
+    "evergreen_tree": {
+      "label": "상록 활엽수",
+      "category": "수목",
+      "size": [
+        40,
+        48
+      ],
+      "placement": "지면·수관",
+      "priority": "확장",
+      "descriptions": {
+        "spring": "오래된 진녹색 잎과 햇잎",
+        "summer": "두꺼운 잎의 짙은 수관",
+        "autumn": "녹색 수관 유지",
+        "winter": "남은 잎·동백 꽃 상태 선택"
+      },
+      "visibility": {
+        "spring": "shown",
+        "summer": "shown",
+        "autumn": "shown",
+        "winter": "optional"
+      },
+      "species": [
+        1,
+        7,
+        20
+      ],
+      "sheet": "sprites/evergreen_tree.png",
+      "anchor": [
+        20,
+        47
+      ],
+      "source": "source/evergreen_tree.png",
+      "sourceSha256": "e91d6c05b76f034cbeb51eecf577c07f2accd9996a74e8239fdedb6dbdb5da3d",
+      "recipeSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "bounds": {
+        "spring": [
+          1,
+          9,
+          39,
+          47
+        ],
+        "summer": [
+          1,
+          9,
+          39,
+          47
+        ],
+        "autumn": [
+          1,
+          9,
+          39,
+          47
+        ],
+        "winter": [
+          1,
+          9,
+          39,
+          47
+        ]
+      },
+      "frames": {
+        "spring": [
+          385,
+          1,
+          40,
+          48
+        ],
+        "summer": [
+          427,
+          1,
+          40,
+          48
+        ],
+        "autumn": [
+          385,
+          51,
+          40,
+          48
+        ],
+        "winter": [
+          427,
+          51,
+          40,
+          48
+        ]
+      }
+    },
+    "fruit_tree": {
+      "label": "열매나무·과수",
+      "category": "수목",
+      "size": [
+        40,
+        48
+      ],
+      "placement": "지면·수관",
+      "priority": "우선",
+      "descriptions": {
+        "spring": "수종별 꽃 또는 새잎",
+        "summer": "초록 잎과 일부 풋열매",
+        "autumn": "지역·수종별 익은 열매",
+        "winter": "가지와 드물게 남은 감 등"
+      },
+      "visibility": {
+        "spring": "shown",
+        "summer": "shown",
+        "autumn": "shown",
+        "winter": "shown"
+      },
+      "species": [
+        1,
+        2,
+        9,
+        20,
+        23,
+        26,
+        28,
+        29,
+        30,
+        33,
+        34,
+        43
+      ],
+      "sheet": "sprites/fruit_tree.png",
+      "anchor": [
+        19,
+        47
+      ],
+      "source": "source/fruit_tree.png",
+      "sourceSha256": "d9e7e6af8d63304b93e56688a24e96f6b5cb0f082b6f76bc1b3746ae50e3e922",
+      "recipeSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "bounds": {
+        "spring": [
+          1,
+          10,
+          39,
+          47
+        ],
+        "summer": [
+          1,
+          10,
+          39,
+          47
+        ],
+        "autumn": [
+          1,
+          9,
+          39,
+          47
+        ],
+        "winter": [
+          2,
+          10,
+          38,
+          47
+        ]
+      },
+      "frames": {
+        "spring": [
+          1,
+          133,
+          40,
+          48
+        ],
+        "summer": [
+          43,
+          133,
+          40,
+          48
+        ],
+        "autumn": [
+          1,
+          183,
+          40,
+          48
+        ],
+        "winter": [
+          43,
+          183,
+          40,
+          48
+        ]
+      }
+    },
+    "hollow_trunk": {
+      "label": "나무 구멍이 난 줄기",
+      "category": "수목",
+      "size": [
+        24,
+        40
+      ],
+      "placement": "지면·줄기",
+      "priority": "우선",
+      "descriptions": {
+        "spring": "틈과 입구 유지",
+        "summer": "가장자리 잎 증가",
+        "autumn": "입구 유지·낙엽 쌓인 밑동",
+        "winter": "윗면만 적설·입구 가시성 유지"
+      },
+      "visibility": {
+        "spring": "shown",
+        "summer": "shown",
+        "autumn": "shown",
+        "winter": "shown"
+      },
+      "species": [
+        0,
+        2,
+        7,
+        8,
+        13,
+        16,
+        22,
+        24,
+        26,
+        44
+      ],
+      "sheet": "sprites/hollow_trunk.png",
+      "anchor": [
+        13,
+        39
+      ],
+      "source": "source/hollow_trunk.png",
+      "sourceSha256": "d3e73c0b5111a0f59f39d3a813fa40a6d5d6c4044f732a7d0432aa1517fbf1de",
+      "recipeSha256": "38fcbbf6a7a78cd3fb5fa9c4297dcfdd4a6f0965061bfe0921339537e939a4be",
+      "bounds": {
+        "spring": [
+          3,
+          10,
+          22,
+          39
+        ],
+        "summer": [
+          1,
+          9,
+          22,
+          39
+        ],
+        "autumn": [
+          2,
+          9,
+          23,
+          39
+        ],
+        "winter": [
+          3,
+          9,
+          21,
+          39
+        ]
+      },
+      "frames": {
+        "spring": [
+          137,
+          133,
+          24,
+          40
+        ],
+        "summer": [
+          163,
+          133,
+          24,
+          40
+        ],
+        "autumn": [
+          137,
+          175,
+          24,
+          40
+        ],
+        "winter": [
+          163,
+          175,
+          24,
+          40
+        ]
+      }
+    },
+    "snag": {
+      "label": "껍질이 벗겨진 서 있는 고사목",
+      "category": "수목",
+      "size": [
+        24,
+        40
+      ],
+      "placement": "지면·줄기",
+      "priority": "우선",
+      "descriptions": {
+        "spring": "밝은 속살과 마른 끝",
+        "summer": "속살과 수피 유지",
+        "autumn": "밑동의 낙엽",
+        "winter": "옹이·가지 윗면에 눈"
+      },
+      "visibility": {
+        "spring": "shown",
+        "summer": "shown",
+        "autumn": "shown",
+        "winter": "shown"
+      },
+      "species": [
+        13,
+        16,
+        22,
+        24,
+        44
+      ],
+      "sheet": "sprites/snag.png",
+      "anchor": [
+        10,
+        39
+      ],
+      "source": "source/snag.png",
+      "sourceSha256": "0debfc42fa2d543f022169d4a1fb1080548116ad991e0faae483e8c6a42d2345",
+      "recipeSha256": "38fcbbf6a7a78cd3fb5fa9c4297dcfdd4a6f0965061bfe0921339537e939a4be",
+      "bounds": {
+        "spring": [
+          3,
+          1,
+          21,
+          39
+        ],
+        "summer": [
+          3,
+          1,
+          21,
+          39
+        ],
+        "autumn": [
+          2,
+          1,
+          20,
+          39
+        ],
+        "winter": [
+          3,
+          1,
+          22,
+          39
+        ]
+      },
+      "frames": {
+        "spring": [
+          189,
+          133,
+          24,
+          40
+        ],
+        "summer": [
+          215,
+          133,
+          24,
+          40
+        ],
+        "autumn": [
+          189,
+          175,
+          24,
+          40
+        ],
+        "winter": [
+          215,
+          175,
+          24,
+          40
+        ]
+      }
+    },
+    "fallen_log": {
+      "label": "쓰러진 썩은 통나무",
+      "category": "수목",
+      "size": [
+        32,
+        16
+      ],
+      "placement": "숲 바닥",
+      "priority": "우선",
+      "descriptions": {
+        "spring": "이끼·뿌리 새순",
+        "summer": "짙고 축축한 이끼",
+        "autumn": "홈에 끼인 낙엽",
+        "winter": "윗면의 눈과 드러난 뿌리"
+      },
+      "visibility": {
+        "spring": "shown",
+        "summer": "shown",
+        "autumn": "shown",
+        "winter": "shown"
+      },
+      "species": [
+        23,
+        24,
+        28,
+        31,
+        32,
+        38
+      ],
+      "sheet": "sprites/fallen_log.png",
+      "anchor": [
+        7,
+        16
+      ],
+      "source": "source/fallen_log.png",
+      "sourceSha256": "09ff0b51abb24bf75017fff91669bbf2b03e670e003d54af34370e4e69b2ad5b",
+      "recipeSha256": "9f8e461b89065e39077594ac22c43928f823c7ea32196e22a556acf163493072",
+      "bounds": {
+        "spring": [
+          2,
+          0,
+          32,
+          16
+        ],
+        "summer": [
+          1,
+          0,
+          32,
+          16
+        ],
+        "autumn": [
+          3,
+          1,
+          32,
+          16
+        ],
+        "winter": [
+          3,
+          1,
+          32,
+          16
+        ]
+      },
+      "frames": {
+        "spring": [
+          261,
+          233,
+          32,
+          16
+        ],
+        "summer": [
+          295,
+          233,
+          32,
+          16
+        ],
+        "autumn": [
+          261,
+          251,
+          32,
+          16
+        ],
+        "winter": [
+          295,
+          251,
+          32,
+          16
+        ]
+      }
+    },
+    "twig_branch": {
+      "label": "가는 잔가지와 잎끝",
+      "category": "수목",
+      "size": [
+        24,
+        16
+      ],
+      "placement": "수관 부착",
+      "priority": "우선",
+      "descriptions": {
+        "spring": "눈 튼 가지와 어린잎",
+        "summer": "잎이 겹친 가지",
+        "autumn": "낙엽성은 듬성한 단풍",
+        "winter": "낙엽성 맨가지·침엽형 솔잎"
+      },
+      "visibility": {
+        "spring": "shown",
+        "summer": "shown",
+        "autumn": "shown",
+        "winter": "shown"
+      },
+      "species": [
+        2,
+        7,
+        8,
+        9,
+        11,
+        15,
+        16,
+        20,
+        31,
+        33,
+        39,
+        40,
+        41,
+        43
+      ],
+      "sheet": "sprites/twig_branch.png",
+      "anchor": [
+        12,
+        8
+      ],
+      "source": "source/twig_branch.png",
+      "sourceSha256": "06380e3f15dc0ce2b5053c7d4194e2d754dccee3492357d72f330ca146eb6982",
+      "recipeSha256": "d3806e3e105ada53659c951ce08476d7e5eb89edf30a2574b4ee258fc59d3723",
+      "bounds": {
+        "spring": [
+          0,
+          2,
+          24,
+          15
+        ],
+        "summer": [
+          0,
+          2,
+          24,
+          15
+        ],
+        "autumn": [
+          0,
+          3,
+          24,
+          15
+        ],
+        "winter": [
+          0,
+          2,
+          23,
+          15
+        ]
+      },
+      "frames": {
+        "spring": [
+          53,
+          285,
+          24,
+          16
+        ],
+        "summer": [
+          79,
+          285,
+          24,
+          16
+        ],
+        "autumn": [
+          53,
+          303,
+          24,
+          16
+        ],
+        "winter": [
+          79,
+          303,
+          24,
+          16
+        ]
+      }
+    },
+    "high_perch": {
+      "label": "높이 드러난 마른 가지",
+      "category": "수목",
+      "size": [
+        32,
+        24
+      ],
+      "placement": "수관·줄기 부착",
+      "priority": "우선",
+      "descriptions": {
+        "spring": "가지 끝 노출",
+        "summer": "잎 위 끝점 노출",
+        "autumn": "끝점 노출",
+        "winter": "얇은 눈과 횃자리 틈"
+      },
+      "visibility": {
+        "spring": "shown",
+        "summer": "shown",
+        "autumn": "shown",
+        "winter": "shown"
+      },
+      "species": [
+        3,
+        6,
+        12,
+        14,
+        21,
+        27,
+        44,
+        45
+      ],
+      "sheet": "sprites/high_perch.png",
+      "anchor": [
+        5,
+        20
+      ],
+      "source": "source/high_perch.png",
+      "sourceSha256": "0826494438fc2c1f7ba5aefec364043b2bc45336ed522b2423984380cdfeaa2c",
+      "recipeSha256": "38fcbbf6a7a78cd3fb5fa9c4297dcfdd4a6f0965061bfe0921339537e939a4be",
+      "bounds": {
+        "spring": [
+          5,
+          1,
+          27,
+          22
+        ],
+        "summer": [
+          5,
+          2,
+          27,
+          24
+        ],
+        "autumn": [
+          5,
+          1,
+          27,
+          22
+        ],
+        "winter": [
+          5,
+          1,
+          27,
+          22
+        ]
+      },
+      "frames": {
+        "spring": [
+          69,
+          233,
+          32,
+          24
+        ],
+        "summer": [
+          103,
+          233,
+          32,
+          24
+        ],
+        "autumn": [
+          69,
+          259,
+          32,
+          24
+        ],
+        "winter": [
+          103,
+          259,
+          32,
+          24
+        ]
+      }
+    },
+    "overwater_perch": {
+      "label": "물 위로 뻗은 낮은 가지",
+      "category": "수목",
+      "size": [
+        32,
+        16
+      ],
+      "placement": "물가 부착",
+      "priority": "우선",
+      "descriptions": {
+        "spring": "잎눈·드러난 가지 끝",
+        "summer": "일부 잎과 열린 끝",
+        "autumn": "성긴 잎",
+        "winter": "맨가지·윗면의 눈 선택"
+      },
+      "visibility": {
+        "spring": "shown",
+        "summer": "shown",
+        "autumn": "shown",
+        "winter": "optional"
+      },
+      "species": [
+        47
+      ],
+      "sheet": "sprites/overwater_perch.png",
+      "anchor": [
+        0,
+        11
+      ],
+      "source": "source/overwater_perch.png",
+      "sourceSha256": "591b2dd862ce9328bd6c3f867a0006b0137b02cb53e83f6748972429801dcf32",
+      "recipeSha256": "38fcbbf6a7a78cd3fb5fa9c4297dcfdd4a6f0965061bfe0921339537e939a4be",
+      "bounds": {
+        "spring": [
+          0,
+          3,
+          32,
+          14
+        ],
+        "summer": [
+          0,
+          1,
+          32,
+          14
+        ],
+        "autumn": [
+          0,
+          3,
+          32,
+          15
+        ],
+        "winter": [
+          0,
+          4,
+          32,
+          14
+        ]
+      },
+      "frames": {
+        "spring": [
+          329,
+          233,
+          32,
+          16
+        ],
+        "summer": [
+          363,
+          233,
+          32,
+          16
+        ],
+        "autumn": [
+          329,
+          251,
+          32,
+          16
+        ],
+        "winter": [
+          363,
+          251,
+          32,
+          16
+        ]
+      }
+    },
+    "cherry_tree": {
+      "label": "벚나무",
+      "category": "수목",
+      "size": [
+        48,
+        56
+      ],
+      "placement": "지면·수관",
+      "priority": "우선",
+      "descriptions": {
+        "spring": "꽃눈→개화→낙화와 어린잎",
+        "summer": "초록 수관",
+        "autumn": "황·주황·적갈색 잎→낙엽",
+        "winter": "같은 가지 골격만 남고 윗면 적설 가능"
+      },
+      "visibility": {
+        "spring": "shown",
+        "summer": "shown",
+        "autumn": "shown",
+        "winter": "shown"
+      },
+      "species": [
+        1,
+        2,
+        11,
+        20,
+        22,
+        40
+      ],
+      "sheet": "sprites/cherry_tree.png",
+      "anchor": [
+        20,
+        55
+      ],
+      "source": "source/cherry_tree.png",
+      "sourceSha256": "315ece1d7b340144bc15d646c6f751579f6476dd92c8b8d952c5d31752c2bb7b",
+      "recipeSha256": "9670198648badc7e1614b7ef52ce2249a9c7c54103c263c541a623963b23a5a0",
+      "bounds": {
+        "spring": [
+          1,
+          10,
+          47,
+          55
+        ],
+        "summer": [
+          1,
+          10,
+          47,
+          55
+        ],
+        "autumn": [
+          1,
+          10,
+          47,
+          55
+        ],
+        "winter": [
+          2,
+          11,
+          47,
+          55
+        ]
+      },
+      "frames": {
+        "spring": [
+          101,
+          1,
+          48,
+          56
+        ],
+        "summer": [
+          151,
+          1,
+          48,
+          56
+        ],
+        "autumn": [
+          101,
+          59,
+          48,
+          56
+        ],
+        "winter": [
+          151,
+          59,
+          48,
+          56
+        ]
+      }
+    },
+    "dense_scrub": {
+      "label": "속이 조밀한 낮은 덤불",
+      "category": "하층 식생·바위",
+      "size": [
+        24,
+        16
+      ],
+      "placement": "숲·들 바닥",
+      "priority": "우선",
+      "descriptions": {
+        "spring": "새잎 사이 빈틈",
+        "summer": "두꺼운 녹색 덤불",
+        "autumn": "마른 열매·성긴 단풍",
+        "winter": "잔가지와 듬성한 잎"
+      },
+      "visibility": {
+        "spring": "shown",
+        "summer": "shown",
+        "autumn": "shown",
+        "winter": "shown"
+      },
+      "species": [
+        4,
+        6,
+        8,
+        10,
+        11,
+        19,
+        25,
+        27,
+        28,
+        31,
+        35,
+        36,
+        37,
+        38,
+        40
+      ],
+      "sheet": "sprites/dense_scrub.png",
+      "anchor": [
+        11,
+        16
+      ],
+      "source": "source/dense_scrub.png",
+      "sourceSha256": "58a612404782b9595ae80adae64aa96ce0e1aa8a750a854cf0016b0166c5d624",
+      "recipeSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "bounds": {
+        "spring": [
+          2,
+          5,
+          24,
+          16
+        ],
+        "summer": [
+          2,
+          5,
+          24,
+          16
+        ],
+        "autumn": [
+          0,
+          6,
+          22,
+          16
+        ],
+        "winter": [
+          1,
+          6,
+          23,
+          16
+        ]
+      },
+      "frames": {
+        "spring": [
+          449,
+          233,
+          24,
+          16
+        ],
+        "summer": [
+          475,
+          233,
+          24,
+          16
+        ],
+        "autumn": [
+          449,
+          251,
+          24,
+          16
+        ],
+        "winter": [
+          475,
+          251,
+          24,
+          16
+        ]
+      }
+    },
+    "tall_grass": {
+      "label": "씨이삭 달린 키 큰 풀",
+      "category": "하층 식생·바위",
+      "size": [
+        16,
+        24
+      ],
+      "placement": "들판 바닥",
+      "priority": "우선",
+      "descriptions": {
+        "spring": "마른 줄기 사이 새순",
+        "summer": "푸른 줄기와 자라는 이삭",
+        "autumn": "여문 씨이삭",
+        "winter": "누운 줄기·남은 이삭"
+      },
+      "visibility": {
+        "spring": "shown",
+        "summer": "shown",
+        "autumn": "shown",
+        "winter": "shown"
+      },
+      "species": [
+        0,
+        10,
+        14,
+        18,
+        19,
+        25,
+        27,
+        29,
+        30,
+        35,
+        36,
+        37
+      ],
+      "sheet": "sprites/tall_grass.png",
+      "anchor": [
+        8,
+        24
+      ],
+      "source": "source/tall_grass.png",
+      "sourceSha256": "c66622f7834fe0c817dd2b1ccfa97516e09cc1345bdf20ab09297f4512cb4ca5",
+      "recipeSha256": "5620202a34c312099cdfa619610a726f33d3c3af39fdd066d274841f8b9f3bcb",
+      "bounds": {
+        "spring": [
+          2,
+          8,
+          15,
+          24
+        ],
+        "summer": [
+          0,
+          7,
+          15,
+          24
+        ],
+        "autumn": [
+          2,
+          7,
+          16,
+          24
+        ],
+        "winter": [
+          2,
+          13,
+          16,
+          24
+        ]
+      },
+      "frames": {
+        "spring": [
+          225,
+          233,
+          16,
+          24
+        ],
+        "summer": [
+          243,
+          233,
+          16,
+          24
+        ],
+        "autumn": [
+          225,
+          259,
+          16,
+          24
+        ],
+        "winter": [
+          243,
+          259,
+          16,
+          24
+        ]
+      }
+    },
+    "reed_clump": {
+      "label": "갈대 군락",
+      "category": "하층 식생·바위",
+      "size": [
+        24,
+        32
+      ],
+      "placement": "얕은 물·젖은 흙",
+      "priority": "우선",
+      "descriptions": {
+        "spring": "묵은 줄기 사이 새순",
+        "summer": "잎이 무성한 녹색 갈대",
+        "autumn": "황갈색 이삭",
+        "winter": "마른 대와 부분 적설"
+      },
+      "visibility": {
+        "spring": "shown",
+        "summer": "shown",
+        "autumn": "shown",
+        "winter": "shown"
+      },
+      "species": [
+        10,
+        35,
+        37,
+        38,
+        48,
+        49
+      ],
+      "sheet": "sprites/reed_clump.png",
+      "anchor": [
+        11,
+        31
+      ],
+      "source": "source/reed_clump.png",
+      "sourceSha256": "553f71d08dbf651563cd06fba06ac334f3e9113cddbb6db4bff1ac8ad9215ca6",
+      "recipeSha256": "572cd9a543476e8831a8ae82ebdc4c04f0c2a8a6cbc79c4269f0bf28b14444de",
+      "bounds": {
+        "spring": [
+          1,
+          10,
+          22,
+          31
+        ],
+        "summer": [
+          1,
+          10,
+          23,
+          31
+        ],
+        "autumn": [
+          1,
+          10,
+          22,
+          31
+        ],
+        "winter": [
+          1,
+          10,
+          22,
+          31
+        ]
+      },
+      "frames": {
+        "spring": [
+          409,
+          133,
+          24,
+          32
+        ],
+        "summer": [
+          435,
+          133,
+          24,
+          32
+        ],
+        "autumn": [
+          409,
+          167,
+          24,
+          32
+        ],
+        "winter": [
+          435,
+          167,
+          24,
+          32
+        ]
+      }
+    },
+    "aquatic_plants": {
+      "label": "수초와 떠 있는 잎",
+      "category": "하층 식생·바위",
+      "size": [
+        16,
+        16
+      ],
+      "placement": "얕은 수면",
+      "priority": "확장",
+      "descriptions": {
+        "spring": "물가에 드문 새잎",
+        "summer": "가장자리 무리 확대",
+        "autumn": "갈변·성긴 잎",
+        "winter": "감소·마른 줄기만 선택"
+      },
+      "visibility": {
+        "spring": "shown",
+        "summer": "shown",
+        "autumn": "shown",
+        "winter": "optional"
+      },
+      "species": [
+        48,
+        49
+      ],
+      "sheet": "sprites/aquatic_plants.png",
+      "anchor": [
+        8,
+        8
+      ],
+      "source": "source/aquatic_plants.png",
+      "sourceSha256": "773984c5cb5c02f1b573725ff18c32cb4f8ef0d9f47fddcc191eb608c680d314",
+      "recipeSha256": "d67ba0a0beb0b39440485820e05b10cecc17c326817800858b793e26eb216b32",
+      "bounds": {
+        "spring": [
+          0,
+          4,
+          15,
+          13
+        ],
+        "summer": [
+          0,
+          2,
+          16,
+          13
+        ],
+        "autumn": [
+          1,
+          4,
+          15,
+          13
+        ],
+        "winter": [
+          4,
+          4,
+          12,
+          12
+        ]
+      },
+      "frames": {
+        "spring": [
+          105,
+          285,
+          16,
+          16
+        ],
+        "summer": [
+          123,
+          285,
+          16,
+          16
+        ],
+        "autumn": [
+          105,
+          303,
+          16,
+          16
+        ],
+        "winter": [
+          123,
+          303,
+          16,
+          16
+        ]
+      }
+    },
+    "thorn_scrub": {
+      "label": "가시 드러난 관목",
+      "category": "하층 식생·바위",
+      "size": [
+        24,
+        24
+      ],
+      "placement": "들 가장자리",
+      "priority": "확장",
+      "descriptions": {
+        "spring": "가시 사이 작은 새잎",
+        "summer": "잎 많은 가시덤불",
+        "autumn": "부분 단풍",
+        "winter": "가시 드러난 가지"
+      },
+      "visibility": {
+        "spring": "shown",
+        "summer": "shown",
+        "autumn": "shown",
+        "winter": "shown"
+      },
+      "species": [
+        27
+      ],
+      "sheet": "sprites/thorn_scrub.png",
+      "anchor": [
+        12,
+        23
+      ],
+      "source": "source/thorn_scrub.png",
+      "sourceSha256": "96c79a7b2d65c7c34385ebc3c9c1a12151ad988c59971579e200e4576c303e9f",
+      "recipeSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "bounds": {
+        "spring": [
+          2,
+          7,
+          22,
+          23
+        ],
+        "summer": [
+          1,
+          6,
+          23,
+          23
+        ],
+        "autumn": [
+          2,
+          7,
+          24,
+          23
+        ],
+        "winter": [
+          3,
+          7,
+          22,
+          23
+        ]
+      },
+      "frames": {
+        "spring": [
+          137,
+          233,
+          24,
+          24
+        ],
+        "summer": [
+          163,
+          233,
+          24,
+          24
+        ],
+        "autumn": [
+          137,
+          259,
+          24,
+          24
+        ],
+        "winter": [
+          163,
+          259,
+          24,
+          24
+        ]
+      }
+    },
+    "fern_patch": {
+      "label": "그늘진 숲의 고사리·풀숲",
+      "category": "하층 식생·바위",
+      "size": [
+        16,
+        16
+      ],
+      "placement": "숲 바닥",
+      "priority": "확장",
+      "descriptions": {
+        "spring": "말린 새순",
+        "summer": "그늘진 녹색 잎",
+        "autumn": "낙엽성 변형 갈변",
+        "winter": "마른 잎 또는 휴면"
+      },
+      "visibility": {
+        "spring": "shown",
+        "summer": "shown",
+        "autumn": "shown",
+        "winter": "shown"
+      },
+      "species": [
+        19,
+        28,
+        31,
+        32,
+        38,
+        41
+      ],
+      "sheet": "sprites/fern_patch.png",
+      "anchor": [
+        8,
+        16
+      ],
+      "source": "source/fern_patch.png",
+      "sourceSha256": "2dd3057fc43a71f514f552e92a13d1461d04e04c93624eec9c7a4e75b563d212",
+      "recipeSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "bounds": {
+        "spring": [
+          1,
+          6,
+          13,
+          16
+        ],
+        "summer": [
+          1,
+          6,
+          15,
+          16
+        ],
+        "autumn": [
+          2,
+          7,
+          14,
+          16
+        ],
+        "winter": [
+          2,
+          7,
+          15,
+          16
+        ]
+      },
+      "frames": {
+        "spring": [
+          249,
+          285,
+          16,
+          16
+        ],
+        "summer": [
+          267,
+          285,
+          16,
+          16
+        ],
+        "autumn": [
+          249,
+          303,
+          16,
+          16
+        ],
+        "winter": [
+          267,
+          303,
+          16,
+          16
+        ]
+      }
+    },
+    "crevice_rock": {
+      "label": "틈이 벌어진 물가 바위",
+      "category": "하층 식생·바위",
+      "size": [
+        24,
+        16
+      ],
+      "placement": "물가·숲 비탈",
+      "priority": "확장",
+      "descriptions": {
+        "spring": "이끼 사이 새풀",
+        "summer": "젖은 바위·짙은 이끼",
+        "autumn": "낙엽이 낀 틈",
+        "winter": "윗면 적설·틈 유지"
+      },
+      "visibility": {
+        "spring": "shown",
+        "summer": "shown",
+        "autumn": "shown",
+        "winter": "shown"
+      },
+      "species": [
+        7,
+        38,
+        46,
+        47
+      ],
+      "sheet": "sprites/crevice_rock.png",
+      "anchor": [
+        14,
+        16
+      ],
+      "source": "source/crevice_rock.png",
+      "sourceSha256": "810ba85dd8d320234beb0a8de13cc47305a8561ce193ce547827d8cf58059ec1",
+      "recipeSha256": "9f8e461b89065e39077594ac22c43928f823c7ea32196e22a556acf163493072",
+      "bounds": {
+        "spring": [
+          0,
+          3,
+          23,
+          16
+        ],
+        "summer": [
+          0,
+          3,
+          23,
+          16
+        ],
+        "autumn": [
+          0,
+          3,
+          23,
+          16
+        ],
+        "winter": [
+          0,
+          3,
+          23,
+          16
+        ]
+      },
+      "frames": {
+        "spring": [
+          397,
+          233,
+          24,
+          16
+        ],
+        "summer": [
+          423,
+          233,
+          24,
+          16
+        ],
+        "autumn": [
+          397,
+          251,
+          24,
+          16
+        ],
+        "winter": [
+          423,
+          251,
+          24,
+          16
+        ]
+      }
+    },
+    "fence_post": {
+      "label": "밭 울타리와 낮은 말뚝",
+      "category": "마을 구조물",
+      "size": [
+        16,
+        24
+      ],
+      "placement": "지면·선 연결",
+      "priority": "우선",
+      "descriptions": {
+        "spring": "밑동의 새풀",
+        "summer": "주변 초록 풀",
+        "autumn": "밑동의 낙엽",
+        "winter": "가로대·말뚝 위 적설"
+      },
+      "visibility": {
+        "spring": "shown",
+        "summer": "shown",
+        "autumn": "shown",
+        "winter": "shown"
+      },
+      "species": [
+        0,
+        6,
+        21,
+        25,
+        27,
+        36,
+        45,
+        46
+      ],
+      "sheet": "sprites/fence_post.png",
+      "anchor": [
+        12,
+        24
+      ],
+      "source": "source/fence_post.png",
+      "sourceSha256": "2b0cda4d89a4b9a30231fc1873220e070d3108d038b01745569a42cb4a0035a3",
+      "recipeSha256": "9f8e461b89065e39077594ac22c43928f823c7ea32196e22a556acf163493072",
+      "bounds": {
+        "spring": [
+          0,
+          14,
+          14,
+          24
+        ],
+        "summer": [
+          1,
+          14,
+          16,
+          24
+        ],
+        "autumn": [
+          1,
+          14,
+          15,
+          24
+        ],
+        "winter": [
+          1,
+          14,
+          15,
+          24
+        ]
+      },
+      "frames": {
+        "spring": [
+          189,
+          233,
+          16,
+          24
+        ],
+        "summer": [
+          207,
+          233,
+          16,
+          24
+        ],
+        "autumn": [
+          189,
+          259,
+          16,
+          24
+        ],
+        "winter": [
+          207,
+          259,
+          16,
+          24
+        ]
+      }
+    },
+    "eaves": {
+      "label": "들보가 드러난 처마",
+      "category": "마을 구조물",
+      "size": [
+        48,
+        32
+      ],
+      "placement": "마을 구조물",
+      "priority": "우선",
+      "descriptions": {
+        "spring": "빈 처마·둥지 부착 가능",
+        "summer": "제비 둥지 선택",
+        "autumn": "빈 둥지 선택",
+        "winter": "지붕 위 눈·밑면 노출"
+      },
+      "visibility": {
+        "spring": "shown",
+        "summer": "optional",
+        "autumn": "optional",
+        "winter": "shown"
+      },
+      "species": [
+        0,
+        5,
+        6,
+        42
+      ],
+      "sheet": "sprites/eaves.png",
+      "anchor": [
+        19,
+        31
+      ],
+      "source": "source/eaves.png",
+      "sourceSha256": "0c8734c32e2dae402845c16a47b9679763cdfb90deee02883d0fe4cf967f1255",
+      "recipeSha256": "e43b7e6c6a67d1ec81ca0c8372a030417fcfc5e438a7a6babb8a6d620bb2f828",
+      "bounds": {
+        "spring": [
+          10,
+          9,
+          47,
+          31
+        ],
+        "summer": [
+          1,
+          9,
+          38,
+          31
+        ],
+        "autumn": [
+          9,
+          9,
+          46,
+          31
+        ],
+        "winter": [
+          10,
+          9,
+          47,
+          31
+        ]
+      },
+      "frames": {
+        "spring": [
+          241,
+          133,
+          48,
+          32
+        ],
+        "summer": [
+          291,
+          133,
+          48,
+          32
+        ],
+        "autumn": [
+          241,
+          167,
+          48,
+          32
+        ],
+        "winter": [
+          291,
+          167,
+          48,
+          32
+        ]
+      }
+    },
+    "building_ledge": {
+      "label": "건물 벽과 돌출 턱",
+      "category": "마을 구조물",
+      "size": [
+        32,
+        32
+      ],
+      "placement": "마을 구조물",
+      "priority": "우선",
+      "descriptions": {
+        "spring": "돌출 턱 유지",
+        "summer": "유지",
+        "autumn": "드문 낙엽",
+        "winter": "윗면의 적설"
+      },
+      "visibility": {
+        "spring": "shown",
+        "summer": "shown",
+        "autumn": "shown",
+        "winter": "shown"
+      },
+      "species": [
+        0,
+        5,
+        6,
+        21,
+        45
+      ],
+      "sheet": "sprites/building_ledge.png",
+      "anchor": [
+        23,
+        31
+      ],
+      "source": "source/building_ledge.png",
+      "sourceSha256": "f594b1c3dada0e8a9f0944407765cf3506ed96faa07a2218c8431dc7909dd856",
+      "recipeSha256": "9f8e461b89065e39077594ac22c43928f823c7ea32196e22a556acf163493072",
+      "bounds": {
+        "spring": [
+          1,
+          9,
+          31,
+          31
+        ],
+        "summer": [
+          1,
+          9,
+          31,
+          31
+        ],
+        "autumn": [
+          1,
+          9,
+          31,
+          31
+        ],
+        "winter": [
+          1,
+          9,
+          31,
+          31
+        ]
+      },
+      "frames": {
+        "spring": [
+          341,
+          133,
+          32,
+          32
+        ],
+        "summer": [
+          375,
+          133,
+          32,
+          32
+        ],
+        "autumn": [
+          341,
+          167,
+          32,
+          32
+        ],
+        "winter": [
+          375,
+          167,
+          32,
+          32
+        ]
+      }
+    },
+    "utility_wire": {
+      "label": "전봇대·전깃줄",
+      "category": "마을 구조물",
+      "size": [
+        24,
+        48
+      ],
+      "placement": "지면·선 연결",
+      "priority": "확장",
+      "descriptions": {
+        "spring": "유지",
+        "summer": "유지",
+        "autumn": "유지",
+        "winter": "기둥머리 적설·가느다란 전선 유지"
+      },
+      "visibility": {
+        "spring": "shown",
+        "summer": "shown",
+        "autumn": "shown",
+        "winter": "shown"
+      },
+      "species": [
+        3,
+        12,
+        14,
+        26,
+        42,
+        44,
+        45
+      ],
+      "sheet": "sprites/utility_wire.png",
+      "anchor": [
+        12,
+        47
+      ],
+      "source": "source/utility_wire.png",
+      "sourceSha256": "0195675571ef2031bbf2304a023060167bc6b88ce52df5fc7e7fa81ea3231a22",
+      "recipeSha256": "71ab9a5df635bb121ec9a22a7a27e99dd2272b79e37f30d89c71f5c893762bf3",
+      "bounds": {
+        "spring": [
+          1,
+          3,
+          23,
+          47
+        ],
+        "summer": [
+          1,
+          3,
+          23,
+          47
+        ],
+        "autumn": [
+          1,
+          3,
+          23,
+          47
+        ],
+        "winter": [
+          1,
+          3,
+          23,
+          47
+        ]
+      },
+      "frames": {
+        "spring": [
+          85,
+          133,
+          24,
+          48
+        ],
+        "summer": [
+          111,
+          133,
+          24,
+          48
+        ],
+        "autumn": [
+          85,
+          183,
+          24,
+          48
+        ],
+        "winter": [
+          111,
+          183,
+          24,
+          48
+        ]
+      }
+    },
+    "mast": {
+      "label": "도토리·떨어진 씨앗",
+      "category": "먹이·계절 소품",
+      "size": [
+        8,
+        8
+      ],
+      "placement": "바닥·가지",
+      "priority": "확장",
+      "descriptions": {
+        "spring": "묵은 씨앗 조금",
+        "summer": "수종별 초기 열매",
+        "autumn": "성숙한 도토리·씨앗",
+        "winter": "남은 씨앗과 빈 껍질"
+      },
+      "visibility": {
+        "spring": "shown",
+        "summer": "shown",
+        "autumn": "shown",
+        "winter": "shown"
+      },
+      "species": [
+        0,
+        4,
+        7,
+        13,
+        17,
+        18,
+        19,
+        33,
+        34,
+        35
+      ],
+      "sheet": "sprites/mast.png",
+      "anchor": [
+        4,
+        4
+      ],
+      "source": "source/mast.png",
+      "sourceSha256": "b7b5da8bb1f85fb513831a09b70013427c0806c1e0f8b55bf8292c10524fcf12",
+      "recipeSha256": "0f7b35e27092c786ccc166338dc8a551a8c8654c99af5ddfee8676b189d28070",
+      "bounds": {
+        "spring": [
+          1,
+          3,
+          6,
+          7
+        ],
+        "summer": [
+          0,
+          0,
+          8,
+          7
+        ],
+        "autumn": [
+          0,
+          0,
+          8,
+          8
+        ],
+        "winter": [
+          0,
+          0,
+          8,
+          8
+        ]
+      },
+      "frames": {
+        "spring": [
+          489,
+          321,
+          8,
+          8
+        ],
+        "summer": [
+          499,
+          321,
+          8,
+          8
+        ],
+        "autumn": [
+          489,
+          331,
+          8,
+          8
+        ],
+        "winter": [
+          499,
+          331,
+          8,
+          8
+        ]
+      }
+    },
+    "cone": {
+      "label": "솔방울",
+      "category": "먹이·계절 소품",
+      "size": [
+        8,
+        8
+      ],
+      "placement": "가지·숲 바닥",
+      "priority": "확장",
+      "descriptions": {
+        "spring": "달린 솔방울",
+        "summer": "자라는 솔방울",
+        "autumn": "벌어진 솔방울",
+        "winter": "가지·바닥에 남은 솔방울"
+      },
+      "visibility": {
+        "spring": "shown",
+        "summer": "shown",
+        "autumn": "shown",
+        "winter": "shown"
+      },
+      "species": [
+        15,
+        22
+      ],
+      "sheet": "sprites/cone.png",
+      "anchor": [
+        4,
+        4
+      ],
+      "source": "source/cone.png",
+      "sourceSha256": "8e9a9f486146c4ffbd3601c2bde24ece2273ae7bb0000b1d91a2f5b22a67234d",
+      "recipeSha256": "7902eb34a4b7ce36d2aec6e159b543e266608b466e759277510a737681b52553",
+      "bounds": {
+        "spring": [
+          2,
+          2,
+          7,
+          6
+        ],
+        "summer": [
+          0,
+          2,
+          7,
+          7
+        ],
+        "autumn": [
+          0,
+          2,
+          8,
+          7
+        ],
+        "winter": [
+          0,
+          2,
+          8,
+          7
+        ]
+      },
+      "frames": {
+        "spring": [
+          469,
+          321,
+          8,
+          8
+        ],
+        "summer": [
+          479,
+          321,
+          8,
+          8
+        ],
+        "autumn": [
+          469,
+          331,
+          8,
+          8
+        ],
+        "winter": [
+          479,
+          331,
+          8,
+          8
+        ]
+      }
+    },
+    "blossom": {
+      "label": "꿀이 있는 꽃가지",
+      "category": "먹이·계절 소품",
+      "size": [
+        16,
+        16
+      ],
+      "placement": "수관 부착",
+      "priority": "우선",
+      "descriptions": {
+        "spring": "벚꽃·과수꽃 개화",
+        "summer": "해당 수종 개화 종료 시 숨김",
+        "autumn": "일반 상태 숨김",
+        "winter": "지역과 개화기에 맞춰 동백 선택"
+      },
+      "visibility": {
+        "spring": "shown",
+        "summer": "hidden",
+        "autumn": "hidden",
+        "winter": "optional"
+      },
+      "species": [
+        1,
+        20
+      ],
+      "sheet": "sprites/blossom.png",
+      "anchor": [
+        8,
+        8
+      ],
+      "source": "source/blossom.png",
+      "sourceSha256": "851bf6114ea19f14e67127eafcb9844178f30579fa5720f1313afa208a7ae575",
+      "recipeSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "bounds": {
+        "spring": [
+          0,
+          2,
+          16,
+          15
+        ],
+        "summer": null,
+        "autumn": null,
+        "winter": [
+          0,
+          2,
+          16,
+          14
+        ]
+      },
+      "frames": {
+        "spring": [
+          177,
+          285,
+          16,
+          16
+        ],
+        "summer": [
+          195,
+          285,
+          16,
+          16
+        ],
+        "autumn": [
+          177,
+          303,
+          16,
+          16
+        ],
+        "winter": [
+          195,
+          303,
+          16,
+          16
+        ]
+      }
+    },
+    "ant_patch": {
+      "label": "개미가 드나드는 흙·그루터기",
+      "category": "먹이·계절 소품",
+      "size": [
+        16,
+        8
+      ],
+      "placement": "흙·고사목 밑",
+      "priority": "확장",
+      "descriptions": {
+        "spring": "활동 시작 변형",
+        "summer": "작은 점무늬와 흙 입구",
+        "autumn": "활동 줄어든 변형",
+        "winter": "입구만 또는 숨김"
+      },
+      "visibility": {
+        "spring": "shown",
+        "summer": "shown",
+        "autumn": "shown",
+        "winter": "optional"
+      },
+      "species": [
+        23
+      ],
+      "sheet": "sprites/ant_patch.png",
+      "anchor": [
+        7,
+        8
+      ],
+      "source": "source/ant_patch.png",
+      "sourceSha256": "46706d11eb3fe64ec48fa2172052caf1e989714a3662c2fe805db86fb8c2cee1",
+      "recipeSha256": "9f8e461b89065e39077594ac22c43928f823c7ea32196e22a556acf163493072",
+      "bounds": {
+        "spring": [
+          0,
+          0,
+          15,
+          8
+        ],
+        "summer": [
+          0,
+          1,
+          16,
+          8
+        ],
+        "autumn": [
+          0,
+          1,
+          15,
+          8
+        ],
+        "winter": [
+          0,
+          1,
+          15,
+          8
+        ]
+      },
+      "frames": {
+        "spring": [
+          397,
+          321,
+          16,
+          8
+        ],
+        "summer": [
+          415,
+          321,
+          16,
+          8
+        ],
+        "autumn": [
+          397,
+          331,
+          16,
+          8
+        ],
+        "winter": [
+          415,
+          331,
+          16,
+          8
+        ]
+      }
+    },
+    "mud_nest": {
+      "label": "처마 밑 진흙 둥지",
+      "category": "먹이·계절 소품",
+      "size": [
+        16,
+        8
+      ],
+      "placement": "처마 아래 부착",
+      "priority": "확장",
+      "descriptions": {
+        "spring": "새 둥지·보수 상태",
+        "summer": "완성 둥지",
+        "autumn": "빈 둥지",
+        "winter": "남아 있는 빈 둥지 선택"
+      },
+      "visibility": {
+        "spring": "shown",
+        "summer": "shown",
+        "autumn": "shown",
+        "winter": "optional"
+      },
+      "species": [
+        42
+      ],
+      "sheet": "sprites/mud_nest.png",
+      "anchor": [
+        8,
+        0
+      ],
+      "source": "source/mud_nest.png",
+      "sourceSha256": "41fde15fb5b8f8dff4d116bd833c6e8f90ca51f87901c73ef79d26bc250f8bf6",
+      "recipeSha256": "319dfd94888b329c30d811e9926b01b9c0fe02d25bf909a390ffe5dbe6e03071",
+      "bounds": {
+        "spring": [
+          0,
+          0,
+          15,
+          8
+        ],
+        "summer": [
+          0,
+          0,
+          15,
+          8
+        ],
+        "autumn": [
+          1,
+          0,
+          15,
+          8
+        ],
+        "winter": [
+          0,
+          0,
+          15,
+          8
+        ]
+      },
+      "frames": {
+        "spring": [
+          433,
+          321,
+          16,
+          8
+        ],
+        "summer": [
+          451,
+          321,
+          16,
+          8
+        ],
+        "autumn": [
+          433,
+          331,
+          16,
+          8
+        ],
+        "winter": [
+          451,
+          331,
+          16,
+          8
+        ]
+      }
+    },
+    "stick_nest": {
+      "label": "나뭇가지 둥지",
+      "category": "먹이·계절 소품",
+      "size": [
+        24,
+        16
+      ],
+      "placement": "굵은 가지 부착",
+      "priority": "확장",
+      "descriptions": {
+        "spring": "조립 중 또는 완성",
+        "summer": "수관 사이 일부 노출",
+        "autumn": "빈 둥지",
+        "winter": "맨가지 사이 남은 빈 둥지"
+      },
+      "visibility": {
+        "spring": "shown",
+        "summer": "shown",
+        "autumn": "shown",
+        "winter": "shown"
+      },
+      "species": [
+        3,
+        12,
+        21
+      ],
+      "sheet": "sprites/stick_nest.png",
+      "anchor": [
+        12,
+        16
+      ],
+      "source": "source/stick_nest.png",
+      "sourceSha256": "9cd29a12766285147069380d4b95f6a8334124c0f46977d659af926a2e01d2df",
+      "recipeSha256": "38fcbbf6a7a78cd3fb5fa9c4297dcfdd4a6f0965061bfe0921339537e939a4be",
+      "bounds": {
+        "spring": [
+          2,
+          0,
+          21,
+          16
+        ],
+        "summer": [
+          2,
+          1,
+          22,
+          16
+        ],
+        "autumn": [
+          3,
+          3,
+          22,
+          16
+        ],
+        "winter": [
+          3,
+          0,
+          23,
+          16
+        ]
+      },
+      "frames": {
+        "spring": [
+          1,
+          285,
+          24,
+          16
+        ],
+        "summer": [
+          27,
+          285,
+          24,
+          16
+        ],
+        "autumn": [
+          1,
+          303,
+          24,
+          16
+        ],
+        "winter": [
+          27,
+          303,
+          24,
+          16
+        ]
+      }
+    },
+    "hanging_nest": {
+      "label": "갈라진 가지 사이의 매달린 둥지",
+      "category": "먹이·계절 소품",
+      "size": [
+        16,
+        16
+      ],
+      "placement": "수관 부착",
+      "priority": "확장",
+      "descriptions": {
+        "spring": "번식기에 선택",
+        "summer": "잎 사이의 둥지",
+        "autumn": "잔존 구조 또는 숨김",
+        "winter": "기본 숨김"
+      },
+      "visibility": {
+        "spring": "optional",
+        "summer": "shown",
+        "autumn": "optional",
+        "winter": "hidden"
+      },
+      "species": [
+        43
+      ],
+      "sheet": "sprites/hanging_nest.png",
+      "anchor": [
+        8,
+        0
+      ],
+      "source": "source/hanging_nest.png",
+      "sourceSha256": "e46c36b1133c330ce98a2e3a8b1ff3bb2b0599c8cc614ca694e531909ce9176a",
+      "recipeSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "bounds": {
+        "spring": [
+          0,
+          0,
+          15,
+          12
+        ],
+        "summer": [
+          0,
+          0,
+          16,
+          12
+        ],
+        "autumn": [
+          0,
+          0,
+          15,
+          12
+        ],
+        "winter": null
+      },
+      "frames": {
+        "spring": [
+          429,
+          285,
+          16,
+          16
+        ],
+        "summer": [
+          447,
+          285,
+          16,
+          16
+        ],
+        "autumn": [
+          429,
+          303,
+          16,
+          16
+        ],
+        "winter": [
+          447,
+          303,
+          16,
+          16
+        ]
+      }
+    },
+    "floating_petals": {
+      "label": "수면에 뜬 벚꽃잎",
+      "category": "계절 효과",
+      "size": [
+        16,
+        16
+      ],
+      "placement": "수면 전용 오버레이",
+      "priority": "우선",
+      "descriptions": {
+        "spring": "벚꽃 낙화 때만 수면에 출현",
+        "summer": "기본 숨김",
+        "autumn": "숨김",
+        "winter": "숨김"
+      },
+      "visibility": {
+        "spring": "optional",
+        "summer": "hidden",
+        "autumn": "hidden",
+        "winter": "hidden"
+      },
+      "species": [],
+      "sheet": "sprites/floating_petals.png",
+      "anchor": [
+        8,
+        8
+      ],
+      "source": "source/floating_petals.png",
+      "sourceSha256": "892fd14c512fcb4c855af39db606584b6f421cbef2500cc53d82336ac9ea914f",
+      "recipeSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "bounds": {
+        "spring": [
+          0,
+          6,
+          16,
+          9
+        ],
+        "summer": null,
+        "autumn": null,
+        "winter": null
+      },
+      "frames": {
+        "spring": [
+          321,
+          285,
+          16,
+          16
+        ],
+        "summer": [
+          339,
+          285,
+          16,
+          16
+        ],
+        "autumn": [
+          321,
+          303,
+          16,
+          16
+        ],
+        "winter": [
+          339,
+          303,
+          16,
+          16
+        ]
+      }
+    },
+    "fallen_leaves": {
+      "label": "새로 쌓인 낙엽",
+      "category": "계절 효과",
+      "size": [
+        16,
+        16
+      ],
+      "placement": "육상 바닥 오버레이",
+      "priority": "우선",
+      "descriptions": {
+        "spring": "묵은 잎 덩어리를 성기게",
+        "summer": "기본 숨김·남은 낙엽은 숲 바닥 사용",
+        "autumn": "수관 아래 새 낙엽 세 밀도",
+        "winter": "바랜 낙엽이 눈 아래 일부 보임"
+      },
+      "visibility": {
+        "spring": "shown",
+        "summer": "hidden",
+        "autumn": "shown",
+        "winter": "shown"
+      },
+      "species": [],
+      "sheet": "sprites/fallen_leaves.png",
+      "anchor": [
+        8,
+        8
+      ],
+      "source": "source/fallen_leaves.png",
+      "sourceSha256": "510b3e2c166d7c2925e2d2a46c8022527986cd9d48dc1b90eb64039d0fc4fbc1",
+      "recipeSha256": "e43b7e6c6a67d1ec81ca0c8372a030417fcfc5e438a7a6babb8a6d620bb2f828",
+      "bounds": {
+        "spring": [
+          1,
+          6,
+          15,
+          10
+        ],
+        "summer": null,
+        "autumn": [
+          0,
+          5,
+          16,
+          11
+        ],
+        "winter": [
+          1,
+          6,
+          15,
+          10
+        ]
+      },
+      "frames": {
+        "spring": [
+          213,
+          285,
+          16,
+          16
+        ],
+        "summer": [
+          231,
+          285,
+          16,
+          16
+        ],
+        "autumn": [
+          213,
+          303,
+          16,
+          16
+        ],
+        "winter": [
+          231,
+          303,
+          16,
+          16
+        ]
+      }
+    },
+    "floating_leaves": {
+      "label": "수면에 뜬 가을잎",
+      "category": "계절 효과",
+      "size": [
+        16,
+        16
+      ],
+      "placement": "수면 전용 오버레이",
+      "priority": "확장",
+      "descriptions": {
+        "spring": "기본 숨김",
+        "summer": "기본 숨김",
+        "autumn": "수변 낙엽성 수목 주변에 드물게",
+        "winter": "잔존 잎 또는 숨김"
+      },
+      "visibility": {
+        "spring": "hidden",
+        "summer": "hidden",
+        "autumn": "optional",
+        "winter": "optional"
+      },
+      "species": [],
+      "sheet": "sprites/floating_leaves.png",
+      "anchor": [
+        8,
+        8
+      ],
+      "source": "source/floating_leaves.png",
+      "sourceSha256": "011afa4b7c3da23c31070d7b6d550fff3c1eb3c0296fc0380bc945e59db89302",
+      "recipeSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "bounds": {
+        "spring": null,
+        "summer": null,
+        "autumn": [
+          0,
+          3,
+          16,
+          13
+        ],
+        "winter": [
+          0,
+          4,
+          16,
+          13
+        ]
+      },
+      "frames": {
+        "spring": [
+          285,
+          285,
+          16,
+          16
+        ],
+        "summer": [
+          303,
+          285,
+          16,
+          16
+        ],
+        "autumn": [
+          285,
+          303,
+          16,
+          16
+        ],
+        "winter": [
+          303,
+          303,
+          16,
+          16
+        ]
+      }
+    },
+    "ground_snow": {
+      "label": "바닥 적설",
+      "category": "계절 효과",
+      "size": [
+        16,
+        16
+      ],
+      "placement": "육상 바닥 오버레이",
+      "priority": "우선",
+      "descriptions": {
+        "spring": "늦눈 선택",
+        "summer": "숨김",
+        "autumn": "이른 눈 선택",
+        "winter": "부분 적설·쌓인 눈·해빙 선택"
+      },
+      "visibility": {
+        "spring": "optional",
+        "summer": "hidden",
+        "autumn": "optional",
+        "winter": "optional"
+      },
+      "species": [],
+      "sheet": "sprites/ground_snow.png",
+      "anchor": [
+        8,
+        8
+      ],
+      "source": "source/ground_snow.png",
+      "sourceSha256": "7c8128bbd8b1b548a2db2a159e84ab08b30d990df10848cb6c427c64de073fd7",
+      "recipeSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "bounds": {
+        "spring": [
+          2,
+          4,
+          15,
+          11
+        ],
+        "summer": null,
+        "autumn": [
+          0,
+          4,
+          15,
+          13
+        ],
+        "winter": [
+          0,
+          3,
+          16,
+          13
+        ]
+      },
+      "frames": {
+        "spring": [
+          393,
+          285,
+          16,
+          16
+        ],
+        "summer": [
+          411,
+          285,
+          16,
+          16
+        ],
+        "autumn": [
+          393,
+          303,
+          16,
+          16
+        ],
+        "winter": [
+          411,
+          303,
+          16,
+          16
+        ]
+      }
+    },
+    "object_snow": {
+      "label": "가지·울타리·바위 위 눈",
+      "category": "계절 효과",
+      "size": [
+        48,
+        56
+      ],
+      "placement": "물체 윗면에 부착",
+      "priority": "우선",
+      "descriptions": {
+        "spring": "늦눈 선택",
+        "summer": "숨김",
+        "autumn": "이른 눈 선택",
+        "winter": "가지·지붕·바위 윗면에 적설"
+      },
+      "visibility": {
+        "spring": "optional",
+        "summer": "hidden",
+        "autumn": "optional",
+        "winter": "optional"
+      },
+      "species": [],
+      "sheet": "sprites/object_snow.png",
+      "anchor": [
+        24,
+        28
+      ],
+      "source": "source/object_snow.png",
+      "sourceSha256": "68073d4b8304a36d3800b7f060d3d59e841c5732fcb51471ef6aca9d4661647a",
+      "recipeSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "bounds": {
+        "spring": [
+          1,
+          22,
+          47,
+          34
+        ],
+        "summer": null,
+        "autumn": [
+          1,
+          22,
+          47,
+          34
+        ],
+        "winter": [
+          1,
+          20,
+          47,
+          35
+        ]
+      },
+      "frames": {
+        "spring": [
+          201,
+          1,
+          48,
+          56
+        ],
+        "summer": [
+          251,
+          1,
+          48,
+          56
+        ],
+        "autumn": [
+          201,
+          59,
+          48,
+          56
+        ],
+        "winter": [
+          251,
+          59,
+          48,
+          56
+        ]
+      }
+    },
+    "shore_ice": {
+      "label": "얕은 물가의 살얼음",
+      "category": "계절 효과",
+      "size": [
+        16,
+        16
+      ],
+      "placement": "얕고 잔잔한 수면 경계",
+      "priority": "확장",
+      "descriptions": {
+        "spring": "해빙 가장자리 선택",
+        "summer": "숨김",
+        "autumn": "기본 숨김",
+        "winter": "잔잔한 얕은 물가에 선택"
+      },
+      "visibility": {
+        "spring": "optional",
+        "summer": "hidden",
+        "autumn": "hidden",
+        "winter": "optional"
+      },
+      "species": [],
+      "sheet": "sprites/shore_ice.png",
+      "anchor": [
+        8,
+        8
+      ],
+      "source": "source/shore_ice.png",
+      "sourceSha256": "5bf1673195602c06e5beb3e1d7a3f46578ae8df88c9baae0b1bf65664505379f",
+      "recipeSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "bounds": {
+        "spring": [
+          0,
+          6,
+          16,
+          9
+        ],
+        "summer": null,
+        "autumn": null,
+        "winter": [
+          0,
+          6,
+          16,
+          9
+        ]
+      },
+      "frames": {
+        "spring": [
+          181,
+          321,
+          16,
+          16
+        ],
+        "summer": [
+          199,
+          321,
+          16,
+          16
+        ],
+        "autumn": [
+          181,
+          339,
+          16,
+          16
+        ],
+        "winter": [
+          199,
+          339,
+          16,
+          16
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "created_at": "2026-12-01T20:14:40.009279+00:00",
+  "dataset_version": null,
+  "evaluation": null,
+  "confidence_threshold": 0.5,
+  "crop_margin": 0,
+  "version": "1.0.0",
+  "backend": "mock",
+  "format": "json",
+  "input_resolution": [
+    96,
+    64
+  ],
+  "preprocessing": {
+    "color": "RGB",
+    "dtype": "uint8"
+  },
+  "source": "Synthetic system test fixture",
+  "role": "detector",
+  "model_id": "mock-detector",
+  "architecture": "bright-region",
+  "model_file": "model.json",
+  "labels_file": "labels.json",
+  "files": {
+    "labels.json": "b90e218514ca6b345dd6534ecde4af826ca34694f9e17593cd7a66dc5d8bb9cf",
+    "model.json": "99717e14d49276acfb4a69b16dff8ef6aab2bd6ab35980bc0788b8eb24ab4e66"
+  }
+}

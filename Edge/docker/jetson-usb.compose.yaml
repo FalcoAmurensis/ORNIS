@@ -1,0 +1,4 @@
+services:
+  edge:
+    devices:
+      - "${BIRDCAM_USB_DEVICE:-/dev/video0}:/dev/video0"

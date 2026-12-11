@@ -1,0 +1,107 @@
+[
+  {
+    "key": "tree_sparrow",
+    "ko": "참새",
+    "scientific": "Passer montanus"
+  },
+  {
+    "key": "brown_eared_bulbul",
+    "ko": "직박구리",
+    "scientific": "Hypsipetes amaurotis"
+  },
+  {
+    "key": "japanese_tit",
+    "ko": "박새",
+    "scientific": "Parus minor"
+  },
+  {
+    "key": "oriental_magpie",
+    "ko": "까치",
+    "scientific": "Pica serica"
+  },
+  {
+    "key": "oriental_turtle_dove",
+    "ko": "멧비둘기",
+    "scientific": "Streptopelia orientalis"
+  },
+  {
+    "key": "feral_pigeon",
+    "ko": "집비둘기",
+    "scientific": "Columba livia (feral)"
+  },
+  {
+    "key": "daurian_redstart",
+    "ko": "딱새",
+    "scientific": "Phoenicurus auroreus"
+  },
+  {
+    "key": "varied_tit",
+    "ko": "곤줄박이",
+    "scientific": "Sittiparus varius"
+  },
+  {
+    "key": "marsh_tit",
+    "ko": "쇠박새",
+    "scientific": "Poecile palustris"
+  },
+  {
+    "key": "azure_winged_magpie",
+    "ko": "물까치",
+    "scientific": "Cyanopica cyanus"
+  },
+  {
+    "key": "vinous_throated_parrotbill",
+    "ko": "붉은머리오목눈이",
+    "scientific": "Suthora webbiana"
+  },
+  {
+    "key": "long_tailed_tit",
+    "ko": "오목눈이",
+    "scientific": "Aegithalos caudatus"
+  },
+  {
+    "key": "large_billed_crow",
+    "ko": "큰부리까마귀",
+    "scientific": "Corvus macrorhynchos"
+  },
+  {
+    "key": "eurasian_nuthatch",
+    "ko": "동고비",
+    "scientific": "Sitta europaea"
+  },
+  {
+    "key": "oriental_greenfinch",
+    "ko": "방울새",
+    "scientific": "Chloris sinica"
+  },
+  {
+    "key": "coal_tit",
+    "ko": "진박새",
+    "scientific": "Periparus ater"
+  },
+  {
+    "key": "japanese_pygmy_woodpecker",
+    "ko": "쇠딱다구리",
+    "scientific": "Yungipicus kizuki"
+  },
+  {
+    "key": "eurasian_jay",
+    "ko": "어치",
+    "scientific": "Garrulus glandarius"
+  },
+  {
+    "key": "brambling",
+    "ko": "되새",
+    "scientific": "Fringilla montifringilla"
+  },
+  {
+    "key": "yellow_throated_bunting",
+    "ko": "노랑턱멧새",
+    "scientific": "Emberiza elegans"
+  },
+  {
+    "key": "warbling_white_eye",
+    "ko": "동박새",
+    "scientific": "Zosterops japonicus"
+  }
+]

@@ -1,0 +1,16 @@
+services:
+  edge:
+    image: birdcam-edge-rtx:0.2
+    platform: linux/amd64
+    build:
+      target: birdcam-rtx
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    volumes:
+      - "${BIRDCAM_MODELS:-./models}:/models:ro"
+      - "${BIRDCAM_EDGE_CONFIG:-./Edge/configs/rtx.toml}:/configs/edge.toml:ro"

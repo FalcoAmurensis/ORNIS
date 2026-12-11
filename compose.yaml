@@ -1,0 +1,36 @@
+services:
+  server:
+    image: birdcam-server:0.1
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      target: birdcam-server
+    environment:
+      BIRDCAM_API_TOKEN: ${BIRDCAM_API_TOKEN:?Set BIRDCAM_API_TOKEN}
+    ports:
+      - "${BIRDCAM_BIND:-127.0.0.1}:${BIRDCAM_PORT:-8000}:8000"
+    volumes:
+      - server-data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3).read()"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+  edge:
+    profiles: [edge]
+    image: birdcam-edge:0.1
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      target: birdcam-edge
+      args:
+        EDGE_EXTRAS: ${BIRDCAM_EDGE_EXTRAS:-birdcam-edge}
+    environment:
+      BIRDCAM_API_TOKEN: ${BIRDCAM_API_TOKEN:?Set BIRDCAM_API_TOKEN}
+    volumes:
+      - edge-data:/data
+      - "${BIRDCAM_MODELS:-./Model/examples/birdcam-models}:/models:ro"
+      - "${BIRDCAM_EDGE_CONFIG:-./Edge/configs/compose-demo.toml}:/configs/edge.toml:ro"
+volumes:
+  edge-data:
+  server-data:

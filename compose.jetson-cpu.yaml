@@ -1,0 +1,20 @@
+# CPU-only ARM64 candidate for finite replay. For USB also apply
+# Edge/docker/jetson-usb.compose.yaml and select v4l2:0. The server runs on the PC.
+services:
+  edge:
+    image: birdcam-edge-onnx:0.1
+    platform: linux/arm64
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      target: birdcam-jetson-cpu
+    environment:
+      BIRDCAM_API_TOKEN: ${BIRDCAM_API_TOKEN:-}
+      BIRDCAM_SERVER_URL: ${BIRDCAM_SERVER_URL:-http://127.0.0.1:8000}
+    volumes:
+      - "${BIRDCAM_MODELS:-./models}:/opt/birdcam/models:ro"
+      - "${BIRDCAM_EDGE_CONFIG:-./Edge/configs/jetson.toml}:/opt/birdcam/Edge/configs/jetson.toml:ro"
+      - birdcam-jetson-data:/opt/birdcam/edge_data
+    command: ["--config", "/opt/birdcam/Edge/configs/jetson.toml"]
+volumes:
+  birdcam-jetson-data:

@@ -1,0 +1,32 @@
+[device]
+id = "birdcam-webcam"
+[capture]
+source = "webcam:0"
+sample_fps = 2
+width = 1280
+height = 720
+retry_interval_sec = 3
+max_retries = -1
+[detector]
+model_package = "../../models/detector/bird-detect-v0/0.1.0"
+[classifier]
+model_package = "../../models/classifier/birdcam-b0/1.0.0"
+confidence_threshold = 0.7
+top_k = 5
+[observation]
+min_duration_sec = 1
+lost_timeout_sec = 5
+iou_threshold = 0.3
+[storage]
+database = "../../edge_data/webcam/observations.db"
+images = "../../edge_data/webcam/images"
+[sync]
+enabled = true
+server_url = "http://127.0.0.1:8000"
+retry_interval_sec = 10
+timeout_sec = 10
+[deployment]
+enabled = true
+poll_interval_sec = 10
+[runtime]
+device = "auto"

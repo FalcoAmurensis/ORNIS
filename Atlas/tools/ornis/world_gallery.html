@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>월드 에셋 · ORNIS-Atlas</title>
+  <style>
+    :root{color-scheme:dark;--bg:#111c1c;--panel:#1b2929;--edge:#394a49;--ink:#edece0;--muted:#abb8a8;--accent:#d4c49b;--sample:#263938}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 system-ui,"Malgun Gothic",sans-serif}
+    main,header>div{width:min(1240px,calc(100% - 44px));margin:auto}header{border-bottom:1px solid var(--edge)}
+    header>div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0}
+    .brand{font:22px Georgia,serif;letter-spacing:.045em;white-space:nowrap}.brand span,.active{color:var(--accent)}
+    header small{color:var(--muted)}main{padding:18px 0 60px}h1{font-size:clamp(26px,4vw,36px);font-weight:680;line-height:1.2;margin:0 0 17px}
+    h2{margin:0;font-size:18px}button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+    button,input,select{border:1px solid var(--edge);border-radius:6px;background:#233332;padding:7px 11px}
+    button:hover,button:focus-visible,input:focus-visible,select:focus-visible{border-color:var(--accent)}
+    :focus-visible{outline:2px solid var(--accent);outline-offset:2px}canvas{image-rendering:pixelated;display:block}
+    .landscape{margin:0;border:1px solid var(--edge);border-radius:12px;overflow:hidden;background:var(--panel)}
+    .hero-grid{display:grid;grid-template-columns:minmax(0,2.25fr) minmax(240px,1fr)}
+    .featured{background:#253b3a;min-width:0;align-self:stretch;display:grid;place-items:center}
+    #main-scene{width:100%;height:auto}.seasons{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:12px}
+    .season{padding:0;position:relative;overflow:hidden;background:#243938;text-align:left;display:grid;align-content:center;min-width:0}
+    .season.active{border:2px solid var(--accent)}
+    .season{min-height:44px}.season canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:24% 55%}.season span{position:absolute;bottom:4px;left:6px;font-size:12px;padding:1px 6px;border-radius:4px;color:var(--ink);background:#101a1ad9}
+    .landscape figcaption{padding:8px 13px;border-top:1px solid var(--edge);display:flex;justify-content:space-between;gap:8px}
+    .landscape figcaption span:last-child{color:var(--muted);font-size:12px}
+    .controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:22px 0 14px}
+    .controls input{width:min(210px,100%)}.count{color:var(--muted);font-size:13px;margin-left:auto}
+    .scale{display:inline-flex;gap:1px}.scale button{padding:6px 10px}.scale .active{border-color:var(--accent);background:#34382b}
+    .group{margin-top:22px}.group h2{margin-bottom:9px}.group h2 span{font:12px system-ui;color:var(--muted);padding-left:5px}
+    .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--min-card,170px)),1fr));gap:9px}
+    .card{display:grid;grid-template-rows:1fr auto;overflow:hidden;padding:0;background:var(--panel);border-radius:8px;text-align:left}
+    .sample{display:grid;place-items:center;min-height:60px;padding:10px;background-color:var(--sample);background-image:conic-gradient(#ffffff05 25%,transparent 0 50%,#ffffff05 0 75%,transparent 0);background-size:16px 16px}
+    .sample .absent{color:#bac8b9;font-size:12px}.caption{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:3px 7px;padding:7px 10px}
+    .caption strong{font-size:13px;font-weight:590}.caption small{font:11px ui-monospace,monospace;color:var(--muted)}
+    [hidden]{display:none!important}#empty{padding:25px 0;color:var(--muted)}
+    dialog{color:var(--ink);background:var(--panel);border:1px solid #677a79;border-radius:12px;width:min(880px,calc(100% - 28px));max-height:90dvh;overflow:auto;padding:18px}
+    dialog::backdrop{background:#081111d6}dialog h2{margin:0}dialog .dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .meta,.note{color:var(--muted);margin:4px 0}.details{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:15px 0 5px}
+    .details figure{margin:0;min-width:0}.details .sample{border-radius:6px;min-height:92px;overflow:auto}.details strong{display:block}
+    .details figcaption{font-size:12px;margin-top:5px;color:var(--muted)}.details figcaption strong{color:var(--ink);font-size:13px}
+    @media(max-width:700px){main,header>div{width:calc(100% - 24px)}main{padding-top:15px}.hero-grid{grid-template-columns:1fr}.seasons{grid-template-columns:repeat(4,minmax(0,1fr));padding:6px;gap:4px}.season span{font-size:11px;left:2px;bottom:1px}.landscape figcaption{display:block}.landscape figcaption span{display:block}.controls input{width:min(148px,45vw)}.controls{margin-top:14px}.count{font-size:12px}.details{grid-template-columns:repeat(2,minmax(0,1fr))}.tiles{gap:6px}.caption{padding:6px 8px}}
+    @media(max-width:460px){.details.zoomed{grid-template-columns:1fr}.controls{gap:5px}.controls input,.controls select,.scale button{padding:6px}}
+  </style>
+</head>
+<body>
+  <header><div><div class="brand">ORNIS-<span>Atlas</span></div><small>새 스프라이트 48 × 48 px</small></div></header>
+  <main>
+    <h1>월드 에셋</h1>
+    <figure class="landscape" aria-label="같은 강변의 계절별 비교">
+      <div class="hero-grid"><div class="featured"><canvas id="main-scene" width="352" height="148" aria-label="강변 미리보기"></canvas></div>
+        <div class="seasons" id="seasons" role="group" aria-label="계절 선택"></div>
+      </div>
+      <figcaption><strong id="scene-title">봄 강변</strong><span>청둥오리 · 알락할미새 · 물총새</span></figcaption>
+    </figure>
+    <div class="controls">
+      <input id="filter" type="search" aria-label="에셋 검색" placeholder="에셋 검색">
+      <select id="category" aria-label="분류"><option value="">모든 분류</option></select>
+      <div class="scale" role="group" aria-label="에셋 배율"><button type="button" data-zoom="1">1×</button><button type="button" data-zoom="4">4×</button></div>
+      <span id="count" class="count" role="status"></span>
+    </div>
+    <div id="catalogue"></div><p id="empty" hidden>조건에 맞는 에셋이 없습니다.</p>
+    <noscript>에셋 도감을 보려면 JavaScript를 켜 주세요.</noscript>
+  </main>
+  <dialog id="detail" aria-labelledby="detail-title"><div class="dialog-head"><h2 id="detail-title"></h2><button id="close" type="button">닫기</button></div>
+    <p class="meta" id="detail-meta"></p><div class="details" id="details"></div>
+    <section id="bloom-section" aria-labelledby="bloom-title" hidden><h3 id="bloom-title">봄 개화</h3><div class="details" id="bloom-frames"></div></section>
+    <p class="note" id="detail-note"></p>
+  </dialog>
+  <!--WORLD_DATA-->
+  <!--WORLD_GALLERY-->
+</body>
+</html>

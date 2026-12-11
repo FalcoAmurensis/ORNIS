@@ -1,0 +1,14 @@
+# Use with compose.jetson-trt.yaml and a TOML selecting local packages under /models.
+services:
+  edge:
+    volumes:
+      - type: bind
+        source: ${BIRDCAM_EDGE_CONFIG:-./Edge/configs/jetson-local-trt.toml}
+        target: /etc/birdcam/edge.toml
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${BIRDCAM_MODELS:?Set BIRDCAM_MODELS to the local model root}
+        target: /models
+        read_only: true
+        bind: {create_host_path: false}

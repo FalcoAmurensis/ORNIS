@@ -1,0 +1,1664 @@
+{
+  "species": [
+    {
+      "index": 0,
+      "key": "tree_sparrow",
+      "ko": "참새",
+      "scientific": "Passer montanus",
+      "native_index": 3125,
+      "native_name": "Eurasian_Tree_Sparrow",
+      "species_id": "birdcam:tree_sparrow",
+      "plumage": "성조",
+      "silhouette": "짧고 통통한 몸, 굵고 짧은 부리",
+      "field_marks": "밤색 정수리, 흰 뺨 속 검은 점, 검은 턱, 적갈색 등줄",
+      "references": [
+        {
+          "photo_id": 46356411,
+          "observation_id": 29694444,
+          "source_page": "https://www.inaturalist.org/observations/29694444",
+          "observed_on": "2019-07-28"
+        },
+        {
+          "photo_id": 238332496,
+          "observation_id": 139357312,
+          "source_page": "https://www.inaturalist.org/observations/139357312",
+          "observed_on": "2018-06-23"
+        },
+        {
+          "photo_id": 254627583,
+          "observation_id": 147922447,
+          "source_page": "https://www.inaturalist.org/observations/147922447",
+          "observed_on": "2023-02-02"
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "key": "brown_eared_bulbul",
+      "ko": "직박구리",
+      "scientific": "Hypsipetes amaurotis",
+      "native_index": 1680,
+      "native_name": "Brown-eared_Bulbul",
+      "species_id": "birdcam:brown_eared_bulbul",
+      "plumage": "성조",
+      "silhouette": "가늘고 긴 몸과 꼬리, 살짝 뻗친 관우, 긴 흑색 부리",
+      "field_marks": "회색 머리, 밤색 귀깃, 가슴의 밝은 세로 얼룩",
+      "references": [
+        {
+          "photo_id": 346320469,
+          "observation_id": 196735418,
+          "source_page": "https://www.inaturalist.org/observations/196735418",
+          "observed_on": "2024-01-14"
+        },
+        {
+          "photo_id": 110092470,
+          "observation_id": 68046652,
+          "source_page": "https://www.inaturalist.org/observations/68046652",
+          "observed_on": "2021-01-14"
+        },
+        {
+          "photo_id": 170314627,
+          "observation_id": 101941360,
+          "source_page": "https://www.inaturalist.org/observations/101941360",
+          "observed_on": "2021-11-26"
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "key": "japanese_tit",
+      "ko": "박새",
+      "scientific": "Parus minor",
+      "native_index": 386,
+      "native_name": "Asian_Tit",
+      "species_id": "birdcam:japanese_tit",
+      "plumage": "성조",
+      "silhouette": "작은 둥근 머리와 짧고 뾰족한 부리",
+      "field_marks": "검은 모자와 턱에서 배 중앙으로 이어지는 줄, 흰 뺨, 올리브색 등",
+      "references": [
+        {
+          "photo_id": 393065028,
+          "observation_id": 221930093,
+          "source_page": "https://www.inaturalist.org/observations/221930093",
+          "observed_on": "2024-06-06"
+        },
+        {
+          "photo_id": 465485883,
+          "observation_id": 259322788,
+          "source_page": "https://www.inaturalist.org/observations/259322788",
+          "observed_on": "2025-01-23"
+        },
+        {
+          "photo_id": 347604667,
+          "observation_id": 197370521,
+          "source_page": "https://www.inaturalist.org/observations/197370521",
+          "observed_on": "2024-01-23"
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "key": "oriental_magpie",
+      "ko": "까치",
+      "scientific": "Pica serica",
+      "native_index": 6018,
+      "native_name": "Oriental_Magpie",
+      "species_id": "birdcam:oriental_magpie",
+      "plumage": "성조",
+      "silhouette": "가슴이 깊고 폭이 긴 쐐기꼬리",
+      "field_marks": "검은 머리와 가슴, 흰 어깨와 흰 배, 청록 광택의 날개와 꼬리",
+      "references": [
+        {
+          "photo_id": 115937552,
+          "observation_id": 71232559,
+          "source_page": "https://www.inaturalist.org/observations/71232559",
+          "observed_on": "2021-03-13"
+        },
+        {
+          "photo_id": 91934221,
+          "observation_id": 57623947,
+          "source_page": "https://www.inaturalist.org/observations/57623947",
+          "observed_on": "2020-08-26"
+        },
+        {
+          "photo_id": 567991557,
+          "observation_id": 314476449,
+          "source_page": "https://www.inaturalist.org/observations/314476449",
+          "observed_on": "2025-09-17"
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "key": "oriental_turtle_dove",
+      "ko": "멧비둘기",
+      "scientific": "Streptopelia orientalis",
+      "native_index": 6027,
+      "native_name": "Oriental_Turtle-Dove",
+      "species_id": "birdcam:oriental_turtle_dove",
+      "plumage": "성조",
+      "silhouette": "작은 머리, 둥근 흉부, 길고 부채꼴인 꼬리",
+      "field_marks": "목 옆의 줄무늬, 적갈색 테두리가 겹친 비늘 모양 날개",
+      "references": [
+        {
+          "photo_id": 185994473,
+          "observation_id": 110272916,
+          "source_page": "https://www.inaturalist.org/observations/110272916",
+          "observed_on": "2022-03-27"
+        },
+        {
+          "photo_id": 138925704,
+          "observation_id": 84519275,
+          "source_page": "https://www.inaturalist.org/observations/84519275",
+          "observed_on": "2021-06-26"
+        },
+        {
+          "photo_id": 177434420,
+          "observation_id": 105713508,
+          "source_page": "https://www.inaturalist.org/observations/105713508",
+          "observed_on": "2022-01-28"
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "key": "feral_pigeon",
+      "ko": "집비둘기",
+      "scientific": "Columba livia (feral)",
+      "native_index": 7123,
+      "native_name": "Rock_Pigeon",
+      "species_id": "birdcam:feral_pigeon",
+      "plumage": "회색 계열 성조",
+      "silhouette": "다부진 몸과 앞으로 솟은 가슴, 짧은 부리와 납막",
+      "field_marks": "회색 몸, 어두운 날개 줄, 녹자색 목 광택",
+      "references": [
+        {
+          "photo_id": 253858373,
+          "observation_id": 147519679,
+          "source_page": "https://www.inaturalist.org/observations/147519679",
+          "observed_on": "2023-01-28"
+        },
+        {
+          "photo_id": 284027488,
+          "observation_id": 164171437,
+          "source_page": "https://www.inaturalist.org/observations/164171437",
+          "observed_on": "2023-05-09"
+        },
+        {
+          "photo_id": 214317533,
+          "observation_id": 126318442,
+          "source_page": "https://www.inaturalist.org/observations/126318442",
+          "observed_on": "2022-07-14"
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "key": "daurian_redstart",
+      "ko": "딱새",
+      "scientific": "Phoenicurus auroreus",
+      "native_index": 2793,
+      "native_name": "Daurian_Redstart",
+      "species_id": "birdcam:daurian_redstart",
+      "plumage": "수컷 성조",
+      "silhouette": "작은 직립형 몸통과 선명한 꼬리",
+      "field_marks": "은회색 정수리, 검은 얼굴, 흰 날개 반점, 주황색 가슴과 꼬리",
+      "references": [
+        {
+          "photo_id": 228299344,
+          "observation_id": 133981156,
+          "source_page": "https://www.inaturalist.org/observations/133981156",
+          "observed_on": "2022-09-04"
+        },
+        {
+          "photo_id": 33676662,
+          "observation_id": 21753130,
+          "source_page": "https://www.inaturalist.org/observations/21753130",
+          "observed_on": "2014-09-28"
+        },
+        {
+          "photo_id": 478634534,
+          "observation_id": 266393768,
+          "source_page": "https://www.inaturalist.org/observations/266393768",
+          "observed_on": "2025-03-22"
+        },
+        {
+          "photo_id": 332063477,
+          "observation_id": 189538798,
+          "source_page": "https://www.inaturalist.org/observations/189538798",
+          "observed_on": "2023-10-31"
+        }
+      ]
+    },
+    {
+      "index": 7,
+      "key": "varied_tit",
+      "ko": "곤줄박이",
+      "scientific": "Sittiparus varius",
+      "native_index": 9251,
+      "native_name": "Varied_Tit",
+      "species_id": "birdcam:varied_tit",
+      "plumage": "성조",
+      "silhouette": "둥근 머리, 넉넉한 가슴, 짧은 부리",
+      "field_marks": "검은 머리와 턱, 크림색 뺨, 적갈색 몸, 청회색 날개",
+      "references": [
+        {
+          "photo_id": 361745511,
+          "observation_id": 204645731,
+          "source_page": "https://www.inaturalist.org/observations/204645731",
+          "observed_on": "2022-01-27"
+        },
+        {
+          "photo_id": 435435068,
+          "observation_id": 244128653,
+          "source_page": "https://www.inaturalist.org/observations/244128653",
+          "observed_on": "2024-09-26"
+        },
+        {
+          "photo_id": 605780475,
+          "observation_id": 333680478,
+          "source_page": "https://www.inaturalist.org/observations/333680478",
+          "observed_on": "2025-12-24"
+        }
+      ]
+    },
+    {
+      "index": 8,
+      "key": "marsh_tit",
+      "ko": "쇠박새",
+      "scientific": "Poecile palustris",
+      "native_index": 5285,
+      "native_name": "Marsh_Tit",
+      "species_id": "birdcam:marsh_tit",
+      "plumage": "성조",
+      "silhouette": "작고 둥근 몸, 짧은 턱받이와 가는 부리",
+      "field_marks": "검은 모자, 밝은 뺨, 아주 작은 턱 반점, 담갈색 등",
+      "references": [
+        {
+          "photo_id": 173746795,
+          "observation_id": 103764996,
+          "source_page": "https://www.inaturalist.org/observations/103764996",
+          "observed_on": "2021-12-27"
+        },
+        {
+          "photo_id": 12680882,
+          "observation_id": 9345077,
+          "source_page": "https://www.inaturalist.org/observations/9345077",
+          "observed_on": "2018-01-02"
+        },
+        {
+          "photo_id": 167796108,
+          "observation_id": 100527933,
+          "source_page": "https://www.inaturalist.org/observations/100527933",
+          "observed_on": "2021-11-07"
+        }
+      ]
+    },
+    {
+      "index": 9,
+      "key": "azure_winged_magpie",
+      "ko": "물까치",
+      "scientific": "Cyanopica cyanus",
+      "native_index": 467,
+      "native_name": "Azure-winged_Magpie",
+      "species_id": "birdcam:azure_winged_magpie",
+      "plumage": "성조",
+      "silhouette": "작은 머리와 길게 늘어진 계단형 꼬리",
+      "field_marks": "검은 모자, 옅은 회갈색 몸, 연한 푸른색 날개와 꼬리",
+      "references": [
+        {
+          "photo_id": 97804220,
+          "observation_id": 61138717,
+          "source_page": "https://www.inaturalist.org/observations/61138717",
+          "observed_on": "2019-05-14"
+        },
+        {
+          "photo_id": 2727162,
+          "observation_id": 2443793,
+          "source_page": "https://www.inaturalist.org/observations/2443793",
+          "observed_on": "2004-07-23"
+        },
+        {
+          "photo_id": 288443244,
+          "observation_id": 166560505,
+          "source_page": "https://www.inaturalist.org/observations/166560505",
+          "observed_on": "2023-05-29"
+        }
+      ]
+    },
+    {
+      "index": 10,
+      "key": "vinous_throated_parrotbill",
+      "ko": "붉은머리오목눈이",
+      "scientific": "Suthora webbiana",
+      "native_index": 9318,
+      "native_name": "Vinous-throated_Parrotbill",
+      "species_id": "birdcam:vinous_throated_parrotbill",
+      "plumage": "성조",
+      "silhouette": "통통한 머리와 몸, 짧고 굽은 부리, 상대적으로 긴 꼬리",
+      "field_marks": "온난한 계피색 정수리와 날개, 담갈색 가슴",
+      "references": [
+        {
+          "photo_id": 296994077,
+          "observation_id": 171171632,
+          "source_page": "https://www.inaturalist.org/observations/171171632",
+          "observed_on": "2023-04-16"
+        },
+        {
+          "photo_id": 702688564,
+          "observation_id": 383901428,
+          "source_page": "https://www.inaturalist.org/observations/383901428",
+          "observed_on": "2026-07-10"
+        },
+        {
+          "photo_id": 630622341,
+          "observation_id": 345993405,
+          "source_page": "https://www.inaturalist.org/observations/345993405",
+          "observed_on": "2022-05-02"
+        }
+      ]
+    },
+    {
+      "index": 11,
+      "key": "long_tailed_tit",
+      "ko": "오목눈이",
+      "scientific": "Aegithalos caudatus",
+      "native_index": 5013,
+      "native_name": "Long-tailed_Tit",
+      "species_id": "birdcam:long_tailed_tit",
+      "plumage": "성조",
+      "silhouette": "구형의 작은 몸, 아주 작은 부리, 몸보다 긴 꼬리",
+      "field_marks": "희끗한 머리, 검은 날개의 밝은 가장자리, 연갈색 어깨",
+      "references": [
+        {
+          "photo_id": 114236671,
+          "observation_id": 70290834,
+          "source_page": "https://www.inaturalist.org/observations/70290834",
+          "observed_on": "2021-02-19"
+        },
+        {
+          "photo_id": 6701062,
+          "observation_id": 5444749,
+          "source_page": "https://www.inaturalist.org/observations/5444749",
+          "observed_on": "2017-03-16"
+        },
+        {
+          "photo_id": 45328178,
+          "observation_id": 29057399,
+          "source_page": "https://www.inaturalist.org/observations/29057399",
+          "observed_on": "2019-07-03"
+        }
+      ]
+    },
+    {
+      "index": 12,
+      "key": "large_billed_crow",
+      "ko": "큰부리까마귀",
+      "scientific": "Corvus macrorhynchos",
+      "native_index": 4690,
+      "native_name": "Large-billed_Crow",
+      "species_id": "birdcam:large_billed_crow",
+      "plumage": "성조",
+      "silhouette": "두꺼운 활 모양 윗부리, 가파르게 솟은 이마",
+      "field_marks": "검고 푸른 깃, 육중한 목과 머리, 부리 능선",
+      "references": [
+        {
+          "photo_id": 551042311,
+          "observation_id": 305611337,
+          "source_page": "https://www.inaturalist.org/observations/305611337",
+          "observed_on": "2025-08-12"
+        },
+        {
+          "photo_id": 462830196,
+          "observation_id": 258002876,
+          "source_page": "https://www.inaturalist.org/observations/258002876",
+          "observed_on": "2025-01-10"
+        },
+        {
+          "photo_id": 119619361,
+          "observation_id": 73282483,
+          "source_page": "https://www.inaturalist.org/observations/73282483",
+          "observed_on": "2021-04-08"
+        }
+      ]
+    },
+    {
+      "index": 13,
+      "key": "eurasian_nuthatch",
+      "ko": "동고비",
+      "scientific": "Sitta europaea",
+      "native_index": 3114,
+      "native_name": "Eurasian_Nuthatch",
+      "species_id": "birdcam:eurasian_nuthatch",
+      "plumage": "성조",
+      "silhouette": "목이 짧고 수평으로 뻗은 체형, 긴 뾰족부리와 짧은 꼬리",
+      "field_marks": "눈을 지나는 검은 선, 청회색 등, 따뜻한 배",
+      "references": [
+        {
+          "photo_id": 103619292,
+          "observation_id": 64449715,
+          "source_page": "https://www.inaturalist.org/observations/64449715",
+          "observed_on": "2020-10-11"
+        },
+        {
+          "photo_id": 51452584,
+          "observation_id": 32789223,
+          "source_page": "https://www.inaturalist.org/observations/32789223",
+          "observed_on": "2019-09-11"
+        },
+        {
+          "photo_id": 57846010,
+          "observation_id": 36582627,
+          "source_page": "https://www.inaturalist.org/observations/36582627",
+          "observed_on": "2019-12-06"
+        }
+      ]
+    },
+    {
+      "index": 14,
+      "key": "oriental_greenfinch",
+      "ko": "방울새",
+      "scientific": "Chloris sinica",
+      "native_index": 6015,
+      "native_name": "Oriental_Greenfinch",
+      "species_id": "birdcam:oriental_greenfinch",
+      "plumage": "수컷 성조",
+      "silhouette": "통통한 몸통, 짧은 원뿔형 부리",
+      "field_marks": "녹갈색 몸과 노란 날개 가장자리",
+      "references": [
+        {
+          "photo_id": 359279131,
+          "observation_id": 203355385,
+          "source_page": "https://www.inaturalist.org/observations/203355385",
+          "observed_on": "2024-03-15"
+        },
+        {
+          "photo_id": 116444851,
+          "observation_id": 71514327,
+          "source_page": "https://www.inaturalist.org/observations/71514327",
+          "observed_on": "2021-03-11"
+        },
+        {
+          "photo_id": 589991623,
+          "observation_id": 325822297,
+          "source_page": "https://www.inaturalist.org/observations/325822297",
+          "observed_on": "2025-11-10"
+        }
+      ]
+    },
+    {
+      "index": 15,
+      "key": "coal_tit",
+      "ko": "진박새",
+      "scientific": "Periparus ater",
+      "native_index": 2408,
+      "native_name": "Coal_Tit",
+      "species_id": "birdcam:coal_tit",
+      "plumage": "성조",
+      "silhouette": "작은 몸, 부풀린 정수리, 짧은 부리",
+      "field_marks": "흰 뺨과 뒤통수 반점, 검은 턱, 두 줄의 밝은 날개 무늬",
+      "references": [
+        {
+          "photo_id": 109413869,
+          "observation_id": 67681772,
+          "source_page": "https://www.inaturalist.org/observations/67681772",
+          "observed_on": "2021-01-06"
+        },
+        {
+          "photo_id": 110178461,
+          "observation_id": 68096038,
+          "source_page": "https://www.inaturalist.org/observations/68096038",
+          "observed_on": "2021-01-14"
+        },
+        {
+          "photo_id": 175173937,
+          "observation_id": 104532266,
+          "source_page": "https://www.inaturalist.org/observations/104532266",
+          "observed_on": "2022-01-07"
+        }
+      ]
+    },
+    {
+      "index": 16,
+      "key": "japanese_pygmy_woodpecker",
+      "ko": "쇠딱다구리",
+      "scientific": "Yungipicus kizuki",
+      "native_index": 4505,
+      "native_name": "Japanese_Pygmy_Woodpecker",
+      "species_id": "birdcam:japanese_pygmy_woodpecker",
+      "plumage": "성조",
+      "silhouette": "작은 체구, 짧은 끌 모양 부리와 받침꼬리",
+      "field_marks": "갈색 머리, 흰 뺨 선, 흰 가로줄이 촘촘한 등",
+      "references": [
+        {
+          "photo_id": 350828624,
+          "observation_id": 198985848,
+          "source_page": "https://www.inaturalist.org/observations/198985848",
+          "observed_on": "2024-02-11"
+        },
+        {
+          "photo_id": 685651680,
+          "observation_id": 375100034,
+          "source_page": "https://www.inaturalist.org/observations/375100034",
+          "observed_on": "2026-06-17"
+        },
+        {
+          "photo_id": 437580332,
+          "observation_id": 245240887,
+          "source_page": "https://www.inaturalist.org/observations/245240887",
+          "observed_on": "2024-10-02"
+        }
+      ]
+    },
+    {
+      "index": 17,
+      "key": "eurasian_jay",
+      "ko": "어치",
+      "scientific": "Garrulus glandarius",
+      "native_index": 3108,
+      "native_name": "Eurasian_Jay",
+      "species_id": "birdcam:eurasian_jay",
+      "plumage": "성조",
+      "silhouette": "도톰한 몸, 둥근 머리, 검은 꼬리",
+      "field_marks": "분홍빛 갈색 몸, 검은 콧수염 선, 청색과 흑색이 교차하는 날개덮깃",
+      "references": [
+        {
+          "photo_id": 72272750,
+          "observation_id": 45575536,
+          "source_page": "https://www.inaturalist.org/observations/45575536",
+          "observed_on": "2020-05-08"
+        },
+        {
+          "photo_id": 71456748,
+          "observation_id": 45070518,
+          "source_page": "https://www.inaturalist.org/observations/45070518",
+          "observed_on": "2020-05-03"
+        },
+        {
+          "photo_id": 57994719,
+          "observation_id": 36667947,
+          "source_page": "https://www.inaturalist.org/observations/36667947",
+          "observed_on": "2019-12-14"
+        }
+      ]
+    },
+    {
+      "index": 18,
+      "key": "brambling",
+      "ko": "되새",
+      "scientific": "Fringilla montifringilla",
+      "native_index": 1571,
+      "native_name": "Brambling",
+      "species_id": "birdcam:brambling",
+      "plumage": "수컷 성조",
+      "silhouette": "단단한 원뿔부리와 짧은 목",
+      "field_marks": "짙은 머리, 주황색 어깨와 가슴, 흰 아랫배",
+      "references": [
+        {
+          "photo_id": 28456443,
+          "observation_id": 18594622,
+          "source_page": "https://www.inaturalist.org/observations/18594622",
+          "observed_on": "2017-03-23"
+        },
+        {
+          "photo_id": 186414908,
+          "observation_id": 110501141,
+          "source_page": "https://www.inaturalist.org/observations/110501141",
+          "observed_on": "2022-04-02"
+        },
+        {
+          "photo_id": 123154773,
+          "observation_id": 75289978,
+          "source_page": "https://www.inaturalist.org/observations/75289978",
+          "observed_on": "2021-04-26"
+        }
+      ]
+    },
+    {
+      "index": 19,
+      "key": "yellow_throated_bunting",
+      "ko": "노랑턱멧새",
+      "scientific": "Emberiza elegans",
+      "native_index": 10367,
+      "native_name": "Yellow-throated_Bunting",
+      "species_id": "birdcam:yellow_throated_bunting",
+      "plumage": "수컷 성조",
+      "silhouette": "뾰족한 깃관, 짧은 종자식 부리",
+      "field_marks": "검은 얼굴선 사이 노란 눈썹과 턱, 줄무늬 등",
+      "references": [
+        {
+          "photo_id": 107810263,
+          "observation_id": 66821925,
+          "source_page": "https://www.inaturalist.org/observations/66821925",
+          "observed_on": "2020-12-20"
+        },
+        {
+          "photo_id": 720987186,
+          "observation_id": 393354533,
+          "source_page": "https://www.inaturalist.org/observations/393354533",
+          "observed_on": "2026-03-19"
+        },
+        {
+          "photo_id": 118382461,
+          "observation_id": 72592048,
+          "source_page": "https://www.inaturalist.org/observations/72592048",
+          "observed_on": "2021-01-22"
+        },
+        {
+          "photo_id": 610142084,
+          "observation_id": 335819213,
+          "source_page": "https://www.inaturalist.org/observations/335819213",
+          "observed_on": "2026-01-22"
+        }
+      ]
+    },
+    {
+      "index": 20,
+      "key": "warbling_white_eye",
+      "ko": "동박새",
+      "scientific": "Zosterops japonicus",
+      "native_index": 9394,
+      "native_name": "Warbling_White-eye",
+      "species_id": "birdcam:warbling_white_eye",
+      "plumage": "성조",
+      "silhouette": "아주 작은 체구, 가느다란 부리",
+      "field_marks": "눈 둘레 흰 고리, 황록색 등과 황색 목, 밝은 배",
+      "references": [
+        {
+          "photo_id": 332063533,
+          "observation_id": 189538818,
+          "source_page": "https://www.inaturalist.org/observations/189538818",
+          "observed_on": "2023-10-31"
+        },
+        {
+          "photo_id": 97034494,
+          "observation_id": 60673182,
+          "source_page": "https://www.inaturalist.org/observations/60673182",
+          "observed_on": "2020-04-10"
+        },
+        {
+          "photo_id": 339350740,
+          "observation_id": 193198090,
+          "source_page": "https://www.inaturalist.org/observations/193198090",
+          "observed_on": "2023-12-06"
+        }
+      ]
+    },
+    {
+      "index": 21,
+      "key": "carrion_crow",
+      "ko": "까마귀",
+      "scientific": "Corvus corone",
+      "native_index": 2018,
+      "native_name": "Carrion_Crow",
+      "species_id": "birdcam:carrion_crow",
+      "plumage": "성조",
+      "silhouette": "비교적 납작한 이마와 곧고 덜 굵은 부리",
+      "field_marks": "전신 검은색, 큰부리까마귀보다 완만한 옆얼굴",
+      "references": [
+        {
+          "photo_id": 326909342,
+          "observation_id": 186991908,
+          "source_page": "https://www.inaturalist.org/observations/186991908",
+          "observed_on": "2023-10-10"
+        },
+        {
+          "photo_id": 172556460,
+          "observation_id": 103138777,
+          "source_page": "https://www.inaturalist.org/observations/103138777",
+          "observed_on": "2021-12-16"
+        },
+        {
+          "photo_id": 108672343,
+          "observation_id": 67287093,
+          "source_page": "https://www.inaturalist.org/observations/67287093",
+          "observed_on": "2020-12-20"
+        }
+      ]
+    },
+    {
+      "index": 22,
+      "key": "great_spotted_woodpecker",
+      "ko": "오색딱다구리",
+      "scientific": "Dendrocopos major",
+      "native_index": 3934,
+      "native_name": "Great_Spotted_Woodpecker",
+      "species_id": "birdcam:great_spotted_woodpecker",
+      "plumage": "수컷 성조",
+      "silhouette": "곧고 단단한 부리, 굵은 목, 뻣뻣한 꼬리",
+      "field_marks": "커다란 흰 어깨판, 붉은 아래꼬리와 뒤통수",
+      "references": [
+        {
+          "photo_id": 354734770,
+          "observation_id": 200999483,
+          "source_page": "https://www.inaturalist.org/observations/200999483",
+          "observed_on": "2024-03-02"
+        },
+        {
+          "photo_id": 119429744,
+          "observation_id": 73172513,
+          "source_page": "https://www.inaturalist.org/observations/73172513",
+          "observed_on": "2021-01-19"
+        },
+        {
+          "photo_id": 107485949,
+          "observation_id": 66646265,
+          "source_page": "https://www.inaturalist.org/observations/66646265",
+          "observed_on": "2020-12-16"
+        }
+      ]
+    },
+    {
+      "index": 23,
+      "key": "gray_headed_woodpecker",
+      "ko": "청딱다구리",
+      "scientific": "Picus canus",
+      "native_index": 3759,
+      "native_name": "Gray-headed_Woodpecker",
+      "species_id": "birdcam:gray_headed_woodpecker",
+      "plumage": "수컷 성조",
+      "silhouette": "곧은 부리, 긴 몸통, 단단한 꼬리",
+      "field_marks": "회색 얼굴, 이마의 작은 붉은 반점, 올리브빛 녹색 등",
+      "references": [
+        {
+          "photo_id": 769321882,
+          "observation_id": 417629436,
+          "source_page": "https://www.inaturalist.org/observations/417629436",
+          "observed_on": "2026-11-29"
+        },
+        {
+          "photo_id": 109450004,
+          "observation_id": 67700806,
+          "source_page": "https://www.inaturalist.org/observations/67700806",
+          "observed_on": "2021-01-07"
+        },
+        {
+          "photo_id": 511422042,
+          "observation_id": 284596251,
+          "source_page": "https://www.inaturalist.org/observations/284596251",
+          "observed_on": "2025-05-27"
+        },
+        {
+          "photo_id": 262360190,
+          "observation_id": 152005705,
+          "source_page": "https://www.inaturalist.org/observations/152005705",
+          "observed_on": "2023-02-17"
+        }
+      ]
+    },
+    {
+      "index": 24,
+      "key": "white_backed_woodpecker",
+      "ko": "큰오색딱다구리",
+      "scientific": "Dendrocopos leucotos",
+      "native_index": 9543,
+      "native_name": "White-backed_Woodpecker",
+      "species_id": "birdcam:white_backed_woodpecker",
+      "plumage": "수컷 성조",
+      "silhouette": "길고 힘센 부리와 긴 등, 받침꼬리",
+      "field_marks": "붉은 정수리, 어깨에서 흰 등으로 이어지는 가로줄, 옆구리 줄",
+      "references": [
+        {
+          "photo_id": 105978024,
+          "observation_id": 65805100,
+          "source_page": "https://www.inaturalist.org/observations/65805100",
+          "observed_on": "2020-11-29"
+        },
+        {
+          "photo_id": 117485419,
+          "observation_id": 72093870,
+          "source_page": "https://www.inaturalist.org/observations/72093870",
+          "observed_on": "2021-03-26"
+        },
+        {
+          "photo_id": 246364656,
+          "observation_id": 143633345,
+          "source_page": "https://www.inaturalist.org/observations/143633345",
+          "observed_on": "2022-12-04"
+        },
+        {
+          "photo_id": 463681150,
+          "observation_id": 258438840,
+          "source_page": "https://www.inaturalist.org/observations/258438840",
+          "observed_on": "2025-01-14"
+        }
+      ]
+    },
+    {
+      "index": 25,
+      "key": "ring_necked_pheasant",
+      "ko": "꿩",
+      "scientific": "Phasianus colchicus",
+      "native_index": 7085,
+      "native_name": "Ring-necked_Pheasant",
+      "species_id": "birdcam:ring_necked_pheasant",
+      "plumage": "수컷 성조",
+      "silhouette": "둥근 배, 긴 목, 매우 긴 뾰족꼬리",
+      "field_marks": "녹색 머리, 눈 주위 붉은 피부, 흰 목테, 얼룩진 구릿빛 몸",
+      "references": [
+        {
+          "photo_id": 47129664,
+          "observation_id": 30177748,
+          "source_page": "https://www.inaturalist.org/observations/30177748",
+          "observed_on": "2019-02-23"
+        },
+        {
+          "photo_id": 289142762,
+          "observation_id": 166946097,
+          "source_page": "https://www.inaturalist.org/observations/166946097",
+          "observed_on": "2023-01-19"
+        },
+        {
+          "photo_id": 178001254,
+          "observation_id": 106010687,
+          "source_page": "https://www.inaturalist.org/observations/106010687",
+          "observed_on": "2022-02-02"
+        }
+      ]
+    },
+    {
+      "index": 26,
+      "key": "white_cheeked_starling",
+      "ko": "찌르레기",
+      "scientific": "Spodiopsar cineraceus",
+      "native_index": 9686,
+      "native_name": "White-cheeked_Starling",
+      "species_id": "birdcam:white_cheeked_starling",
+      "plumage": "성조",
+      "silhouette": "짧은 꼬리와 각진 머리, 곧은 부리",
+      "field_marks": "흰 귀깃, 어두운 머리, 주황색 부리와 다리",
+      "references": [
+        {
+          "photo_id": 111420322,
+          "observation_id": 68760733,
+          "source_page": "https://www.inaturalist.org/observations/68760733",
+          "observed_on": "2020-07-11"
+        },
+        {
+          "photo_id": 637020217,
+          "observation_id": 349222739,
+          "source_page": "https://www.inaturalist.org/observations/349222739",
+          "observed_on": "2026-04-12"
+        },
+        {
+          "photo_id": 483518070,
+          "observation_id": 268965717,
+          "source_page": "https://www.inaturalist.org/observations/268965717",
+          "observed_on": "2025-04-04"
+        }
+      ]
+    },
+    {
+      "index": 27,
+      "key": "bull_headed_shrike",
+      "ko": "때까치",
+      "scientific": "Lanius bucephalus",
+      "native_index": 1853,
+      "native_name": "Bull-headed_Shrike",
+      "species_id": "birdcam:bull_headed_shrike",
+      "plumage": "수컷 성조",
+      "silhouette": "큰 머리와 굽은 부리 끝, 긴 꼬리",
+      "field_marks": "적갈색 정수리, 검은 눈가리개, 회색 등과 밝은 날개 반점",
+      "references": [
+        {
+          "photo_id": 118194120,
+          "observation_id": 72489257,
+          "source_page": "https://www.inaturalist.org/observations/72489257",
+          "observed_on": "2021-03-25"
+        },
+        {
+          "photo_id": 58950171,
+          "observation_id": 37209488,
+          "source_page": "https://www.inaturalist.org/observations/37209488",
+          "observed_on": "2020-01-02"
+        },
+        {
+          "photo_id": 651164632,
+          "observation_id": 357043579,
+          "source_page": "https://www.inaturalist.org/observations/357043579",
+          "observed_on": "2026-04-30"
+        }
+      ]
+    },
+    {
+      "index": 28,
+      "key": "pale_thrush",
+      "ko": "흰배지빠귀",
+      "scientific": "Turdus pallidus",
+      "native_index": 6186,
+      "native_name": "Pale_Thrush",
+      "species_id": "birdcam:pale_thrush",
+      "plumage": "수컷 성조",
+      "silhouette": "곧은 몸통과 비교적 긴 부리",
+      "field_marks": "회갈색 머리와 등, 적갈색 옆구리, 넓고 깨끗한 흰 배",
+      "references": [
+        {
+          "photo_id": 187223987,
+          "observation_id": 110937839,
+          "source_page": "https://www.inaturalist.org/observations/110937839",
+          "observed_on": "2022-04-10"
+        },
+        {
+          "photo_id": 177328366,
+          "observation_id": 105658498,
+          "source_page": "https://www.inaturalist.org/observations/105658498",
+          "observed_on": "2022-01-20"
+        },
+        {
+          "photo_id": 266195429,
+          "observation_id": 154078865,
+          "source_page": "https://www.inaturalist.org/observations/154078865",
+          "observed_on": "2023-04-09"
+        }
+      ]
+    },
+    {
+      "index": 29,
+      "key": "naumanns_thrush",
+      "ko": "노랑지빠귀",
+      "scientific": "Turdus naumanni",
+      "native_index": 5633,
+      "native_name": "Naumanns_Thrush",
+      "species_id": "birdcam:naumanns_thrush",
+      "plumage": "성조",
+      "silhouette": "긴 다리, 도톰한 몸과 긴 꼬리",
+      "field_marks": "눈썹과 옆구리의 녹슨 갈색, 가슴의 적갈색 반점",
+      "references": [
+        {
+          "photo_id": 458992130,
+          "observation_id": 256053394,
+          "source_page": "https://www.inaturalist.org/observations/256053394",
+          "observed_on": "2024-12-24"
+        },
+        {
+          "photo_id": 474532519,
+          "observation_id": 197363656,
+          "source_page": "https://www.inaturalist.org/observations/197363656",
+          "observed_on": "2018-10-17"
+        },
+        {
+          "photo_id": 453929072,
+          "observation_id": 253506164,
+          "source_page": "https://www.inaturalist.org/observations/253506164",
+          "observed_on": "2024-08-12"
+        },
+        {
+          "photo_id": 617188911,
+          "observation_id": 339290954,
+          "source_page": "https://www.inaturalist.org/observations/339290954",
+          "observed_on": "2026-01-04"
+        }
+      ]
+    },
+    {
+      "index": 30,
+      "key": "dusky_thrush",
+      "ko": "개똥지빠귀",
+      "scientific": "Turdus eunomus",
+      "native_index": 2932,
+      "native_name": "Dusky_Thrush",
+      "species_id": "birdcam:dusky_thrush",
+      "plumage": "성조",
+      "silhouette": "긴 다리, 수평으로 뻗은 꼬리",
+      "field_marks": "밝은 눈썹, 흑갈색 가슴 비늘무늬, 적갈색 날개",
+      "references": [
+        {
+          "photo_id": 114236752,
+          "observation_id": 70290847,
+          "source_page": "https://www.inaturalist.org/observations/70290847",
+          "observed_on": "2021-02-19"
+        },
+        {
+          "photo_id": 109444549,
+          "observation_id": 67697408,
+          "source_page": "https://www.inaturalist.org/observations/67697408",
+          "observed_on": "2021-01-07"
+        },
+        {
+          "photo_id": 178787025,
+          "observation_id": 106431090,
+          "source_page": "https://www.inaturalist.org/observations/106431090",
+          "observed_on": "2022-02-09"
+        }
+      ]
+    },
+    {
+      "index": 31,
+      "key": "gray_backed_thrush",
+      "ko": "되지빠귀",
+      "scientific": "Turdus hortulorum",
+      "native_index": 3641,
+      "native_name": "Gray-backed_Thrush",
+      "species_id": "birdcam:gray_backed_thrush",
+      "plumage": "수컷 성조",
+      "silhouette": "중간 크기 몸, 길고 곧은 부리",
+      "field_marks": "청회색 머리와 등, 주황색 옆구리, 밝은 배",
+      "references": [
+        {
+          "photo_id": 500471628,
+          "observation_id": 278718978,
+          "source_page": "https://www.inaturalist.org/observations/278718978",
+          "observed_on": "2025-05-04"
+        },
+        {
+          "photo_id": 492267690,
+          "observation_id": 273573869,
+          "source_page": "https://www.inaturalist.org/observations/273573869",
+          "observed_on": "2025-04-25"
+        },
+        {
+          "photo_id": 136910472,
+          "observation_id": 83365374,
+          "source_page": "https://www.inaturalist.org/observations/83365374",
+          "observed_on": "2021-05-14"
+        }
+      ]
+    },
+    {
+      "index": 32,
+      "key": "whites_thrush",
+      "ko": "호랑지빠귀",
+      "scientific": "Zoothera aurea",
+      "native_index": 10079,
+      "native_name": "Whites_Thrush",
+      "species_id": "birdcam:whites_thrush",
+      "plumage": "성조",
+      "silhouette": "볼륨 있는 배와 길게 늘어진 날개",
+      "field_marks": "황금 갈색 바탕에 검은 초승달 모양의 비늘무늬",
+      "references": [
+        {
+          "photo_id": 110816717,
+          "observation_id": 68439024,
+          "source_page": "https://www.inaturalist.org/observations/68439024",
+          "observed_on": "2021-01-21"
+        },
+        {
+          "photo_id": 178291112,
+          "observation_id": 106162173,
+          "source_page": "https://www.inaturalist.org/observations/106162173",
+          "observed_on": "2020-10-11"
+        },
+        {
+          "photo_id": 349440004,
+          "observation_id": 198280737,
+          "source_page": "https://www.inaturalist.org/observations/198280737",
+          "observed_on": "2024-02-03"
+        }
+      ]
+    },
+    {
+      "index": 33,
+      "key": "chinese_grosbeak",
+      "ko": "밀화부리",
+      "scientific": "Eophona migratoria",
+      "native_index": 10193,
+      "native_name": "Yellow-billed_Grosbeak",
+      "species_id": "birdcam:chinese_grosbeak",
+      "plumage": "수컷 성조",
+      "silhouette": "큼직한 원뿔형 부리, 다부진 가슴",
+      "field_marks": "검은 머리와 노란 부리, 회갈색 몸, 짙은 날개",
+      "references": [
+        {
+          "photo_id": 427155426,
+          "observation_id": 239818672,
+          "source_page": "https://www.inaturalist.org/observations/239818672",
+          "observed_on": "2024-09-04"
+        },
+        {
+          "photo_id": 260660240,
+          "observation_id": 151099328,
+          "source_page": "https://www.inaturalist.org/observations/151099328",
+          "observed_on": "2023-03-14"
+        },
+        {
+          "photo_id": 110373011,
+          "observation_id": 68202084,
+          "source_page": "https://www.inaturalist.org/observations/68202084",
+          "observed_on": "2021-01-17"
+        }
+      ]
+    },
+    {
+      "index": 34,
+      "key": "hawfinch",
+      "ko": "콩새",
+      "scientific": "Coccothraustes coccothraustes",
+      "native_index": 4194,
+      "native_name": "Hawfinch",
+      "species_id": "birdcam:hawfinch",
+      "plumage": "성조",
+      "silhouette": "커다란 머리와 매우 두꺼운 부리, 짧은 꼬리",
+      "field_marks": "밤색 머리, 검은 턱, 회색 목, 넓은 밝은 날개 띠",
+      "references": [
+        {
+          "photo_id": 112892891,
+          "observation_id": 69560874,
+          "source_page": "https://www.inaturalist.org/observations/69560874",
+          "observed_on": "2021-02-14"
+        },
+        {
+          "photo_id": 354536257,
+          "observation_id": 200898916,
+          "source_page": "https://www.inaturalist.org/observations/200898916",
+          "observed_on": "2024-03-01"
+        },
+        {
+          "photo_id": 105673773,
+          "observation_id": 65635512,
+          "source_page": "https://www.inaturalist.org/observations/65635512",
+          "observed_on": "2020-11-26"
+        }
+      ]
+    },
+    {
+      "index": 35,
+      "key": "rustic_bunting",
+      "ko": "쑥새",
+      "scientific": "Emberiza rustica",
+      "native_index": 7479,
+      "native_name": "Rustic_Bunting",
+      "species_id": "birdcam:rustic_bunting",
+      "plumage": "수컷 성조",
+      "silhouette": "도톰한 종자식 부리와 약간 솟은 정수리",
+      "field_marks": "흰 눈썹과 어두운 뺨, 적갈색 가슴 띠",
+      "references": [
+        {
+          "photo_id": 173590908,
+          "observation_id": 103684205,
+          "source_page": "https://www.inaturalist.org/observations/103684205",
+          "observed_on": "2021-11-16"
+        },
+        {
+          "photo_id": 632057009,
+          "observation_id": 346717085,
+          "source_page": "https://www.inaturalist.org/observations/346717085",
+          "observed_on": "2026-04-01"
+        },
+        {
+          "photo_id": 720637410,
+          "observation_id": 393177566,
+          "source_page": "https://www.inaturalist.org/observations/393177566",
+          "observed_on": "2026-03-08"
+        },
+        {
+          "photo_id": 113550395,
+          "observation_id": 69910073,
+          "source_page": "https://www.inaturalist.org/observations/69910073",
+          "observed_on": "2021-02-21"
+        }
+      ]
+    },
+    {
+      "index": 36,
+      "key": "meadow_bunting",
+      "ko": "멧새",
+      "scientific": "Emberiza cioides",
+      "native_index": 5347,
+      "native_name": "Meadow_Bunting",
+      "species_id": "birdcam:meadow_bunting",
+      "plumage": "수컷 성조",
+      "silhouette": "긴 꼬리, 둥근 정수리, 짧은 부리",
+      "field_marks": "회색 얼굴에 검은 눈선과 뺨선, 밤색 등과 옆구리",
+      "references": [
+        {
+          "photo_id": 90405727,
+          "observation_id": 56717861,
+          "source_page": "https://www.inaturalist.org/observations/56717861",
+          "observed_on": "2020-08-17"
+        },
+        {
+          "photo_id": 175723882,
+          "observation_id": 104823272,
+          "source_page": "https://www.inaturalist.org/observations/104823272",
+          "observed_on": "2022-01-04"
+        },
+        {
+          "photo_id": 472430774,
+          "observation_id": 263020070,
+          "source_page": "https://www.inaturalist.org/observations/263020070",
+          "observed_on": "2025-02-21"
+        }
+      ]
+    },
+    {
+      "index": 37,
+      "key": "black_faced_bunting",
+      "ko": "촉새",
+      "scientific": "Emberiza spodocephala",
+      "native_index": 998,
+      "native_name": "Black-faced_Bunting",
+      "species_id": "birdcam:black_faced_bunting",
+      "plumage": "수컷 성조",
+      "silhouette": "짧은 원뿔부리와 중간 길이 꼬리",
+      "field_marks": "눈앞의 검은 반점, 황록색 머리와 배, 줄무늬 등",
+      "references": [
+        {
+          "photo_id": 320484271,
+          "observation_id": 183679760,
+          "source_page": "https://www.inaturalist.org/observations/183679760",
+          "observed_on": "2023-05-02"
+        },
+        {
+          "photo_id": 747865373,
+          "observation_id": 407004681,
+          "source_page": "https://www.inaturalist.org/observations/407004681",
+          "observed_on": "2026-10-09"
+        },
+        {
+          "photo_id": 126251235,
+          "observation_id": 77205453,
+          "source_page": "https://www.inaturalist.org/observations/77205453",
+          "observed_on": "2021-05-04"
+        },
+        {
+          "photo_id": 651262144,
+          "observation_id": 357144243,
+          "source_page": "https://www.inaturalist.org/observations/357144243",
+          "observed_on": "2026-04-10"
+        }
+      ]
+    },
+    {
+      "index": 38,
+      "key": "eurasian_wren",
+      "ko": "굴뚝새",
+      "scientific": "Troglodytes troglodytes",
+      "native_index": 3130,
+      "native_name": "Eurasian_Wren",
+      "species_id": "birdcam:eurasian_wren",
+      "plumage": "성조",
+      "silhouette": "작고 둥근 몸, 바짝 세운 짧은 꼬리, 가는 부리",
+      "field_marks": "따뜻한 갈색 등, 가는 눈썹과 날개·꼬리 가로무늬",
+      "references": [
+        {
+          "photo_id": 109612779,
+          "observation_id": 67786823,
+          "source_page": "https://www.inaturalist.org/observations/67786823",
+          "observed_on": "2021-01-09"
+        },
+        {
+          "photo_id": 627973050,
+          "observation_id": 344636694,
+          "source_page": "https://www.inaturalist.org/observations/344636694",
+          "observed_on": "2026-03-14"
+        },
+        {
+          "photo_id": 409369777,
+          "observation_id": 230549241,
+          "source_page": "https://www.inaturalist.org/observations/230549241",
+          "observed_on": "2018-05-11"
+        }
+      ]
+    },
+    {
+      "index": 39,
+      "key": "goldcrest",
+      "ko": "상모솔새",
+      "scientific": "Regulus regulus",
+      "native_index": 3489,
+      "native_name": "Goldcrest",
+      "species_id": "birdcam:goldcrest",
+      "plumage": "성조",
+      "silhouette": "아주 작은 둥근 머리와 섬세한 부리",
+      "field_marks": "검은 테두리 안 노란 정수리, 회녹색 얼굴과 밝은 날개 띠",
+      "references": [
+        {
+          "photo_id": 587724723,
+          "observation_id": 324688146,
+          "source_page": "https://www.inaturalist.org/observations/324688146",
+          "observed_on": "2025-11-02"
+        },
+        {
+          "photo_id": 580109071,
+          "observation_id": 320817596,
+          "source_page": "https://www.inaturalist.org/observations/320817596",
+          "observed_on": "2025-10-14"
+        },
+        {
+          "photo_id": 336089946,
+          "observation_id": 191562603,
+          "source_page": "https://www.inaturalist.org/observations/191562603",
+          "observed_on": "2023-11-18"
+        },
+        {
+          "photo_id": 600577701,
+          "observation_id": 331112159,
+          "source_page": "https://www.inaturalist.org/observations/331112159",
+          "observed_on": "2024-05-31"
+        }
+      ]
+    },
+    {
+      "index": 40,
+      "key": "yellow_browed_warbler",
+      "ko": "노랑눈썹솔새",
+      "scientific": "Phylloscopus inornatus",
+      "native_index": 10244,
+      "native_name": "Yellow-browed_Warbler",
+      "species_id": "birdcam:yellow_browed_warbler",
+      "plumage": "성조",
+      "silhouette": "매우 작은 몸, 가는 부리와 짧은 꼬리",
+      "field_marks": "옅은 노란 눈썹, 뚜렷한 두 줄의 날개 띠, 녹색 등",
+      "references": [
+        {
+          "photo_id": 507162831,
+          "observation_id": 282290790,
+          "source_page": "https://www.inaturalist.org/observations/282290790",
+          "observed_on": "2025-05-19"
+        },
+        {
+          "photo_id": 442306068,
+          "observation_id": 247633587,
+          "source_page": "https://www.inaturalist.org/observations/247633587",
+          "observed_on": "2024-10-16"
+        },
+        {
+          "photo_id": 137132489,
+          "observation_id": 83492854,
+          "source_page": "https://www.inaturalist.org/observations/83492854",
+          "observed_on": "2021-05-18"
+        }
+      ]
+    },
+    {
+      "index": 41,
+      "key": "eastern_crowned_warbler",
+      "ko": "산솔새",
+      "scientific": "Phylloscopus coronatus",
+      "native_index": 2975,
+      "native_name": "Eastern_Crowned_Warbler",
+      "species_id": "birdcam:eastern_crowned_warbler",
+      "plumage": "성조",
+      "silhouette": "길쭉한 체형과 가는 부리",
+      "field_marks": "정수리 중앙의 연한 선, 눈썹, 약한 날개 띠, 노란 아래꼬리",
+      "references": [
+        {
+          "photo_id": 434327888,
+          "observation_id": 243564948,
+          "source_page": "https://www.inaturalist.org/observations/243564948",
+          "observed_on": "2024-09-23"
+        },
+        {
+          "photo_id": 505650533,
+          "observation_id": 281483935,
+          "source_page": "https://www.inaturalist.org/observations/281483935",
+          "observed_on": "2025-05-09"
+        },
+        {
+          "photo_id": 137348352,
+          "observation_id": 83615740,
+          "source_page": "https://www.inaturalist.org/observations/83615740",
+          "observed_on": "2021-05-23"
+        },
+        {
+          "photo_id": 754076187,
+          "observation_id": 410052369,
+          "source_page": "https://www.inaturalist.org/observations/410052369",
+          "observed_on": "2026-10-22"
+        }
+      ]
+    },
+    {
+      "index": 42,
+      "key": "barn_swallow",
+      "ko": "제비",
+      "scientific": "Hirundo rustica",
+      "native_index": 624,
+      "native_name": "Barn_Swallow",
+      "species_id": "birdcam:barn_swallow",
+      "plumage": "성조",
+      "silhouette": "낮고 긴 몸, 뾰족한 날개와 깊게 갈라진 꼬리",
+      "field_marks": "남청색 등, 적갈색 이마와 턱, 짙은 가슴 띠",
+      "references": [
+        {
+          "photo_id": 37966376,
+          "observation_id": 24553329,
+          "source_page": "https://www.inaturalist.org/observations/24553329",
+          "observed_on": "2019-05-03"
+        },
+        {
+          "photo_id": 685184566,
+          "observation_id": 374840960,
+          "source_page": "https://www.inaturalist.org/observations/374840960",
+          "observed_on": "2026-06-24"
+        },
+        {
+          "photo_id": 664350792,
+          "observation_id": 363929984,
+          "source_page": "https://www.inaturalist.org/observations/363929984",
+          "observed_on": "2026-05-13"
+        }
+      ]
+    },
+    {
+      "index": 43,
+      "key": "black_naped_oriole",
+      "ko": "꾀꼬리",
+      "scientific": "Oriolus chinensis",
+      "native_index": 1095,
+      "native_name": "Black-naped_Oriole",
+      "species_id": "birdcam:black_naped_oriole",
+      "plumage": "수컷 성조",
+      "silhouette": "긴 날개, 길고 굵은 부리",
+      "field_marks": "선명한 노란 몸, 눈에서 뒷목까지 감싸는 검은 띠, 검은 날개",
+      "references": [
+        {
+          "photo_id": 387206344,
+          "observation_id": 218794835,
+          "source_page": "https://www.inaturalist.org/observations/218794835",
+          "observed_on": "2024-05-27"
+        },
+        {
+          "photo_id": 404556577,
+          "observation_id": 228005515,
+          "source_page": "https://www.inaturalist.org/observations/228005515",
+          "observed_on": "2024-06-27"
+        },
+        {
+          "photo_id": 238874658,
+          "observation_id": 139644280,
+          "source_page": "https://www.inaturalist.org/observations/139644280",
+          "observed_on": "2022-05-18"
+        }
+      ]
+    },
+    {
+      "index": 44,
+      "key": "oriental_dollarbird",
+      "ko": "파랑새",
+      "scientific": "Eurystomus orientalis",
+      "native_index": 2831,
+      "native_name": "Dollarbird",
+      "species_id": "birdcam:oriental_dollarbird",
+      "plumage": "성조",
+      "silhouette": "큰 머리, 짧고 두꺼운 부리, 넓은 날개",
+      "field_marks": "어두운 청록색 몸, 붉은 부리, 비행 시 밝은 청색 날개 반점",
+      "references": [
+        {
+          "photo_id": 527493439,
+          "observation_id": 293086488,
+          "source_page": "https://www.inaturalist.org/observations/293086488",
+          "observed_on": "2025-06-27"
+        },
+        {
+          "photo_id": 35101073,
+          "observation_id": 22653494,
+          "source_page": "https://www.inaturalist.org/observations/22653494",
+          "observed_on": "2019-04-18"
+        },
+        {
+          "photo_id": 30475809,
+          "observation_id": 19776147,
+          "source_page": "https://www.inaturalist.org/observations/19776147",
+          "observed_on": "2019-01-21"
+        }
+      ]
+    },
+    {
+      "index": 45,
+      "key": "eurasian_kestrel",
+      "ko": "황조롱이",
+      "scientific": "Falco tinnunculus",
+      "native_index": 3109,
+      "native_name": "Eurasian_Kestrel",
+      "species_id": "birdcam:eurasian_kestrel",
+      "plumage": "수컷 성조",
+      "silhouette": "구부러진 부리, 뾰족한 날개, 긴 꼬리",
+      "field_marks": "회색 머리, 짙은 눈밑선, 반점 있는 적갈색 등, 검은 꼬리 끝 띠",
+      "references": [
+        {
+          "photo_id": 679345330,
+          "observation_id": 371806180,
+          "source_page": "https://www.inaturalist.org/observations/371806180",
+          "observed_on": "2026-06-14"
+        },
+        {
+          "photo_id": 760648911,
+          "observation_id": 413300082,
+          "source_page": "https://www.inaturalist.org/observations/413300082",
+          "observed_on": "2026-11-07"
+        },
+        {
+          "photo_id": 622015897,
+          "observation_id": 341653700,
+          "source_page": "https://www.inaturalist.org/observations/341653700",
+          "observed_on": "2026-03-07"
+        }
+      ]
+    },
+    {
+      "index": 46,
+      "key": "white_wagtail",
+      "ko": "알락할미새",
+      "scientific": "Motacilla alba",
+      "native_index": 10073,
+      "native_name": "White_Wagtail",
+      "species_id": "birdcam:white_wagtail",
+      "plumage": "성조",
+      "silhouette": "가느다란 몸과 긴 다리, 매우 긴 가는 꼬리",
+      "field_marks": "흰 얼굴과 검은 턱받이, 검정·회색 날개, 흰 바깥꼬리",
+      "references": [
+        {
+          "photo_id": 488242988,
+          "observation_id": 271444376,
+          "source_page": "https://www.inaturalist.org/observations/271444376",
+          "observed_on": "2025-04-15"
+        },
+        {
+          "photo_id": 114163634,
+          "observation_id": 70250218,
+          "source_page": "https://www.inaturalist.org/observations/70250218",
+          "observed_on": "2013-06-23"
+        },
+        {
+          "photo_id": 676353755,
+          "observation_id": 370233944,
+          "source_page": "https://www.inaturalist.org/observations/370233944",
+          "observed_on": "2026-06-07"
+        }
+      ]
+    },
+    {
+      "index": 47,
+      "key": "common_kingfisher",
+      "ko": "물총새",
+      "scientific": "Alcedo atthis",
+      "native_index": 2497,
+      "native_name": "Common_Kingfisher",
+      "species_id": "birdcam:common_kingfisher",
+      "plumage": "성조",
+      "silhouette": "몸에 비해 큰 머리, 길고 곧은 부리, 아주 짧은 꼬리",
+      "field_marks": "푸른 정수리와 등, 주황색 귀깃과 배, 흰 목",
+      "references": [
+        {
+          "photo_id": 685184785,
+          "observation_id": 374840996,
+          "source_page": "https://www.inaturalist.org/observations/374840996",
+          "observed_on": "2026-06-24"
+        },
+        {
+          "photo_id": 3271905,
+          "observation_id": 2865810,
+          "source_page": "https://www.inaturalist.org/observations/2865810",
+          "observed_on": "2016-03-27"
+        },
+        {
+          "photo_id": 437191050,
+          "observation_id": 245041931,
+          "source_page": "https://www.inaturalist.org/observations/245041931",
+          "observed_on": "2024-09-06"
+        }
+      ]
+    },
+    {
+      "index": 48,
+      "key": "eastern_spot_billed_duck",
+      "ko": "흰뺨검둥오리",
+      "scientific": "Anas zonorhyncha",
+      "native_index": 2998,
+      "native_name": "Eastern_Spot-billed_Duck",
+      "species_id": "birdcam:eastern_spot_billed_duck",
+      "plumage": "성조",
+      "silhouette": "낮고 넓은 몸, 납작하고 긴 부리, 물갈퀴",
+      "field_marks": "검은 부리의 노란 끝, 어두운 눈선, 갈색 얼룩 날개",
+      "references": [
+        {
+          "photo_id": 12712654,
+          "observation_id": 9363773,
+          "source_page": "https://www.inaturalist.org/observations/9363773",
+          "observed_on": "2018-01-04"
+        },
+        {
+          "photo_id": 350844822,
+          "observation_id": 198994123,
+          "source_page": "https://www.inaturalist.org/observations/198994123",
+          "observed_on": "2024-02-11"
+        },
+        {
+          "photo_id": 82265982,
+          "observation_id": 51767235,
+          "source_page": "https://www.inaturalist.org/observations/51767235",
+          "observed_on": "2020-07-03"
+        }
+      ]
+    },
+    {
+      "index": 49,
+      "key": "mallard",
+      "ko": "청둥오리",
+      "scientific": "Anas platyrhynchos",
+      "native_index": 5192,
+      "native_name": "Mallard",
+      "species_id": "birdcam:mallard",
+      "plumage": "번식깃 수컷 성조",
+      "silhouette": "둥근 머리와 넓은 가슴, 넓적한 부리",
+      "field_marks": "녹색 머리, 노란 부리, 가는 흰 목테, 적갈색 가슴과 회색 몸",
+      "references": [
+        {
+          "photo_id": 469284822,
+          "observation_id": 261235643,
+          "source_page": "https://www.inaturalist.org/observations/261235643",
+          "observed_on": "2025-02-10"
+        },
+        {
+          "photo_id": 536641755,
+          "observation_id": 297957043,
+          "source_page": "https://www.inaturalist.org/observations/297957043",
+          "observed_on": "2025-07-07"
+        },
+        {
+          "photo_id": 575382212,
+          "observation_id": 318364888,
+          "source_page": "https://www.inaturalist.org/observations/318364888",
+          "observed_on": "2025-09-30"
+        },
+        {
+          "photo_id": 151729327,
+          "observation_id": 91702706,
+          "source_page": "https://www.inaturalist.org/observations/91702706",
+          "observed_on": "2015-03-07"
+        }
+      ]
+    }
+  ]
+}

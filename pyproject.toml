@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=80.9", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bird-data-engine"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = ["Pillow>=10", "numpy>=1.26"]
+description = "Versioned, reviewed bird image datasets for local training"
+
+[project.optional-dependencies]
+detector = ["torch>=2.6,<3", "torchvision>=0.21", "ultralytics==8.4.67"]
+birdcam-edge = ["opencv-python>=4.8,<6", "requests>=2.31,<3"]
+birdcam-onnx = ["onnxruntime>=1.16,<2"]
+birdcam-onnx-export = ["onnx>=1.14,<2", "onnxruntime>=1.16,<2"]
+birdcam-server = ["fastapi>=0.115,<1", "pydantic>=2.7,<3", "uvicorn>=0.30,<1", "python-multipart>=0.0.20,<1"]
+birdcam-test = ["pytest>=8", "httpx>=0.27,<1"]
+
+[project.scripts]
+bird-data = "bird_data.cli:main"
+birdcam-edge = "birdcam.edge.__main__:main"
+birdcam-export = "birdcam.export:main"
+
+[tool.setuptools]
+packages = ["bird_data", "birdcam", "birdcam.edge", "birdcam.jetson_board", "birdcam.server", "birdcam.demo", "birdcam.compare", "birdcam.configs", "birdcam.examples", "birdcam.common"]
+
+[tool.setuptools.package-dir]
+"bird_data" = "src/bird_data"
+"birdcam" = "Model/birdcam"
+"birdcam.common" = "src/common"
+"birdcam.edge" = "Edge/edge"
+"birdcam.jetson_board" = "Edge/jetson_board"
+"birdcam.server" = "src/server"
+"birdcam.demo" = "src/demo"
+"birdcam.compare" = "src/compare"
+"birdcam.configs" = "Edge/configs"
+"birdcam.examples" = "Model/examples"
+
+[tool.setuptools.package-data]
+bird_data = ["*.json", "*.sql", "*.toml"]
+"birdcam.server" = ["dashboard/*.html", "dashboard/*.css", "dashboard/*.js"]
+
+"birdcam.configs" = ["*.toml"]
+"birdcam.examples" = ["birdcam-models/*/*/*/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

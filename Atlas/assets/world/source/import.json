@@ -1,0 +1,352 @@
+{
+  "short_grass": {
+    "window": [
+      0.13,
+      0.25,
+      0.55,
+      0.67
+    ],
+    "seasons": {
+      "winter": {
+        "sourceSeason": "autumn",
+        "grade": "cool-dry"
+      }
+    },
+    "contrast": 0.5
+  },
+  "needle_floor": {
+    "window": [
+      0.35,
+      0.32,
+      0.65,
+      0.62
+    ],
+    "colors": 16,
+    "seasons": {
+      "winter": {
+        "sourceSeason": "autumn",
+        "grade": "cool-dry"
+      }
+    }
+  },
+  "bare_soil": {
+    "window": [
+      0.12,
+      0.18,
+      0.78,
+      0.84
+    ],
+    "seasons": {
+      "winter": {
+        "sourceSeason": "autumn",
+        "grade": "cool-dry"
+      }
+    }
+  },
+  "gravel_bar": {
+    "window": [
+      0.13,
+      0.25,
+      0.64,
+      0.76
+    ],
+    "seasons": {
+      "winter": {
+        "sourceSeason": "autumn",
+        "grade": "cool-dry"
+      }
+    }
+  },
+  "open_water": {
+    "window": [
+      0.18,
+      0.2,
+      0.8,
+      0.82
+    ]
+  },
+  "broadleaf_tree": {
+    "matte": "glow",
+    "seasons": {
+      "winter": {
+        "grade": "bare-wood"
+      }
+    },
+    "cutoff": 66
+  },
+  "leaf_litter": {
+    "seasons": {
+      "winter": {
+        "sourceSeason": "autumn",
+        "grade": "cool-dry"
+      }
+    },
+    "window": [
+      0.18,
+      0.2,
+      0.72,
+      0.74
+    ],
+    "contrast": 0.69
+  },
+  "stone_paving": {
+    "seasons": {
+      "winter": {
+        "sourceSeason": "autumn",
+        "grade": "cool-dry"
+      }
+    },
+    "contrast": 0.71
+  },
+  "wet_mud": {
+    "seasons": {
+      "winter": {
+        "sourceSeason": "autumn",
+        "grade": "cool-dry"
+      }
+    }
+  },
+  "wood_edge": {
+    "seasons": {
+      "winter": {
+        "sourceSeason": "autumn",
+        "grade": "cool-dry"
+      }
+    }
+  },
+  "water_edge": {
+    "seasons": {
+      "winter": {
+        "sourceSeason": "autumn",
+        "grade": "cool-dry"
+      }
+    }
+  },
+  "paddy_bund": {
+    "seasons": {
+      "winter": {
+        "sourceSeason": "autumn",
+        "grade": "cool-dry"
+      }
+    }
+  },
+  "cut_bank": {
+    "seasons": {
+      "winter": {
+        "sourceSeason": "autumn",
+        "grade": "cool-dry"
+      }
+    }
+  },
+  "fallen_log": {
+    "seasons": {
+      "winter": {
+        "sourceSeason": "autumn",
+        "grade": "cool-dry"
+      }
+    }
+  },
+  "crevice_rock": {
+    "seasons": {
+      "winter": {
+        "sourceSeason": "autumn",
+        "grade": "cool-dry"
+      }
+    }
+  },
+  "fence_post": {
+    "seasons": {
+      "winter": {
+        "sourceSeason": "autumn",
+        "grade": "cool-dry"
+      }
+    }
+  },
+  "building_ledge": {
+    "seasons": {
+      "winter": {
+        "sourceSeason": "autumn",
+        "grade": "cool-dry"
+      }
+    }
+  },
+  "ant_patch": {
+    "seasons": {
+      "winter": {
+        "sourceSeason": "autumn",
+        "grade": "cool-dry"
+      }
+    }
+  },
+  "cone": {
+    "seasons": {
+      "winter": {
+        "sourceSeason": "autumn",
+        "grade": "cool-dry"
+      }
+    },
+    "sourceWindow": [
+      0.1,
+      0.73,
+      0.9,
+      1
+    ]
+  },
+  "conifer_tree": {
+    "seasons": {
+      "winter": {
+        "sourceSeason": "summer",
+        "grade": "cool-dry"
+      }
+    }
+  },
+  "shallow_water": {
+    "seasons": {
+      "winter": {
+        "sourceSeason": "summer",
+        "grade": "cool-dry"
+      }
+    },
+    "window": [
+      0.16,
+      0.2,
+      0.8,
+      0.84
+    ],
+    "contrast": 0.68
+  },
+  "eaves": {
+    "seasons": {
+      "winter": {
+        "sourceSeason": "spring",
+        "grade": "cool-dry"
+      }
+    }
+  },
+  "hollow_trunk": {
+    "seasons": {
+      "winter": {
+        "grade": "bare-wood"
+      }
+    }
+  },
+  "snag": {
+    "seasons": {
+      "winter": {
+        "grade": "bare-wood"
+      }
+    }
+  },
+  "high_perch": {
+    "seasons": {
+      "winter": {
+        "grade": "bare-wood"
+      }
+    }
+  },
+  "overwater_perch": {
+    "seasons": {
+      "winter": {
+        "grade": "bare-wood"
+      }
+    }
+  },
+  "utility_wire": {
+    "seasons": {
+      "winter": {
+        "grade": "bare-wood"
+      }
+    },
+    "sourceWindow": [
+      0.28,
+      0.01,
+      0.72,
+      0.99
+    ],
+    "cutoff": 29
+  },
+  "stick_nest": {
+    "seasons": {
+      "winter": {
+        "grade": "bare-wood"
+      }
+    }
+  },
+  "mast": {
+    "seasons": {
+      "spring": {
+        "sourceWindow": [
+          0.48,
+          0.67,
+          0.73,
+          0.9
+        ]
+      },
+      "summer": {
+        "sourceWindow": [
+          0.25,
+          0.62,
+          0.59,
+          0.95
+        ]
+      },
+      "autumn": {
+        "sourceWindow": [
+          0.17,
+          0.59,
+          0.53,
+          0.95
+        ]
+      },
+      "winter": {
+        "sourceWindow": [
+          0.25,
+          0.59,
+          0.59,
+          0.95
+        ]
+      }
+    }
+  },
+  "cherry_tree": {
+    "seasons": {
+      "winter": {
+        "grade": "bare-wood"
+      }
+    },
+    "cutoff": 54
+  },
+  "reed_clump": {
+    "seasons": {
+      "winter": {
+        "grade": "bare-wood"
+      }
+    },
+    "cutoff": 68
+  },
+  "fallen_leaves": {
+    "seasons": {
+      "winter": {
+        "sourceSeason": "spring",
+        "grade": "cool-dry"
+      }
+    }
+  },
+  "mud_nest": {
+    "seasons": {
+      "winter": {
+        "sourceSeason": "summer",
+        "grade": "cool-dry"
+      }
+    }
+  },
+  "twig_branch": {
+    "cutoff": 63
+  },
+  "tall_grass": {
+    "cutoff": 47
+  },
+  "aquatic_plants": {
+    "cutoff": 59
+  }
+}

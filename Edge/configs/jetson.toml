@@ -1,0 +1,46 @@
+# Original Nano/TX2 bring-up. Start with generated frames, then select v4l2:0
+# (USB) or csi:0 (Argus/GStreamer). Use a distinct device.id for each board.
+[device]
+id = "birdcam-jetson"
+
+[capture]
+source = "synthetic"
+width = 1280
+height = 720
+sample_fps = 2
+frame_count = 24
+max_retries = 3
+retry_interval_sec = 2
+
+[detector]
+model_package = "../../models/detector/bird-detect-v0-onnx/0.1.0"
+
+[classifier]
+model_package = "../../models/classifier/birdcam-b0-onnx/1.0.0"
+confidence_threshold = 0.7
+top_k = 3
+
+[observation]
+min_duration_sec = 1
+lost_timeout_sec = 3
+iou_threshold = 0.3
+
+[storage]
+database = "../../edge_data/jetson/observations.db"
+images = "../../edge_data/jetson/images"
+
+[sync]
+enabled = true
+server_url = "http://127.0.0.1:8000"
+retry_interval_sec = 10
+timeout_sec = 5
+batch_size = 8
+
+[deployment]
+enabled = true
+poll_interval_sec = 30
+activation_mode = "unload_first"
+cache = "../../edge_data/jetson/model_cache"
+
+[runtime]
+device = "cpu"

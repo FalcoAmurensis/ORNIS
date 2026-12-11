@@ -1,0 +1,7 @@
+services:
+  edge:
+    volumes:
+      - type: bind
+        source: /tmp/argus_socket
+        target: /tmp/argus_socket
+        bind: {create_host_path: false}

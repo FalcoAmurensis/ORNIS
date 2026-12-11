@@ -1,0 +1,27 @@
+[device]
+id = "birdcam-compose-demo"
+[capture]
+source = "synthetic"
+sample_fps = 2
+realtime = true
+eof = "loop"
+[detector]
+model_package = "/models/detector/mock-detector/1.0.0"
+[classifier]
+model_package = "/models/classifier/mock-classifier/1.0.0"
+confidence_threshold = 0.7
+[observation]
+min_duration_sec = 1
+lost_timeout_sec = 2
+[storage]
+database = "/data/observations.db"
+images = "/data/images"
+[sync]
+server_url = "http://server:8000"
+retry_interval_sec = 3
+timeout_sec = 3
+heartbeat_interval_sec = 5
+[deployment]
+poll_interval_sec = 3
+[runtime]
+device = "cpu"

@@ -1,0 +1,60 @@
+# Run on the target original Nano/TX2. Application image carries the runtime and adapter.
+services:
+  edge:
+    image: ${BIRDCAM_EDGE_IMAGE:-birdcam-edge-trt82:0.2}
+    platform: linux/arm64
+    build:
+      context: .
+      dockerfile: Edge/docker/Dockerfile.jetson-trt
+    runtime: nvidia
+    restart: unless-stopped
+    stop_grace_period: 45s
+    environment:
+      NVIDIA_VISIBLE_DEVICES: all
+      BIRDCAM_API_TOKEN: ${BIRDCAM_API_TOKEN:-}
+      BIRDCAM_SERVER_URL: ${BIRDCAM_SERVER_URL:-}
+      BIRDCAM_DEVICE_ID: ${BIRDCAM_DEVICE_ID:-birdcam-jetson-01}
+      BIRDCAM_DEVICE_TREE: /run/birdcam-host/device-tree
+      BIRDCAM_HOST_DPKG_DIR: /run/birdcam-host/dpkg
+      BIRDCAM_L4T_RELEASE_FILE: /run/birdcam-host/nv_tegra_release
+      BIRDCAM_TRT_PLANS: /var/cache/birdcam/tensorrt
+      BIRDCAM_TRT_LEGACY_PLANS: /var/lib/birdcam/plans
+      BIRDCAM_TRT_LIBRARY: /opt/birdcam-native/libbirdcam_trt82.so
+    volumes:
+      - birdcam-jetson-trt-data:/var/lib/birdcam
+      - birdcam-jetson-models:/var/cache/birdcam/models
+      - birdcam-jetson-plans:/var/cache/birdcam/tensorrt
+      - type: bind
+        source: ${BIRDCAM_EDGE_CONFIG:-./Edge/configs/jetson-trt.toml}
+        target: /etc/birdcam/edge.toml
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: /sys/firmware/devicetree/base
+        target: /run/birdcam-host/device-tree
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: /etc/nv_tegra_release
+        target: /run/birdcam-host/nv_tegra_release
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: /var/lib/dpkg/status
+        target: /run/birdcam-host/dpkg/status
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: /var/lib/dpkg/updates
+        target: /run/birdcam-host/dpkg/updates
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${BIRDCAM_HOST_TRTEXEC:-/usr/src/tensorrt/bin/trtexec}
+        target: /opt/jetpack-tools/trtexec
+        read_only: true
+        bind: {create_host_path: false}
+volumes:
+  birdcam-jetson-trt-data:
+  birdcam-jetson-models:
+  birdcam-jetson-plans:

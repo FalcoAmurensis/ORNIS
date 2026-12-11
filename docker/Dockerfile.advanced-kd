@@ -1,0 +1,41 @@
+FROM python:3.12-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64
+
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 \
+    CUBLAS_WORKSPACE_CONFIG=:4096:8 OPENBLAS_NUM_THREADS=1 \
+    BIRDCAM_WORKDIR=/workspace/birds NVIDIA_VISIBLE_DEVICES=all \
+    NVIDIA_DRIVER_CAPABILITIES=compute,utility
+RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 \
+    && rm -rf /var/lib/apt/lists/*
+RUN python -m pip install --no-cache-dir torch==2.12.0 torchvision==0.27.0 \
+      --index-url https://download.pytorch.org/whl/cu130 \
+    && python -m pip install --no-cache-dir numpy==1.26.4 Pillow==12.2.0 filelock==3.29.0
+
+WORKDIR /opt/birdcam
+COPY src/tools/*.py src/tools/
+COPY src/common/ birdcam/common/
+COPY src/bird_data/ src/bird_data/
+ENV PYTHONPATH=/opt/birdcam/src:/opt/birdcam
+COPY Model/birdcam/ birdcam/
+COPY Edge/edge/ birdcam/edge/
+COPY Edge/jetson_board/ birdcam/jetson_board/
+COPY src/server/ birdcam/server/
+COPY src/demo/ birdcam/demo/
+COPY src/compare/ birdcam/compare/
+COPY Edge/configs/ birdcam/configs/
+COPY Model/examples/ birdcam/examples/
+# Match the CPython 3.12 Linux teacher runtime that produced the frozen global targets.
+COPY workspace/models/birdtrace-fastvit-ma36/ort-cu13-py312/ /opt/birdtrace/ort/
+COPY workspace/models/birdtrace-fastvit-ma36/kd-graph-py312/ /opt/birdtrace/graph/
+COPY docker/advanced-kd-entry.py /usr/local/bin/birdcam-worker
+COPY docker/advanced-kd-teacher.sh /usr/local/bin/birdcam-teacher
+RUN chmod +x /usr/local/bin/birdcam-worker /usr/local/bin/birdcam-teacher \
+    && python -c "import torch, torchvision; assert torch.version.cuda == '13.0'" \
+    && birdcam-teacher -c "import onnx, onnxruntime as ort, PIL; assert ort.__version__ == '1.27.0' and 'CUDAExecutionProvider' in ort.get_available_providers() and PIL.__version__ == '12.2.0'" \
+    && python -B src/tools/advanced_kd_bundle.py --help \
+    && python -B src/tools/advanced_kd_train.py --help
+
+ENTRYPOINT ["birdcam-worker"]
+COPY build/advanced-kd-50-inputs/index.json /opt/birdcam/pins/advanced-kd-50-inputs.json
+COPY build/advanced-kd-50-supplement/index.json /opt/birdcam/pins/advanced-kd-50-supplement.json
+ENV BIRDCAM_WORKDIR=/workspace/import/advanced-kd-50-inputs
+CMD ["python", "-u", "src/tools/pod_factorial.py"]

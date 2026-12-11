@@ -1,0 +1,203 @@
+{
+  "azure_winged_magpie": {
+    "source_sha256": "f97fc2f5b8881278582fd563b681a4fd94faf8112898d8ae1505dc2924766b17",
+    "recipe_sha256": "128ca5f82a83a9971e16bd059af18dc92c54171e34906ffd03ca0cc97303ed79"
+  },
+  "brown_eared_bulbul": {
+    "source_sha256": "d82e23995bdcbad7d3f0c83d506d384b695b37d9510e1044e069dbba3e16b16d",
+    "recipe_sha256": "128ca5f82a83a9971e16bd059af18dc92c54171e34906ffd03ca0cc97303ed79"
+  },
+  "coal_tit": {
+    "source_sha256": "d7c90244392ef23a37765d683837176d91225cbe818e4ae90c64d67f8795411c",
+    "recipe_sha256": "128ca5f82a83a9971e16bd059af18dc92c54171e34906ffd03ca0cc97303ed79"
+  },
+  "daurian_redstart": {
+    "source_sha256": "baee3b1fde87aeaf02321b6482ca2796f44be1be0a16b62983636ab85c989701",
+    "palette_ties": {
+      "portrait": [
+        [
+          54,
+          20,
+          "000000"
+        ]
+      ]
+    },
+    "recipe_sha256": "128ca5f82a83a9971e16bd059af18dc92c54171e34906ffd03ca0cc97303ed79"
+  },
+  "eurasian_jay": {
+    "source_sha256": "aa040a817c020e9961abe8e297361c80e9a2b6eee98bb66fe233387c2024329d",
+    "recipe_sha256": "128ca5f82a83a9971e16bd059af18dc92c54171e34906ffd03ca0cc97303ed79"
+  },
+  "eurasian_nuthatch": {
+    "source_sha256": "f1af222ac6308daf31b96f5e840efe978533362938956dad9b91956d2929b1c4",
+    "palette_ties": {
+      "move": [
+        [
+          176,
+          25,
+          "000000"
+        ]
+      ],
+      "portrait": [
+        [
+          39,
+          18,
+          "000000"
+        ],
+        [
+          37,
+          19,
+          "000000"
+        ],
+        [
+          38,
+          19,
+          "000000"
+        ],
+        [
+          39,
+          19,
+          "000000"
+        ]
+      ]
+    },
+    "recipe_sha256": "128ca5f82a83a9971e16bd059af18dc92c54171e34906ffd03ca0cc97303ed79"
+  },
+  "feral_pigeon": {
+    "source_sha256": "8bad2fc6d24ba22c2d74903f2d4d0ced22e47a31eda8cccaced6789feabc3965",
+    "palette_ties": {
+      "portrait": [
+        [
+          44,
+          15,
+          "000000"
+        ]
+      ]
+    },
+    "recipe_sha256": "128ca5f82a83a9971e16bd059af18dc92c54171e34906ffd03ca0cc97303ed79"
+  },
+  "japanese_pygmy_woodpecker": {
+    "source_sha256": "5d33441f8bf708e9733ba83ef2994bfffd22b22830996d84a8db22100d34c65c",
+    "palette_ties": {
+      "portrait": [
+        [
+          40,
+          20,
+          "000000"
+        ]
+      ]
+    },
+    "recipe_sha256": "128ca5f82a83a9971e16bd059af18dc92c54171e34906ffd03ca0cc97303ed79"
+  },
+  "japanese_tit": {
+    "source_sha256": "3078a0217c4c8fcf39e462c7602f2d779b0350a8386dd4922dcdaeca76449b90",
+    "recipe_sha256": "128ca5f82a83a9971e16bd059af18dc92c54171e34906ffd03ca0cc97303ed79"
+  },
+  "large_billed_crow": {
+    "source_sha256": "1bd6af63e254cb2fcb952e5daba8a1b8f3564470812e519515ee4a6f15608e9f",
+    "palette_ties": {
+      "portrait": [
+        [
+          46,
+          24,
+          "000000"
+        ]
+      ]
+    },
+    "recipe_sha256": "128ca5f82a83a9971e16bd059af18dc92c54171e34906ffd03ca0cc97303ed79"
+  },
+  "long_tailed_tit": {
+    "source_sha256": "349d40d08aab2f7b51a43460b75656e4eda37d8847e0da8719dc57c50419483e",
+    "palette_ties": {
+      "portrait": [
+        [
+          45,
+          19,
+          "000000"
+        ],
+        [
+          46,
+          19,
+          "000000"
+        ]
+      ]
+    },
+    "recipe_sha256": "efb843ccb275947dfa296299f1c90ba5ae2a0170cb2443aec82b29ccd98603be"
+  },
+  "marsh_tit": {
+    "source_sha256": "9903453997bba9ab838467caf76f4265fa5ae737ba7d82f0143c945f979c83ed",
+    "palette_ties": {
+      "portrait": [
+        [
+          42,
+          21,
+          "000000"
+        ],
+        [
+          43,
+          21,
+          "000000"
+        ]
+      ]
+    },
+    "recipe_sha256": "128ca5f82a83a9971e16bd059af18dc92c54171e34906ffd03ca0cc97303ed79"
+  },
+  "oriental_greenfinch": {
+    "source_sha256": "6d3df6a2fb51940cbbfddd8140b706d38d6cbd7e3256167310476b381394adcf",
+    "recipe_sha256": "128ca5f82a83a9971e16bd059af18dc92c54171e34906ffd03ca0cc97303ed79"
+  },
+  "oriental_magpie": {
+    "source_sha256": "c923ef82ee259a58cd0a8c53867f7ef9503c93dee97c89e03850dc90a37c9302",
+    "palette_ties": {
+      "peck": [
+        [
+          77,
+          37,
+          "000000"
+        ]
+      ],
+      "portrait": [
+        [
+          43,
+          12,
+          "000000"
+        ]
+      ]
+    },
+    "recipe_sha256": "128ca5f82a83a9971e16bd059af18dc92c54171e34906ffd03ca0cc97303ed79"
+  },
+  "oriental_turtle_dove": {
+    "source_sha256": "5f0ddbe9ba5544a3d9fc3baf01bd890857aaed51eec1969c102b944498d2596c",
+    "recipe_sha256": "128ca5f82a83a9971e16bd059af18dc92c54171e34906ffd03ca0cc97303ed79"
+  },
+  "tree_sparrow": {
+    "source_sha256": "52170fb3a309d7ce46dee4bcf2533757235f680adfd20a75bdd8b270b5c3c31d",
+    "recipe_sha256": "128ca5f82a83a9971e16bd059af18dc92c54171e34906ffd03ca0cc97303ed79"
+  },
+  "varied_tit": {
+    "source_sha256": "95031aedb171f6bca3ec18c4f7e7d78b8b30cd0caffaa3dbf3baf96b35b0a326",
+    "palette_ties": {
+      "portrait": [
+        [
+          40,
+          16,
+          "000000"
+        ]
+      ]
+    },
+    "recipe_sha256": "128ca5f82a83a9971e16bd059af18dc92c54171e34906ffd03ca0cc97303ed79"
+  },
+  "vinous_throated_parrotbill": {
+    "source_sha256": "04b030a7ff548835b55fd32c7ab4c07f592a44515a587f17426b81c7fb976d39",
+    "palette_ties": {
+      "portrait": [
+        [
+          47,
+          20,
+          "000000"
+        ]
+      ]
+    },
+    "recipe_sha256": "b070c653c05ef402be483d85f1343757bc18c0e0b04145974f6fcff0652d39b1"
+  }
+}

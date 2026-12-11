@@ -1,0 +1,36 @@
+[device]
+id = "birdcam-rtx-dev"
+
+[capture]
+source = "synthetic"
+sample_fps = 2
+realtime = true
+eof = "loop"
+
+[detector]
+model_id = "bird-detect-v0"
+version = "2.0.0"
+backend = "pytorch"
+
+[classifier]
+model_id = "birdcam-b0"
+version = "2.0.0"
+backend = "pytorch"
+confidence_threshold = 0.7
+
+[storage]
+database = "/data/observations.db"
+images = "/data/images"
+
+[deployment]
+enabled = false
+cache = "/data/model_cache"
+
+[registry]
+root = "/models"
+
+[sync]
+enabled = false
+
+[runtime]
+device = "cuda"

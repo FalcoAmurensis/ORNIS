@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "created_at": "2026-12-01T20:14:40.180939+00:00",
+  "dataset_version": null,
+  "evaluation": null,
+  "confidence_threshold": 0.7,
+  "crop_margin": 0,
+  "version": "1.0.0",
+  "backend": "mock",
+  "format": "json",
+  "input_resolution": [
+    96,
+    64
+  ],
+  "preprocessing": {
+    "color": "RGB",
+    "dtype": "uint8"
+  },
+  "source": "Synthetic system test fixture",
+  "role": "classifier",
+  "model_id": "mock-classifier",
+  "architecture": "rgb-channel",
+  "model_file": "model.json",
+  "labels_file": "labels.json",
+  "files": {
+    "labels.json": "7855aae270cb9faa6d61148852f5d31e575c0ef0f288aa2e6fe288b686a27836",
+    "model.json": "59a991be383d9afce978ec3bd0e10041325f2399ea79dc74497205267ee5a821"
+  }
+}

@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BirdCam · 조류 관측소</title>
+    <link rel="stylesheet" href="/static/dashboard.css" />
+    <script type="module" src="/static/dashboard.js"></script>
+  </head>
+  <body>
+    <header class="mast">
+      <a class="brand" href="#overview"
+        ><span class="aperture" aria-hidden="true"></span> BirdCam</a
+      >
+      <nav aria-label="주 메뉴">
+        <a href="#overview">개요</a><a href="#observations">관측</a
+        ><a href="#devices">장비</a><a href="#models">모델</a
+        ><a href="#deployment">배포</a>
+      </nav>
+      <button class="token-button" id="open-token">API 토큰</button>
+    </header>
+    <main>
+      <header class="page-head">
+        <div>
+          <span class="context" id="context"></span>
+          <h1 id="title"></h1>
+        </div>
+        <div class="refresh">
+          <span id="updated"></span
+          ><button id="refresh" aria-label="현재 화면 새로고침">
+            새로고침
+          </button>
+        </div>
+      </header>
+      <p class="notice" id="notice" role="status" hidden></p>
+      <section id="overview" class="view" hidden>
+        <div class="metrics">
+          <article>
+            <h2>오늘의 관측</h2>
+            <strong id="today-count">–</strong><span>건</span>
+          </article>
+          <article>
+            <h2>오늘 관측한 종</h2>
+            <strong id="species-count">–</strong><span>종</span>
+          </article>
+          <article>
+            <h2>전체 검수 대기</h2>
+            <strong id="pending-count">–</strong><span>건</span>
+          </article>
+        </div>
+        <div class="plots">
+          <article class="panel">
+            <h2>시간대별 관측 <small>오늘</small></h2>
+            <div id="hours"></div>
+          </article>
+          <article class="panel">
+            <h2>종별 관측 <small>오늘 · 모델 예측</small></h2>
+            <div id="species-bars"></div>
+          </article>
+        </div>
+        <div class="section-head">
+          <h2>최근 관측</h2>
+          <a href="#observations">전체 관측 보기 ↗</a>
+        </div>
+        <div id="recent" class="cards"></div>
+      </section>
+      <section id="observations" class="view" hidden>
+        <form id="filters" class="panel filters">
+          <label>시작일<input type="date" name="from" /></label
+          ><label>종료일<input type="date" name="to" /></label>
+          <label
+            >예측 종<select name="species_id" aria-label="예측 종">
+              <option value="">전체 종</option>
+            </select></label
+          >
+          <label
+            >검수 상태<select name="review_status" aria-label="검수 상태">
+              <option value="">전체 상태</option>
+              <option value="pending">대기</option>
+              <option value="approved">승인</option>
+              <option value="corrected">종 수정</option>
+              <option value="misclassified">오분류</option>
+              <option value="non_bird">비조류</option>
+            </select></label
+          >
+          <label
+            >장비 ID<input name="device_id" placeholder="전체 장비"
+          /></label>
+          <label
+            >최소 신뢰도<input
+              type="number"
+              name="min_confidence"
+              step="0.01"
+              min="0"
+              max="1"
+              placeholder="0–1"
+          /></label>
+          <button class="primary">조회</button>
+        </form>
+        <div class="section-head"><h2 id="result-count">관측 목록</h2></div>
+        <div id="results" class="cards"></div>
+        <div class="pager">
+          <button id="prev">이전</button><span id="page-number"></span
+          ><button id="next">다음</button>
+        </div>
+      </section>
+      <section id="devices" class="view" hidden>
+        <div class="stack" id="device-list"></div>
+      </section>
+      <section id="models" class="view" hidden>
+        <form id="upload" class="panel toolbar">
+          <label
+            >모델 패키지 (.zip)<input
+              name="package"
+              type="file"
+              required
+              accept=".zip" /></label
+          ><button class="primary">패키지 등록</button>
+        </form>
+        <div class="section-head"><h2>등록된 패키지</h2></div>
+        <div class="stack" id="model-list"></div>
+      </section>
+      <section id="deployment" class="view" hidden>
+        <div class="deploy-grid">
+          <form id="deploy" class="panel form-stack">
+            <h2>모델 구성 선택</h2>
+            <label>대상 장비<select name="device" aria-label="대상 장비" required></select></label>
+            <label>Detector<select name="detector" aria-label="Detector"></select></label>
+            <label>Classifier<select name="classifier" aria-label="Classifier"></select></label>
+            <button class="primary">배포 요청</button>
+          </form>
+          <article class="panel">
+            <h2>장비 배포 상태</h2>
+            <div id="deploy-state"></div>
+          </article>
+        </div>
+      </section>
+    </main>
+    <dialog id="detail">
+      <div class="dialog-head">
+        <h2 id="detail-title">관측 상세</h2>
+        <button class="close" aria-label="상세 닫기">닫기</button>
+      </div>
+      <div id="detail-content"></div>
+      <p class="notice" id="detail-notice" role="status" hidden></p>
+    </dialog>
+    <dialog id="credential">
+      <form method="dialog" class="form-stack">
+        <h2>관리 API 토큰</h2>
+        <label
+          >서버에 설정한 토큰<input
+            name="token"
+            type="password"
+            autocomplete="off"
+        /></label>
+        <p class="muted">
+          이 탭을 닫거나 새로고침하면 입력한 토큰이 지워집니다.
+        </p>
+        <div class="actions">
+          <button value="cancel">취소</button
+          ><button value="save" class="primary">적용</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>

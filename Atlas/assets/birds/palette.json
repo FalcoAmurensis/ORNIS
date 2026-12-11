@@ -1,0 +1,8 @@
+{
+  "world_colors": 36,
+  "portrait_colors": 64,
+  "outline_luma": 84,
+  "light": "neutral daylight, upper left",
+  "ui_context": {"pine": "#153b30", "grass": "#acb695", "stone": "#d8d8c8"},
+  "direction": "흰 뺨과 배는 중성 흰색에서 회백색으로, 그늘은 청회색으로 표현한다. 노랑과 적갈색은 실제 종의 깃색에 남긴다. 전체 이미지에 노란색 보정을 적용하지 않는다."
+}
