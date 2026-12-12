@@ -14,12 +14,24 @@ from time import perf_counter
 from uuid import uuid4
 
 import requests
-
-from birdcam.inference import load_backend
-from birdcam.packages import find_package, publish_package, resolve_artifact, unpack_package, validate_package
+from birdcam.packages import (
+    find_package,
+    publish_package,
+    resolve_artifact,
+    unpack_package,
+    validate_package,
+)
 
 LOG = logging.getLogger(__name__)
 ROLES = ("detector", "classifier")
+
+
+def load_backend(*args, **kwargs):
+    # The Nano supervisor only verifies packages. Keep NumPy and all inference
+    # dependencies in the worker that executes the pair.
+    from birdcam.inference import load_backend as create_backend
+
+    return create_backend(*args, **kwargs)
 
 
 class ModelRecoveryError(RuntimeError):
@@ -44,7 +56,86 @@ def close_backend(backend):
             LOG.exception("Failed to release inference backend")
 
 
-class ModelManager:
+class PairLoader:
+    """Load and warm verified model pairs in the process that owns inference."""
+
+    def load(self, role, path, expected=None, expected_digest=None, *, stop=None, prepared=None):
+        started = perf_counter()
+        manifest = json.loads((Path(path) / "manifest.json").read_text(encoding="utf-8"))
+        if expected_digest and fingerprint(manifest) != expected_digest:
+            raise ValueError(f"Cached {role} manifest differs from its last activation")
+        runtime = self.cfg["runtime"]
+        options = self.cfg[role]
+        # A legacy global 'tensorrt' combines executor and device. Explicit
+        # per-role backend selection replaces that alias for the selected role.
+        default_device = "auto" if "backend" in options and runtime["device"] == "tensorrt" else runtime["device"]
+        device = options.get("device", default_device)
+        kwargs = {key: options[key] for key in ("backend", "precision") if key in options}
+        executor = options.get("backend") or ("tensorrt" if device == "tensorrt" else manifest.get("preferred_backend"))
+        if executor == "tensorrt":
+            kwargs["trt_build"] = {**runtime, "stop": stop,
+                                   "tensorrt_precision": options.get("precision", runtime["tensorrt_precision"])}
+            if prepared is not None:
+                kwargs["trt_build"].update(tensorrt_build_on_load=False,
+                                           tensorrt_tactic_sources=prepared["tactic_sources"],
+                                           tensorrt_workspace_mib=prepared["workspace_mib"])
+        phase = runtime.get("_phase")
+        if phase:
+            phase("load_" + role)
+        backend = load_backend(Path(path), device, **kwargs)
+        try:
+            loaded = perf_counter()
+            manifest = backend.manifest
+            if prepared is not None and backend.runtime_provenance["engine_sha256"] != prepared["engine_sha256"]:
+                raise ValueError(f"Prepared {role} engine changed before activation")
+            if manifest["role"] != role or (expected and model_key(manifest) != expected):
+                raise ValueError(f"Unexpected {role} package identity")
+            if self.cfg[role].get("confidence_threshold", manifest.get("confidence_threshold")) is None:
+                raise ValueError(f"Set {role}.confidence_threshold for a package without a threshold")
+            if phase:
+                phase("warmup_" + role)
+            for _ in range(self.cfg.get("inference", {}).get("warmup_iterations", 1)):
+                backend.smoke_test()
+            backend.startup_timings_ms = {
+                "load": (loaded - started) * 1000,
+                "warmup": (perf_counter() - loaded) * 1000,
+                "build": (prepared["build_ms"] if prepared is not None else
+                          getattr(getattr(backend, "session", None), "engine_build_ms", 0.0)),
+            }
+        except BaseException:
+            close_backend(backend)
+            raise
+        return backend
+
+    def load_pair(self, bindings, prepared=None):
+        if prepared is None and self.cfg["runtime"].get("profile") == "nano_2gb":
+            from .nano import prepare_pair
+            prepared = prepare_pair(self.cfg, bindings)
+        # Deserialize the larger plan while the smaller context is still absent.
+        # Keep the established role order for all other runtimes and when tied.
+        order = ROLES if prepared is None else sorted(
+            ROLES, key=lambda role: prepared[role]["plan_bytes"], reverse=True)
+        models = {}
+        try:
+            for role in order:
+                binding = bindings[role]
+                kwargs = {"prepared": prepared[role]} if prepared is not None else {}
+                models[role] = self.load(role, binding["path"], binding.get("key"), binding.get("digest"), **kwargs)
+                digest = fingerprint(models[role].manifest)
+                if binding.get("digest", digest) != digest:
+                    raise ValueError(f"Cached {role} manifest differs from its last activation")
+                binding["key"] = model_key(models[role].manifest)
+                binding["digest"] = digest
+        except BaseException:
+            for backend in models.values():
+                close_backend(backend)
+            raise
+        return models
+
+
+class ModelManager(PairLoader):
+    whole_pair = False
+
     def __init__(self, cfg, store, observations):
         self.cfg = cfg
         self.store = store
@@ -71,6 +162,12 @@ class ModelManager:
         }
         if saved:
             self.state.update(saved)
+            if cfg["runtime"].get("tensorrt_tactic_sources") == "auto":
+                # Older Nano installations persisted only workspace. Reopen their
+                # qualified default plans offline, even with the new auto profile.
+                for pair in (self.state.get("bindings"), self.state.get("previous")):
+                    for binding in (pair or {}).values():
+                        binding.setdefault("nano_tactic_sources", "default")
         previous_policy = self.state.get("execution_policy")
         same_policy = previous_policy == policy if previous_policy is not None else not explicit_execution
         if explicit_local:
@@ -83,6 +180,10 @@ class ModelManager:
                     digest = binding.get("digest") or fingerprint(validate_package(binding["path"]))
                     if digest != selected[role]["digest"]:
                         raise ValueError(f"Immutable package identity conflict: {binding['key']}")
+                    if cfg["runtime"].get("profile") == "nano_2gb":
+                        for key in ("nano_workspace_mib", "nano_tactic_sources"):
+                            if key in binding:
+                                selected[role][key] = binding[key]
             if previous and previous != selected:
                 self.state["previous"] = previous
             self.state.update(bindings=selected, revision=0, target={}, status="active", error=None)
@@ -92,6 +193,8 @@ class ModelManager:
             self.state["bindings"] = self.bootstrap()
         try:
             self.models = self.load_pair(self.state["bindings"]) if self.state["bindings"] else {}
+        except InterruptedError:
+            raise
         except Exception as exc:
             if not saved or explicit_local or not same_policy:
                 raise
@@ -158,59 +261,6 @@ class ModelManager:
                 "digest": digest,
             }
         return result
-
-    def load(self, role, path, expected=None, expected_digest=None, *, stop=None):
-        started = perf_counter()
-        manifest = json.loads((Path(path) / "manifest.json").read_text(encoding="utf-8"))
-        if expected_digest and fingerprint(manifest) != expected_digest:
-            raise ValueError(f"Cached {role} manifest differs from its last activation")
-        runtime = self.cfg["runtime"]
-        options = self.cfg[role]
-        # A legacy global 'tensorrt' combines executor and device. Explicit
-        # per-role backend selection replaces that alias for the selected role.
-        default_device = "auto" if "backend" in options and runtime["device"] == "tensorrt" else runtime["device"]
-        device = options.get("device", default_device)
-        kwargs = {key: options[key] for key in ("backend", "precision") if key in options}
-        executor = options.get("backend") or ("tensorrt" if device == "tensorrt" else manifest.get("preferred_backend"))
-        if executor == "tensorrt":
-            kwargs["trt_build"] = {**runtime, "stop": stop,
-                                   "tensorrt_precision": options.get("precision", runtime["tensorrt_precision"])}
-        backend = load_backend(Path(path), device, **kwargs)
-        try:
-            loaded = perf_counter()
-            manifest = backend.manifest
-            if manifest["role"] != role or (expected and model_key(manifest) != expected):
-                raise ValueError(f"Unexpected {role} package identity")
-            if self.cfg[role].get("confidence_threshold", manifest.get("confidence_threshold")) is None:
-                raise ValueError(f"Set {role}.confidence_threshold for a package without a threshold")
-            for _ in range(self.cfg.get("inference", {}).get("warmup_iterations", 1)):
-                backend.smoke_test()
-            backend.startup_timings_ms = {
-                "load": (loaded - started) * 1000,
-                "warmup": (perf_counter() - loaded) * 1000,
-                "build": getattr(getattr(backend, "session", None), "engine_build_ms", 0.0),
-            }
-        except BaseException:
-            close_backend(backend)
-            raise
-        return backend
-
-    def load_pair(self, bindings):
-        models = {}
-        try:
-            for role in ROLES:
-                binding = bindings[role]
-                models[role] = self.load(role, binding["path"], binding.get("key"), binding.get("digest"))
-                digest = fingerprint(models[role].manifest)
-                if binding.get("digest", digest) != digest:
-                    raise ValueError(f"Cached {role} manifest differs from its last activation")
-                binding["key"] = model_key(models[role].manifest)
-                binding["digest"] = digest
-        except BaseException:
-            for backend in models.values():
-                close_backend(backend)
-            raise
-        return models
 
     def close(self):
         with self.lock:
@@ -310,9 +360,10 @@ class ModelManager:
             for role, path in paths.items():
                 binding = bindings[role]
                 self.models[role] = self.load(role, path, binding["key"], binding["digest"], stop=stop)
-            if self.cfg["runtime"].get("tensorrt_build_on_load"):
-                if stop.is_set() or remote.desired()["revision"] != revision:
-                    raise InterruptedError("Deployment was stopped or superseded during TensorRT conversion")
+            if self.cfg["runtime"].get("tensorrt_build_on_load") and (
+                stop.is_set() or remote.desired()["revision"] != revision
+            ):
+                raise InterruptedError("Deployment was stopped or superseded during TensorRT conversion")
             self.commit_activation(bindings)
             return
         except Exception as exc:  # noqa: BLE001 - any backend or storage failure needs a restored pair.
@@ -359,7 +410,7 @@ class ModelManager:
             return
         changes = {role: key for role, key in target.items() if key and key != bindings.get(role, {}).get("key")}
         runtime_validation = False
-        unload_first = bool(bindings) and self.cfg["deployment"]["activation_mode"] == "unload_first"
+        unload_first = self.whole_pair or (bool(bindings) and self.cfg["deployment"]["activation_mode"] == "unload_first")
         candidates = {}
         try:
             expected = {}
@@ -382,7 +433,7 @@ class ModelManager:
             self.report(remote)
             runtime_validation = True
             for role, path in paths.items():
-                if unload_first:
+                if unload_first and not self.whole_pair:
                     # Refuse to evict the live model if its rollback copy is already damaged.
                     old = bindings[role]
                     saved = validate_package(old["path"])
@@ -392,7 +443,7 @@ class ModelManager:
                     if verify is not None and getattr(self.models[role], "runtime_provenance", {}).get("executor") == "tensorrt":
                         artifact = resolve_artifact(saved, "tensorrt")
                         verify(Path(old["path"]) / artifact["model_file"])
-                else:
+                elif not unload_first:
                     candidates[role] = self.load(role, path, changes[role], stop=stop)
                 bindings[role] = {
                     "key": changes[role],
@@ -407,7 +458,8 @@ class ModelManager:
                 # the activation. Keep using the running pair until the next poll.
                 return
             with self.lock:
-                self.observations.flush(preserve=True)
+                if not self.whole_pair:
+                    self.observations.flush(preserve=True)
                 if unload_first:
                     self.activate_unloaded(paths, bindings, remote, revision, stop)
                 else:

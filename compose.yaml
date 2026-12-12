@@ -7,6 +7,8 @@ services:
       target: birdcam-server
     environment:
       BIRDCAM_API_TOKEN: ${BIRDCAM_API_TOKEN:?Set BIRDCAM_API_TOKEN}
+      KMA_API_KEY: ${KMA_API_KEY:-}
+      KMA_SERVICE_KEY: ${KMA_SERVICE_KEY:-}
     ports:
       - "${BIRDCAM_BIND:-127.0.0.1}:${BIRDCAM_PORT:-8000}:8000"
     volumes:

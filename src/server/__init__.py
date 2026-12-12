@@ -60,6 +60,8 @@ def where(clauses):
 
 
 def create_app(data_dir=None, token=None, *, offline_after_sec=None):
+    from .atlas import atlas_lifespan, atlas_routes
+
     token = token if token is not None else os.getenv("BIRDCAM_API_TOKEN")
     if not token:
         raise ValueError("set BIRDCAM_API_TOKEN to the management API token")
@@ -68,7 +70,7 @@ def create_app(data_dir=None, token=None, *, offline_after_sec=None):
     if not offline_after_sec > 0:
         raise ValueError("offline_after_sec must be positive")
     store = Store(Path(data_dir or os.getenv("BIRDCAM_SERVER_DATA", "server_data")))
-    app = FastAPI(title="BirdCam Management API", version="0.1.0")
+    app = FastAPI(title="BirdCam Management API", version="0.1.0", lifespan=atlas_lifespan(store.root))
     api = "/api/v1"
 
     def authenticate(authorization: str | None = Header(default=None)):
@@ -77,6 +79,7 @@ def create_app(data_dir=None, token=None, *, offline_after_sec=None):
             raise HTTPException(401, "valid bearer token required", headers={"WWW-Authenticate": "Bearer"})
 
     protected = [Depends(authenticate)]
+    app.include_router(atlas_routes(protected))
     from .device_settings import install
     install(app, api, store, protected)
 

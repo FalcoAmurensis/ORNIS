@@ -1,0 +1,233 @@
+<style>
+  #bird-style-open {
+    display:inline-flex; align-items:center; gap:7px; padding:4px 7px; margin-left:auto;
+    font:500 13px/1.4 "Segoe UI","Malgun Gothic",system-ui,sans-serif; color:inherit;
+    border:0; background:transparent; border-radius:7px; white-space:nowrap;
+  }
+  #bird-style-open:hover {background:rgba(135,135,135,.1)}
+  #bird-style-open canvas {width:29px;height:29px;image-rendering:pixelated}
+  #bird-style-open small {opacity:.68;font-size:12px}
+  #bird-style-open::after {content:"";width:5px;height:5px;transform:rotate(45deg);border:solid currentColor;border-width:0 1.5px 1.5px 0;margin:-3px 3px 0 2px}
+  .header #bird-style-open + .sourcebar {margin-left:0}
+  #bird-style-dialog {
+    box-sizing:border-box; width:min(690px,calc(100% - 30px)); max-width:none; padding:24px;
+    color:#20201f; background:white; border:none; border-radius:18px;
+    font:14px/1.4 "Segoe UI","Malgun Gothic",system-ui,sans-serif;
+    box-shadow:0 18px 68px #0002,0 2px 10px #0001; color-scheme:light;
+  }
+  #bird-style-dialog::backdrop {background:rgb(20 22 20 / 28%)}
+  #bird-style-dialog button,#bird-style-dialog select {color:inherit;font:inherit;cursor:pointer}
+  #bird-style-dialog :focus-visible {outline:2px solid #557c89;outline-offset:3px}
+  .style-heading,.style-species,.style-caption,.style-poses {display:flex;align-items:center;gap:6px}
+  .style-heading {justify-content:space-between;margin-bottom:20px}
+  #bird-style-title {margin:0;font-size:18px;font-weight:650;letter-spacing:-.4px}
+  #bird-style-scope {color:#686868;font-size:12px;margin-left:5px}
+  .style-species {margin-left:auto;gap:0;border:1px solid #ddd;border-radius:8px}
+  #bird-style-dialog .style-heading button {
+    background:transparent;border:0;padding:0;display:grid;place-items:center;
+    height:32px;width:30px;font:20px/1 system-ui;border-radius:7px
+  }
+  #bird-style-dialog .style-heading button:hover {background:#f3f3f3}
+  #bird-style-dialog #bird-style-close {font-size:23px;font-weight:300;margin-left:9px}
+  #bird-style-dialog select {font-size:13px;max-width:152px;background:white;border:0;border-radius:4px;padding:6px}
+  .style-options {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  #bird-style-dialog .style-options button {
+    min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;
+    border:1px solid #ddd;background:#fff;padding:14px 12px;border-radius:12px;
+    text-align:left;transition:border-color .15s;
+  }
+  #bird-style-dialog .style-options button:hover {border-color:#666}
+  #bird-style-dialog .style-options button[aria-pressed="true"] {border-color:#222;box-shadow:inset 0 0 0 1px #222}
+  .style-caption {padding-inline:2px;gap:7px}
+  .style-caption strong {font-size:15px;letter-spacing:-.3px}
+  .style-caption small {font-size:12px;color:#686868}
+  .style-caption i {margin-left:auto;width:17px;height:17px;border:1px solid #d1d1d1;border-radius:50%;display:grid;place-items:center}
+  [aria-pressed="true"] .style-caption i {background:#222;border-color:#222}
+  [aria-pressed="true"] .style-caption i::after {content:"";border:solid white;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);width:4px;height:8px;margin-top:-2px}
+  #bird-style-dialog canvas {display:block;image-rendering:pixelated;max-width:100%;height:auto}
+  .style-portrait {width:128px;margin:3px auto 5px}
+  .style-poses {justify-content:space-evenly;border-top:1px solid #eee;padding-top:9px}
+  .style-poses canvas {width:min(31%,48px)}
+  #bird-style-message {font-size:12px;color:#844;display:block}
+  #bird-style-message:not(:empty) {margin-top:10px}
+  @media(max-width:950px) {
+    #bird-style-open {padding-inline:3px;gap:5px}
+    #bird-style-open small {display:none}
+  }
+  @media(min-width:701px) and (max-width:750px) {
+    .header #bird-style-open + .sourcebar {width:100%;justify-content:flex-end}
+  }
+  @media(max-width:700px) {
+    #bird-style-open {font-size:12px}
+    #bird-style-dialog {padding:16px}
+    #bird-style-title {font-size:16px}
+    #bird-style-scope {display:block;margin:2px 0 0;font-size:11px}
+    .style-heading {margin-bottom:13px}
+    .style-options {grid-template-columns:minmax(0,1fr);gap:9px}
+    #bird-style-dialog .style-options button {
+      grid-template-columns:minmax(64px,24%) minmax(0,1fr);
+      grid-template-rows:auto auto;gap:3px 12px;padding:10px 12px;align-items:center
+    }
+    .style-portrait {grid-column:1;grid-row:1/3;width:78px;margin:auto}
+    .style-poses {padding:0;justify-content:space-between;border-top:0}
+    #bird-style-dialog select {max-width:100px;font-size:12px;padding-inline:0}
+    #bird-style-dialog #bird-style-close {margin-left:0}
+    .style-caption strong {font-size:14px}
+    .style-caption small {font-size:11px}
+  }
+  @media(max-width:380px) {
+    #bird-style-open canvas {display:none}
+    #bird-style-dialog .style-heading button {width:23px}
+    #bird-style-dialog select {max-width:clamp(72px,100vw - 221px,100px)}
+  }
+  @media(max-width:350px) {
+    #bird-style-open + .sourcebar #studio-tools::before {display:none}
+    #bird-style-open + .sourcebar #kma-label {padding-inline:4px;gap:4px}
+  }
+</style>
+<button id="bird-style-open" type="button" aria-haspopup="dialog" aria-controls="bird-style-dialog" disabled>
+  <canvas width="64" height="64" aria-hidden="true"></canvas>조류 에셋 <small></small>
+</button>
+<dialog id="bird-style-dialog" aria-labelledby="bird-style-title" aria-describedby="bird-style-scope">
+  <div class="style-heading">
+    <div class="style-heading-text">
+      <h2 id="bird-style-title" style="display:inline">조류 에셋</h2>
+      <span id="bird-style-scope"></span>
+    </div>
+    <div class="style-species">
+      <button type="button" id="style-prev" aria-label="이전 종">‹</button>
+      <select id="style-species" aria-label="미리 볼 새"></select>
+      <button type="button" id="style-next" aria-label="다음 종">›</button>
+    </div>
+    <button id="bird-style-close" type="button" aria-label="선택창 닫기">×</button>
+  </div>
+  <div class="style-options"></div>
+  <output id="bird-style-message"></output>
+</dialog>
+<script>
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const open = $("bird-style-open"), dialog = $("bird-style-dialog"), chooser = $("style-species");
+  const header = document.querySelector("header");
+  header.insertBefore(open,header.querySelector(".sourcebar"));
+  const entries = /*BIRD_SHEETS*/;
+  entries.v25 = {atlas:ORNIS.atlas, qa:ORNIS.qa};
+  entries.v2.qa = ORNIS.qa;
+  const versions = {v1:["V1","초기판"],v2:["V2","픽셀 드로잉"],v25:["V2.5","ImageGen"]};
+  const {species,animations} = ORNIS.manifest;
+  $("bird-style-scope").textContent=species.length+"종 전체에 적용";
+  const storageKey = "ornis.atlas.v25.birdStyle";
+  let active="v25";
+  try {
+    const saved=localStorage.getItem(storageKey);
+    if (Object.hasOwn(entries,saved)) active=saved;
+  } catch { /* Local files can be opened with storage disabled. */ }
+  const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+  const actions=["idle","drink","fly"];
+  let timer, start;
+  const cards=[];
+  function paint(canvas,image,rect) {
+    const g=canvas.getContext("2d");
+    g.clearRect(0,0,canvas.width,canvas.height);
+    g.drawImage(image,...rect,0,0,canvas.width,canvas.height);
+  }
+  function preview() {
+    const bird=species[chooser.selectedIndex];
+    const elapsed=reduced.matches?0:performance.now()-start;
+    for(const {id,button} of cards) {
+      const image=entries[id].image;
+      if(!image?.naturalWidth) continue;
+      const [portrait,...poses]=button.querySelectorAll("canvas");
+      if(portrait.dataset.key!==bird.key) {
+        paint(portrait,image,bird.frames.portrait[0]);
+        portrait.dataset.key=bird.key;
+      }
+      actions.forEach((action,index)=>{
+        const frames=bird.frames[action];
+        const frame=Math.floor(elapsed*animations[action].fps/1000)%frames.length;
+        paint(poses[index],image,frames[frame]);
+      });
+    }
+  }
+  function updateControls() {
+    const version=versions[active][0];
+    open.querySelector("small").textContent=version;
+    open.title="조류 에셋 선택 · "+version;
+    for (const {id,button} of cards) button.setAttribute("aria-pressed",id===active);
+    const image=entries[active].image;
+    if(image) paint(open.querySelector("canvas"),image,species[0].frames.portrait[0]);
+  }
+  function select(id) {
+    active=id;
+    ORNIS.atlas=entries[id].atlas;
+    ORNIS.qa=entries[id].qa;
+    updateControls();
+  }
+  for(const bird of species) chooser.add(new Option(bird.ko,bird.key));
+  for(const [id,[label,caption]] of Object.entries(versions)) {
+    const button=document.createElement("button");
+    button.type="button";
+    button.dataset.birdStyle=id;
+    button.disabled=true;
+    button.innerHTML='<span class="style-caption"><strong>'+label+'</strong><small>'+caption+
+      '</small><i aria-hidden="true"></i></span><canvas class="style-portrait" aria-hidden="true" width="64" height="64"></canvas>'+
+      '<span class="style-poses" aria-hidden="true">'+actions.map(()=>'<canvas width="48" height="48"></canvas>').join("")+'</span>';
+    button.onclick=()=>{
+      if(id!==active) {
+        select(id);
+        BirdArt.useSheet(entries[id].image);
+        try {localStorage.setItem(storageKey,id)} catch { /* Session only. */ }
+      }
+      dialog.close();
+    };
+    cards.push({id,button});
+    dialog.querySelector(".style-options").append(button);
+  }
+  select(active);
+  const step=offset=>{
+    chooser.selectedIndex=(chooser.selectedIndex+offset+species.length)%species.length;
+    preview();
+  };
+  $("style-prev").onclick=()=>step(-1);
+  $("style-next").onclick=()=>step(1);
+  chooser.onchange=preview;
+  $("bird-style-close").onclick=()=>dialog.close();
+  dialog.onclick=e=>{
+    if(e.target!==dialog) return;
+    const r=dialog.getBoundingClientRect();
+    if(e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom) dialog.close();
+  };
+  dialog.onclose=()=>clearInterval(timer);
+  open.onclick=()=>{
+    const current=document.querySelector('#gallery button[aria-pressed="true"]');
+    if(current) chooser.value=current.dataset.key;
+    start=performance.now();
+    preview();
+    dialog.showModal();
+    dialog.querySelector('[aria-pressed="true"]').focus({preventScroll:true});
+    clearInterval(timer);
+    if(!reduced.matches) timer=setInterval(preview,1000/18);
+  };
+  // The regular renderer loads only the restored choice at startup.
+  document.addEventListener("DOMContentLoaded",async()=>{
+    await BirdArt.ready;
+    for (const {id,button} of cards) {
+      if(id===active) {
+        entries[id].image=BirdArt.image;
+        button.disabled=false;
+      } else {
+        const image=new Image();
+        image.src=entries[id].atlas;
+        image.decode().then(()=>{
+          entries[id].image=image;
+          button.disabled=false;
+          if(dialog.open) preview();
+        }).catch(()=>{ $("bird-style-message").textContent=versions[id][0]+" 에셋을 열 수 없습니다."; });
+      }
+    }
+    updateControls();
+    open.disabled=false;
+  });
+})();
+</script>

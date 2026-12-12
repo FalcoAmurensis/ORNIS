@@ -222,8 +222,7 @@ def world_bundle():
     return data
 
 
-def build_previews(manifest):
-    terrain_data = json_bytes(world_bundle()).decode().replace("<", "\\u003c")
+def render_previews(manifest, templates=("viewer", "atlas")):
     qa_file = ASSETS / "review.json"
     review = read_json(qa_file) if qa_file.exists() else {}
     qa = {
@@ -238,9 +237,15 @@ def build_previews(manifest):
         "atlas": "data:image/png;base64,"
         + base64.b64encode((ASSETS / "atlas/birds.png").read_bytes()).decode(),
     }
+    yield from render_art_templates(data, world_bundle(), templates)
+
+
+def render_art_templates(data, world, templates=("viewer", "atlas"), *, cartography=""):
+    """Render a complete matched pair of atlases, without changing the default release."""
+    terrain_data = json_bytes(world).decode().replace("<", "\\u003c")
     js_data = json_bytes(data).decode().replace("<", "\\u003c")
     shared = (TEMPLATES / "renderer.js").read_text(encoding="utf8")
-    for template, name in [("viewer", "bird_asset_viewer"), ("atlas", "ornis_atlas")]:
+    for template in templates:
         html = (TEMPLATES / f"{template}.html").read_text(encoding="utf-8-sig")
         scripts = [
             ("DATA", "window.ORNIS=" + js_data),
@@ -259,7 +264,9 @@ def build_previews(manifest):
                         f"ORNIS.habitats={habitats};\nORNIS.worldArt={terrain_data};\n"
                         + (TEMPLATES / "terrain.js").read_text("utf8")
                         + "\n"
-                        + (TEMPLATES / "environment.js").read_text("utf8"),
+                        + (TEMPLATES / "environment.js").read_text("utf8")
+                        + "\n"
+                        + cartography,
                     ),
                     ("WEATHER", (TEMPLATES / "weather.js").read_text("utf8")),
                     (
@@ -275,4 +282,10 @@ def build_previews(manifest):
             if tag not in html:
                 raise ValueError(f"Missing {tag} in {template}.html")
             html = html.replace(tag, "<script>\n" + script + "\n</script>")
-        publish(PREVIEWS / (name + ".html"), html.encode())
+        yield template, html
+
+
+def build_previews(manifest):
+    names = {"viewer": "bird_asset_viewer", "atlas": "ornis_atlas"}
+    for template, html in render_previews(manifest):
+        publish(PREVIEWS / (names[template] + ".html"), html.replace("<!--ORNIS_DASHBOARD-->", "").encode())

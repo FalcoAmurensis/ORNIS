@@ -2,6 +2,13 @@
 
 import math
 
+# Enlarged canopies already rule out some sites near the coast and bowl.
+TREE_SCALE = 1.25
+TREE_RETENTION = 0.65
+TREE_MAX_DAYS = 21
+TREE_FADE_DAYS = 3
+TREE_GAP_DAYS = 3
+
 # Default, inclusive minimum, inclusive maximum, editor help.
 SCHEMA = {
     "half_life": (7.0, 0.25, 365, "정상 관측일 기준 방문 점수 반감기"),
@@ -9,7 +16,7 @@ SCHEMA = {
     "minimum_unoccupied": (0.08, 0, 1, "항상 비워 둘 면적 비율"),
     "change_budget": (64, 1, 2000, "한 틱에서 변경할 최대 점유 타일 수"),
     "smoothing": (0.65, 0.01, 1, "면적 차이 중 한 번에 해소할 비율"),
-    "tick_interval": (1, 1, 30, "영토 갱신 주기(일), 관측 및 생명주기는 매일 처리"),
+    "tick_interval": (1, 1, 30, "영역 갱신 주기(일), 관측 및 생명주기는 매일 처리"),
     "minimum_size": (3, 1, 100, "반올림한 목표가 이보다 작으면 철수"),
     "ownership_inertia": (0.65, 0, 5, "장기 점유 타일의 방어 가중치"),
     "recolonization": (0.9, 0, 1, "재정착 시 마지막 거점 인접지 선호"),
@@ -25,6 +32,13 @@ SCHEMA = {
     "transition_rate": (0.09, 0, 1, "일일 서식지 전이 확률"),
     "vegetation_growth": (1.0, 0, 5, "식생 성장률 배율"),
     "density": (0.045, 0, 1, "타일별 지물 정착 후보 비율"),
+    "tree_site_ratio": (TREE_RETENTION, 0, 1, "자동으로 나무를 심을 후보지 비율"),
+    "tree_max_days": (
+        TREE_MAX_DAYS,
+        0,
+        3650,
+        "자동 나무의 최대 수명(일). 0이면 수명 제한 해제",
+    ),
     "ecotone_width": (2, 0, 8, "경계에서 이웃 서식지를 유지하는 거리"),
     "primary_probability": (0.68, 0, 1, "대표 서식지 선택 확률"),
     "mobility": (0.8, 0, 1, "거점 이동 허용 정도"),

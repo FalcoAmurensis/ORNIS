@@ -15,6 +15,7 @@ from pathlib import Path, PureWindowsPath
 
 MAX_PACKAGE_BYTES = 256 * 1024 * 1024
 MAX_JSON_BYTES = 2 * 1024 * 1024
+TRANSFER_CHUNK_BYTES = 64 * 1024
 _NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,95}")
 _SHA256 = re.compile(r"[0-9a-f]{64}")
 
@@ -29,8 +30,9 @@ def check_name(value):
 def sha256(path):
     digest = hashlib.sha256()
     with Path(path).open("rb") as stream:
-        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(chunk)
+        buffer = memoryview(bytearray(TRANSFER_CHUNK_BYTES))
+        while size := stream.readinto(buffer):
+            digest.update(buffer[:size])
     return digest.hexdigest()
 
 
@@ -42,7 +44,10 @@ def _read_json(path):
 
 def read_labels(directory):
     directory = Path(directory)
-    manifest = _read_json(directory / "manifest.json")
+    return _read_labels(directory, _read_json(directory / "manifest.json"))
+
+
+def _read_labels(directory, manifest):
     labels = _read_json(directory / check_name(manifest["labels_file"]))
     if not isinstance(labels, list) or not labels:
         raise ValueError("Expected an ordered, non-empty label list")
@@ -191,7 +196,7 @@ def validate_package(directory):
         total += path.stat().st_size
         if total > MAX_PACKAGE_BYTES or sha256(path) != digest:
             raise ValueError(f"Package size or SHA-256 mismatch: {filename}")
-    labels = read_labels(directory)
+    labels = _read_labels(directory, manifest)
     if manifest["schema_version"] == 2:
         _validate_v2(manifest, labels)
     return manifest
@@ -252,7 +257,7 @@ def pack_package(directory, archive, *, reproducible=False):
                 info.create_system = 3
                 info.external_attr = (stat.S_IFREG | 0o644) << 16
                 with (directory / name).open("rb") as src, bundle.open(info, "w") as dst:
-                    shutil.copyfileobj(src, dst, length=1024 * 1024)
+                    shutil.copyfileobj(src, dst, length=TRANSFER_CHUNK_BYTES)
             else:
                 bundle.write(directory / name, name)
 
@@ -277,7 +282,7 @@ def unpack_package(archive, destination):
                         raise ValueError("Archive contains an invalid or duplicate file")
                     seen.add(name.lower())
                     with bundle.open(item) as source, (stage / name).open("xb") as target:
-                        shutil.copyfileobj(source, target, length=1024 * 1024)
+                        shutil.copyfileobj(source, target, length=TRANSFER_CHUNK_BYTES)
         except (zipfile.BadZipFile, NotImplementedError, EOFError) as error:
             raise ValueError("Invalid model archive") from error
         return publish_package(stage, destination)

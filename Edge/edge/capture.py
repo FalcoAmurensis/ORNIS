@@ -27,7 +27,9 @@ def synthetic_frames(cfg):
 def image_frames(paths, fps):
     for index, path in enumerate(paths):
         with Image.open(path) as image:
-            yield index / fps, np.asarray(ImageOps.exif_transpose(image).convert("RGB"))
+            rgb = np.asarray(ImageOps.exif_transpose(image).convert("RGB"))
+        yield index / fps, rgb
+        del rgb
 
 
 def video_frames(path, cfg):
@@ -41,7 +43,7 @@ def video_frames(path, cfg):
         index = 0
         next_sample = 0
         while True:
-            ok, bgr = stream.read()
+            ok, pixels = stream.read()
             if not ok:
                 if index == 0:
                     raise OSError(f"Could not decode video {path}")
@@ -56,7 +58,9 @@ def video_frames(path, cfg):
             index += 1
             if offset + 1e-6 >= next_sample:
                 next_sample = (math.floor((offset + 1e-6) * cfg["sample_fps"]) + 1) / cfg["sample_fps"]
-                yield offset, cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
+                pixels = cv2.cvtColor(pixels, cv2.COLOR_BGR2RGB)
+                yield offset, pixels
+            del pixels
     finally:
         stream.release()
 
@@ -81,7 +85,7 @@ def camera_frames(cfg, stop):
     if kind == "csi":
         registry = getattr(cv2, "videoio_registry", None)
         available = (registry.hasBackend(cv2.CAP_GSTREAMER) if hasattr(registry, "hasBackend")
-                     else re.search(r"GStreamer:\s+YES", cv2.getBuildInformation(), re.I))
+                     else re.search(r"GStreamer:\s+YES", cv2.getBuildInformation(), re.IGNORECASE))
         if not available:
             raise RuntimeError("CSI capture requires OpenCV with the GStreamer backend and Jetson Argus plugins")
     failures = 0
@@ -105,14 +109,18 @@ def camera_frames(cfg, stop):
                 # frame while inference or the sampling interval consumes time.
                 if kind == "csi" and stop.wait(max(0, next_sample - time.monotonic())):
                     return
-                ok, bgr = stream.read()
+                ok, pixels = stream.read()
                 if not ok:
                     break
                 failures = 0
                 now = time.monotonic()
                 if now >= next_sample:
                     next_sample = now + 1 / cfg["sample_fps"]
-                    yield time.time(), cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
+                    captured = time.time()
+                    # Release the decoder's BGR buffer before running inference.
+                    pixels = cv2.cvtColor(pixels, cv2.COLOR_BGR2RGB)
+                    yield captured, pixels
+                del pixels
         finally:
             stream.release()
         if stop.is_set():

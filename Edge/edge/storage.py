@@ -3,17 +3,32 @@ import os
 import sqlite3
 import tempfile
 import time
-from contextlib import contextmanager
+import weakref
+from contextlib import closing, contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
-from PIL import Image
+UPLOAD_PAGE = 32
 
 
 def utc(epoch=None):
     value = time.time() if epoch is None else epoch
     stamp = datetime.fromtimestamp(value, timezone.utc)  # noqa: UP017 - WSL smoke runtime supports Python 3.10.
     return stamp.isoformat(timespec="milliseconds").replace("+00:00", "Z")
+
+
+class StagedImage:
+    """A track's private JPEG until its observation is committed or discarded."""
+
+    nbytes = 0  # No retained pixel buffer.
+
+    def __init__(self, path):
+        self.path = path
+        self.discard = weakref.finalize(self, path.unlink, missing_ok=True)
+
+    def commit(self, destination):
+        os.replace(self.path, destination)
+        self.discard.detach()
 
 
 class EdgeStore:
@@ -34,7 +49,8 @@ class EdgeStore:
                     sync_status TEXT NOT NULL DEFAULT 'pending', last_attempt REAL NOT NULL DEFAULT 0,
                     attempts INTEGER NOT NULL DEFAULT 0, last_error TEXT, inference_runtime TEXT
                 );
-                CREATE INDEX IF NOT EXISTS pending_upload ON observations(sync_status,last_attempt);
+                CREATE INDEX IF NOT EXISTS pending_order ON observations(last_attempt,created_at,observation_id)
+                    WHERE sync_status='pending';
                 CREATE INDEX IF NOT EXISTS pending_replay ON observations(sync_status) WHERE sync_status='pending';
                 CREATE TABLE IF NOT EXISTS deployment_state (device_id TEXT PRIMARY KEY, state TEXT NOT NULL);
             """)
@@ -53,17 +69,30 @@ class EdgeStore:
         finally:
             db.close()
 
+    def stage_image(self, rgb, *, directory=None):
+        from PIL import Image
+
+        with tempfile.NamedTemporaryFile(dir=directory or self.images, suffix=".tmp", delete=False) as tmp:
+            stage = StagedImage(Path(tmp.name))
+        try:
+            with stage.path.open("wb") as f:
+                # Pillow's encoder can retain a reference until cyclic GC runs.
+                # Free its native pixel storage before staging the next bird.
+                with closing(Image.fromarray(rgb)) as image:
+                    image.save(f, format="JPEG", quality=90)
+                f.flush()
+                os.fsync(f.fileno())
+        except BaseException:
+            stage.discard()
+            raise
+        return stage
+
     def save(self, meta, rgb):
         relative = Path(meta["started_at"][:10], meta["observation_id"] + ".jpg")
         dest = self.images / relative
         dest.parent.mkdir(parents=True, exist_ok=True)
-        with tempfile.NamedTemporaryFile(dir=dest.parent, suffix=".tmp", delete=False) as tmp:
-            stage = Path(tmp.name)
+        stage = rgb if isinstance(rgb, StagedImage) else self.stage_image(rgb, directory=dest.parent)
         try:
-            with stage.open("wb") as f:
-                Image.fromarray(rgb).save(f, format="JPEG", quality=90)
-                f.flush()
-                os.fsync(f.fileno())
             # The image is durable before the pending row becomes visible to uploaders.
             with self.connection() as db:
                 db.execute(
@@ -81,21 +110,53 @@ class EdgeStore:
                         "image": relative.as_posix(),
                     },
                 )
-                os.replace(stage, dest)
+                stage.commit(dest)
         finally:
-            stage.unlink(missing_ok=True)
+            # On insert failure, a spilled track still owns its JPEG for retry.
+            if stage is not rgb:
+                stage.discard()
 
     def pending(self, limit=32):
+        """Return retry order in bounded pages, including for a complete backlog."""
+        if limit is None or limit < 0 or limit > UPLOAD_PAGE:
+            yield from self._pending_pages(-1 if limit is None else limit)
+            return
         with self.connection() as db:
             rows = db.execute(
-                """SELECT * FROM observations WHERE sync_status='pending'
+                """SELECT * FROM observations INDEXED BY pending_order WHERE sync_status='pending'
                 ORDER BY last_attempt, created_at, observation_id LIMIT ?""",
                 (limit,),
             ).fetchall()
         yield from self._upload_items(rows)
 
+    def _pending_pages(self, limit):
+        # Upload attempts mutate the sort key. Snapshot just the ordered IDs in
+        # SQLite's file-backed temp store so failed rows cannot re-enter a page.
+        with self.connection() as db:
+            db.execute("PRAGMA temp_store=FILE")
+            db.execute("PRAGMA temp.cache_size=-256")
+            db.execute("""CREATE TEMP TABLE retry_order AS
+                       SELECT rowid AS item FROM observations INDEXED BY pending_order WHERE sync_status='pending'
+                       ORDER BY last_attempt, created_at, observation_id LIMIT ?""", (limit,))
+            db.commit()
+            after = 0
+            while True:
+                rows = db.execute(
+                    """SELECT retry_order.rowid AS position, observations.*
+                       FROM retry_order CROSS JOIN observations ON observations.rowid=retry_order.item
+                       WHERE retry_order.rowid>? AND sync_status='pending'
+                       ORDER BY retry_order.rowid LIMIT ?""",
+                    (after, UPLOAD_PAGE),
+                ).fetchall()
+                if not rows:
+                    return
+                after = rows[-1]["position"]
+                # fetchall closes this statement before a slow HTTP upload.
+                yield from self._upload_items(rows)
+
     def replay(self, batch_size):
         """Page through the startup backlog once without a read transaction spanning HTTP uploads."""
+        batch_size = min(batch_size, UPLOAD_PAGE) if batch_size is not None and batch_size >= 0 else UPLOAD_PAGE
         with self.connection() as db:
             last = db.execute("SELECT MAX(rowid) FROM observations WHERE sync_status='pending'").fetchone()[0]
         after = 0

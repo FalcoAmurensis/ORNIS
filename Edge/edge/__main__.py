@@ -9,10 +9,8 @@ import threading
 
 import requests
 
-from .capture import frames
 from .config import load_config
 from .deployment import ModelManager, ModelRecoveryError
-from .observation import Observations
 from .remote import Remote, send_heartbeat, sync_loop, upload_queue
 from .storage import EdgeStore
 
@@ -31,7 +29,12 @@ def run(cfg, *, max_frames=None, watch=False, sync_once=False, stop=None):
         upload_queue(store, remote, cfg["sync"]["batch_size"], stop, replay=True)
         return {"pending": store.pending_count()}
     try:
-        manager = ModelManager(cfg, store, Observations(cfg, store))
+        if cfg["runtime"].get("profile") == "nano_2gb":
+            from .nano import NanoManager
+            manager = NanoManager(cfg, store, remote, stop, max_frames)
+        else:
+            from .observation import Observations
+            manager = ModelManager(cfg, store, Observations(cfg, store))
     except Exception as exc:
         if remote:
             try:
@@ -71,7 +74,7 @@ def observe(cfg, store, remote, manager, stop, max_frames, watch):
         )
     settings = None
     source = cfg["capture"]["source"]
-    if remote and max_frames is None and (
+    if not manager.whole_pair and remote and max_frames is None and (
         (source == "synthetic" and cfg["capture"]["eof"] == "loop")
         or source.startswith(("csi:", "v4l2:", "webcam:"))
     ):
@@ -89,18 +92,22 @@ def observe(cfg, store, remote, manager, stop, max_frames, watch):
             while not manager.ready.wait(.25):
                 if stop.is_set():
                     return {"frames": 0, "pending": store.pending_count(), "actual": manager.actual()}
-        stream = settings.observe(manager, remote, stop) if settings else frames(cfg["capture"], stop)
-        try:
-            for timestamp, rgb in stream:
-                manager.process(timestamp, rgb)
-                if rgb is None:
-                    continue
-                count += 1
-                if max_frames is not None and count >= max_frames:
-                    break
-        finally:
-            stream.close()
-            manager.flush()
+        if manager.whole_pair:
+            count = manager.wait_for_capture()
+        else:
+            from .capture import frames
+            stream = settings.observe(manager, remote, stop) if settings else frames(cfg["capture"], stop)
+            try:
+                for timestamp, rgb in stream:
+                    manager.process(timestamp, rgb)
+                    if rgb is None:
+                        continue
+                    count += 1
+                    if max_frames is not None and count >= max_frames:
+                        break
+            finally:
+                stream.close()
+                manager.flush()
         if watch:
             stop.wait()
         interrupted = stop.is_set()

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "국내에서 이용하는 대표 환경을 바탕으로 만든 가상 영토다. 계절, 지역, 개체에 따라 실제 이용 환경은 달라진다.",
+  "description": "국내에서 이용하는 대표 환경을 바탕으로 만든 가상 영역다. 계절, 지역, 개체에 따라 실제 이용 환경은 달라진다.",
   "references": [
     {"title": "새와 생명의 터 · 한국 새의 서식지별 현황", "url": "https://www.birdskorea.org/Habitats/Yellow-Sea/YSBR/Downloads/Birds-Korea-Status-of-Birds-2014.pdf"},
     {"title": "새와 생명의 터 · 금강 상류 겨울철 물새 조사", "url": "https://www.birdskorea.org/Our_Work/Research/MoE-Locations/BK-RES-MoE-Location-63.shtml"},

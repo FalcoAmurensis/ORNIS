@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import math
 import tempfile
+import threading
 from pathlib import Path
 from time import perf_counter
 from typing import Protocol
@@ -158,7 +159,8 @@ def classifier_square(rgb, policy):
 
 def normalized_batch(rgb, policy, *, legacy_cuda_scaling=False):
     square = classifier_square(rgb, policy)
-    pixels = np.asarray(square, dtype=np.float32)
+    # Cast straight into the final contiguous tensor. Each call owns its result.
+    pixels = np.ascontiguousarray(np.asarray(square).transpose(2, 0, 1)[None], dtype=np.float32)
     scale = np.float32(policy["scale"])
     if legacy_cuda_scaling:
         # Original v1 Torch GPU preprocessing divides by a Python scalar.
@@ -166,8 +168,9 @@ def normalized_batch(rgb, policy, *, legacy_cuda_scaling=False):
         pixels *= np.float32(1.0) / scale
     else:
         pixels /= scale
-    normalized = (pixels - np.asarray(policy["mean"], dtype=np.float32)) / np.asarray(policy["std"], dtype=np.float32)
-    return np.ascontiguousarray(normalized.transpose(2, 0, 1)[None])
+    pixels -= np.asarray(policy["mean"], dtype=np.float32)[:, None, None]
+    pixels /= np.asarray(policy["std"], dtype=np.float32)[:, None, None]
+    return pixels
 
 
 class ClassifierTask(_Backend):
@@ -202,14 +205,27 @@ class ClassifierTask(_Backend):
 class DetectorTask(_Backend):
     session: InferenceSession
 
-    def detect(self, rgb, threshold):
-        from .onnx_detector import detector_input, decode_predictions
+    def __init__(self, manifest):
+        super().__init__(manifest)
+        self._input_lock = threading.Lock()
+        self._batch = None
 
-        if self.session is None:
-            raise RuntimeError("Detector session is closed")
-        batch, geometry = self._stage("preprocess", detector_input, rgb)
-        raw = self._stage("infer", self.session.infer, batch)
+    def detect(self, rgb, threshold):
+        from .onnx_detector import _detector_input, decode_predictions
+
+        # The session borrows its input until infer returns. Only the returned
+        # output is caller-owned and can be decoded outside the lock.
+        with self._input_lock:
+            if self.session is None:
+                raise RuntimeError("Detector session is closed")
+            self._batch, geometry = self._stage("preprocess", _detector_input, rgb, self._batch)
+            raw = self._stage("infer", self.session.infer, self._batch)
         return self._stage("postprocess", decode_predictions, raw, geometry, threshold)
+
+    def close(self):
+        with self._input_lock:
+            self._batch = None
+            super().close()
 
 
 class _TorchClassifier(ClassifierTask):

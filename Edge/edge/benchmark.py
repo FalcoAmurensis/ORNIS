@@ -1,21 +1,22 @@
 """Measure one offline Edge run against the configured input and model packages."""
 import argparse
-from collections import Counter
-from contextlib import closing
-from copy import deepcopy
 import hashlib
 import io
 import json
 import math
-from pathlib import Path
 import platform
 import re
 import sqlite3
 import tempfile
 import threading
 import time
+from collections import Counter
+from contextlib import closing
+from copy import deepcopy
+from pathlib import Path
 from time import perf_counter
 
+from .benchmark_metrics import ResourceMonitor
 from .capture import frames
 from .config import load_config
 from .deployment import ModelManager
@@ -26,8 +27,9 @@ from .storage import EdgeStore
 def summary(values):
     ordered = sorted(values)
     if not ordered:
-        return {"count": 0, "p50_ms": None, "p95_ms": None}
-    return {"count": len(values), "p50_ms": ordered[math.ceil(len(values) * .5) - 1],
+        return {"count": 0, "mean_ms": None, "p50_ms": None, "p95_ms": None}
+    return {"count": len(values), "mean_ms": sum(values) / len(values),
+            "p50_ms": ordered[math.ceil(len(values) * .5) - 1],
             "p95_ms": ordered[math.ceil(len(values) * .95) - 1]}
 
 
@@ -47,7 +49,7 @@ def measure(call, samples, failures=None, role=None):
 
 def peak_process_kib():
     try:
-        match = re.search(r"^VmHWM:\s*(\d+) kB", Path("/proc/self/status").read_text(), re.M)
+        match = re.search(r"^VmHWM:\s*(\d+) kB", Path("/proc/self/status").read_text(), re.MULTILINE)
         return int(match.group(1)) if match else None
     except OSError:
         try:
@@ -87,7 +89,7 @@ def gpu_memory(model_pair):
     tree = Path(os.getenv("BIRDCAM_DEVICE_TREE", "/sys/firmware/devicetree/base"))
     if (tree / "compatible").is_file() and b"nvidia,tegra" in (tree / "compatible").read_bytes():
         values = {}
-        for key, size in re.findall(r"^(MemTotal|MemAvailable):\s+(\d+) kB", Path("/proc/meminfo").read_text(), re.M):
+        for key, size in re.findall(r"^(MemTotal|MemAvailable):\s+(\d+) kB", Path("/proc/meminfo").read_text(), re.MULTILINE):
             values[key] = int(size)
         return {"kind": "tegra_system_shared", "system_kib": values}
     devices = torch_cuda_devices(model_pair)
@@ -101,7 +103,7 @@ def gpu_memory(model_pair):
 def memory_sample(frames_seen, model_pair):
     try:
         status = Path("/proc/self/status").read_text()
-        rss = int(re.search(r"^VmRSS:\s*(\d+) kB", status, re.M).group(1))
+        rss = int(re.search(r"^VmRSS:\s*(\d+) kB", status, re.MULTILINE).group(1))
     except (OSError, AttributeError):
         try:
             import psutil
@@ -118,8 +120,8 @@ def memory_sample(frames_seen, model_pair):
 
 def replay_manifest(path, fps, limit, passes):
     """Replay an ordered list of frame files using a synthetic sampling clock."""
-    from PIL import Image, ImageOps
     import numpy as np
+    from PIL import Image, ImageOps
 
     count = 0
     with path.open(encoding="utf-8") as source:
@@ -140,8 +142,19 @@ def replay_manifest(path, fps, limit, passes):
                 return
 
 
-def benchmark(config, limit, work, frame_manifest=None, passes=1):
+def benchmark(config, limit, work, frame_manifest=None, passes=1, *, monitor=None, duration_s=None):
+    if monitor is None:
+        with ResourceMonitor() as sampler:
+            return benchmark(config, limit, work, frame_manifest, passes, monitor=sampler, duration_s=duration_s)
     cfg = deepcopy(config)
+    cfg["runtime"]["_phase"] = monitor.phase
+    dropped = 0
+
+    def on_drop(count):
+        nonlocal dropped
+        dropped += count
+
+    cfg["capture"]["_on_frame_drop"] = on_drop
     cfg["deployment"]["cache"] = work / "models"
     store = EdgeStore(work / "observations.db", work / "images")
     expected = None
@@ -179,12 +192,15 @@ def benchmark(config, limit, work, frame_manifest=None, passes=1):
     stream = (replay_manifest(frame_manifest, cfg["capture"]["sample_fps"], limit, passes) if frame_manifest
               else frames(cfg["capture"], stop))
     process = measure(manager.process, samples["frame_processing"])
+    monitor.phase("steady")
     start = perf_counter()
     error = None
     memory = [memory_sample(0, model_pair)]
     try:
         while len(samples["frame_processing"]) < limit:
             before = perf_counter()
+            if duration_s and before - start >= duration_s:
+                break
             try:
                 timestamp, rgb = next(stream)
             except StopIteration:
@@ -193,7 +209,7 @@ def benchmark(config, limit, work, frame_manifest=None, passes=1):
                 manager.process(timestamp, None)
                 continue
             samples["wait_for_frame"].append((perf_counter() - before) * 1000)
-            resolutions["{}x{}".format(rgb.shape[1], rgb.shape[0])] += 1
+            resolutions[f"{rgb.shape[1]}x{rgb.shape[0]}"] += 1
             try:
                 process(timestamp, rgb)
             except Exception as exc:
@@ -206,6 +222,8 @@ def benchmark(config, limit, work, frame_manifest=None, passes=1):
             if count % 100 == 0:
                 memory.append(memory_sample(count, model_pair))
     finally:
+        elapsed = perf_counter() - start
+        monitor.phase("shutdown")
         stop.set()
         stream.close()
         try:
@@ -224,7 +242,10 @@ def benchmark(config, limit, work, frame_manifest=None, passes=1):
         "frame_manifest": str(frame_manifest) if frame_manifest else None,
         "replay_passes": passes if frame_manifest else None, "memory_samples": memory,
         "model_pair": model_pair,
-        "model_startup_ms": startup, "capture_and_processing_seconds": perf_counter() - start,
+        "model_startup_ms": startup, "capture_and_processing_seconds": elapsed,
+        "processed_fps": count / elapsed if elapsed else None, "resources": monitor.report,
+        "latest_frame_drops": dropped if (cfg["capture"].get("_nano_2gb") and
+                                          cfg["capture"]["source"].startswith("csi:") and not frame_manifest) else None,
         "stages": {k: summary(v) for k, v in samples.items()}, "saved_events": store.pending_count(),
         "frame_budget_ms": budget, "processing_over_budget": sum(v > budget for v in samples["frame_processing"]),
         "process_peak_rss_kib": peak_process_kib(),

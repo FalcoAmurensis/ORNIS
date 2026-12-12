@@ -2,6 +2,7 @@
 (() => {
   "use strict";
   const $ = (id) => document.getElementById(id);
+  const art = ORNIS.cartography;
   const canvas = $("map"),
     ctx = canvas.getContext("2d");
   const W = 1000,
@@ -13,7 +14,8 @@
     kst = 9 * 3600000;
   const dayOf = (ms) => Math.floor((ms + kst) / dayMs);
   const dayLabel = (day) => new Date(day * dayMs).toISOString().slice(0, 10).replaceAll("-", ".");
-  const timeLabel = (visit) => new Date(visit.start + kst).toISOString().slice(11, 16);
+  const timeLabel = (v) => v.start==null ? "시각 미상" : new Date(v.start+kst).toISOString().slice(11,16);
+  const durationLabel = (v) => v.end==null ? "체류 미상" : Math.round((v.end-v.start)/1000)+"초";
   const pct = (value) => (100 * value).toFixed(1) + "%";
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(v, hi));
   const randBetween = (lo, hi) => lo + Math.random() * (hi - lo);
@@ -78,10 +80,13 @@
     zoom = 1,
     selected = null,
     focusBefore,
-    playTimer,
+    playTimer = null,
     replayQueue = [];
   let residents = [],
     visitors = [],
+    cursor = null,
+    nextRound = 0,
+    todaysVisits = [],
     nextSpawn = 0,
     drawOrder = [],
     dirty = true;
@@ -95,6 +100,7 @@
   let archive = null,
     previousEditor,
     historyPlayback = false,
+    historyScene = null,
     playbackBook,
     historyView;
   const isoDay = (d) => new Date(d * dayMs).toISOString().slice(0, 10);
@@ -118,7 +124,15 @@
     const [y, m, d] = isoDay(day).split("-").map(Number);
     return new Date(y, m - 1, d, 12);
   }
-  const chronological = (a, b) => a.start - b.start || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+  // Date-only observations get a reproducible daytime slot for animation.
+  // Never put that slot into the observation, an export or the server ledger.
+  function visitTime(v) {
+    if (v.start!=null) return v.start;
+    let seed = v.day;
+    for (const ch of v.id) seed = Math.imul(seed ^ ch.codePointAt(0),16777619);
+    return v.day*dayMs-kst+(420+Math.floor(rng(seed)()*660))*60000;
+  }
+  const chronological = (a, b) => visitTime(a) - visitTime(b) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
   const ease = (t) => t * t * (3 - 2 * t);
   const recordsThrough = (book, upto) => book.visits.filter((v) => v.day <= upto);
   function makeSnapshot() {
@@ -190,7 +204,7 @@
         emit(
           "leadership",
           leader,
-          "영토 1위 " + species[previousLeader].ko + " → " + species[leader].ko,
+          "영역 1위 " + species[previousLeader].ko + " → " + species[leader].ko,
         );
       if (leader !== null) previousLeader = leader;
       if (d !== world().first && ranks.length) {
@@ -203,7 +217,7 @@
             "territory",
             i,
             species[i].ko +
-              " 영토 " +
+              " 영역 " +
               (delta > 0 ? "+" : "−") +
               (Math.abs(delta) * 100).toFixed(1) +
               "%p",
@@ -257,8 +271,8 @@
       visits: snapshot.visits.map((v) => ({
         observation_id: v.id,
         species_id: species[v.i].species_id,
-        started_at: new Date(v.start).toISOString(),
-        ended_at: new Date(v.end).toISOString(),
+        started_at: v.start==null ? isoDay(v.day) : new Date(v.start).toISOString(),
+        ended_at: v.end==null ? null : new Date(v.end).toISOString(),
       })),
       skippedDays: world()
         .skips.filter((d) => d <= day)
@@ -392,15 +406,17 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => $("toast").classList.remove("show"), 2300);
   }
-  const icon = (i, size) =>
-    `<canvas class="bird-icon" data-icon="${i}" width="${size}" height="${size}" aria-hidden="true"></canvas>`;
+  const icon = (i, size, action = "portrait") =>
+    `<canvas class="bird-icon" data-icon="${i}" data-action="${action}" width="${size}" height="${size}" aria-hidden="true"></canvas>`;
   function paintIcons() {
     if (!artReady) return;
     document.querySelectorAll("[data-icon]").forEach((c) => {
       const context = c.getContext("2d"),
         i = Number(c.dataset.icon);
       context.clearRect(0, 0, c.width, c.height);
-      BirdArt.draw(context, species[i].key, "portrait", 0, c.width / 2, c.height / 2, c.width / 64);
+      const action = c.dataset.action, [ax, ay] = ORNIS.manifest.animations[action].anchor;
+      const scale = c.width / species[i].frames[action][0][2];
+      BirdArt.draw(context, species[i].key, action, 0, ax * scale, ay * scale, scale);
     });
   }
   function showDay(value, loaded=false) {
@@ -410,15 +426,20 @@
     residents = [];
     replayQueue = [];
     drawOrder = [];
+    nextRound = 0;
+    cursor = null;
+    hover = -1;
     nextSpawn = 0;
     refresh();
     shown=[...target]; owners=null; dirty=true;
+    if (historyPlayback) startHistoryDay();
     if (!archive && !historyPlayback && source === "observed" && day === real.last) {
-      for (const v of liveStarts.values()) animateVisit(v, performance.now(), Infinity);
+      for (const v of liveStarts.values()) if(v.day===day) startLiveGuest(v);
     }
   }
   function refresh() {
     snapshot = makeSnapshot();
+    todaysVisits = snapshot.visits.filter(v=>v.day===day);
     target = snapshot.shares;
     if (!shown) shown = [...target];
     const book = world(),
@@ -440,14 +461,15 @@
       found
         .map(
           ({ b, i, n, p }) =>
-            `<button class="faction" data-i="${i}"><span class="sigil" style="color:${b.color}">${icon(i, 32)}</span><span><strong>${b.ko}</strong><small>방문 ${n}회</small><span class="bar"><i style="width:${p * 100}%;background:${b.color}"></i></span></span><span class="pct" style="color:${b.color}">${pct(p)}</span></button>`,
+            `<button class="faction" data-i="${i}"><span class="sigil">${icon(i, 64)}</span><span><strong>${b.ko}</strong><small>방문 ${n}회</small><span class="bar"><i style="width:${p * 100}%;background:${b.color}"></i></span></span><span class="pct">${pct(p)}</span></button>`,
         )
         .join("") +
       `<div class="visit"><span>미점유 지역</span><span>${pct(target[neutral])}</span></div>`;
     const chronicle = snapshot.visits.map((v) => ({
-      time: v.start,
+      time: visitTime(v),
       day: v.day,
       minute: timeLabel(v),
+      i: v.i,
       message:
         species[v.i].ko +
         (snapshot.groups[v.i][0] === v ? " · 첫 방문" : ""),
@@ -466,7 +488,7 @@
         .slice(0, 4)
         .map(
           (e) =>
-            `<div class="event"><time>${e.day === day ? e.minute : dayLabel(e.day).slice(5)}</time><span>${e.message}</span></div>`,
+            `<div class="event">${e.i === undefined ? "" : icon(e.i, 48, "idle")}<time>${e.day === day ? e.minute : dayLabel(e.day).slice(5)}</time><span>${e.message}</span></div>`,
         )
         .join("") || '<p class="record-empty">방문 기록 없음</p>';
     const discovered = new Set(demo.visits.map((v) => v.i));
@@ -483,11 +505,14 @@
     publishHistory();
   }
   function stopPlay() {
-    clearInterval(playTimer);
+    clearTimeout(playTimer);
     playTimer = null;
     historyPlayback = false;
+    historyScene = null;
+    $("label-toggle").hidden=true;
     playbackBook = undefined;
-    $("play").textContent = "날짜별 재생";
+    $("play").title = $("play").textContent = "날짜별 재생";
+    $("play").setAttribute("aria-pressed", "false");
   }
   function setSource(next) {
     stopPlay();
@@ -498,6 +523,7 @@
       $("source").querySelector('[value="snapshot"]')?.remove();
     }
     source = next;
+    firstLoadError="";
     worldChanged = true;
     if (!persistent()) { ++worldRequest; persistentFrame=null; }
     syncWorldControls();
@@ -521,7 +547,11 @@
     };
     demo.visits.push(v);
     refresh();
-    animateVisit(v, performance.now(), 6500);
+    const now = performance.now();
+    // Let manual additions take the foreground until the next round.
+    replayQueue = replayQueue.filter(r => !r.automatic);
+    nextRound = now + 12000;
+    if (!animateVisit(v, now, dwellFor(v))) replayQueue.push({v,at:now});
   }
   function skip(n) {
     stopPlay();
@@ -558,20 +588,20 @@
       ([d, p]) =>
         `${20 + ((d - book.first) * 560) / Math.max(1, day - book.first)},${90 - (p / max) * 75}`,
     );
-    return `<svg aria-label="날짜별 영토 점유율" viewBox="0 0 600 113" style="width:100%;background:#142020;border-radius:8px"><path d="M20 90H580 M20 52H580 M20 15H580" stroke="#405150" stroke-dasharray="4 5" fill="none"/><polygon points="20,90 ${points.join(" ")} ${points.at(-1).split(",")[0]},90" fill="${species[i].color}" opacity=".16"/><polyline points="${points.join(" ")}" stroke="${species[i].color}" stroke-width="2.5" fill="none"/><text x="20" y="105" fill="#9aa99b" font-size="10">${dayLabel(book.first)}</text><text x="580" y="105" text-anchor="end" fill="#9aa99b" font-size="10">${dayLabel(day)}</text></svg>`;
+    return `<svg aria-label="날짜별 영역 점유율" viewBox="0 0 600 113" style="width:100%;background:#fafafa;border-radius:8px"><path d="M20 90H580 M20 52H580 M20 15H580" stroke="#ddd" stroke-dasharray="4 5" fill="none"/><polygon points="20,90 ${points.join(" ")} ${points.at(-1).split(",")[0]},90" fill="${species[i].color}" opacity=".16"/><polyline points="${points.join(" ")}" stroke="${species[i].color}" stroke-width="2.5" fill="none"/><text x="20" y="105" fill="#666" font-size="10">${dayLabel(book.first)}</text><text x="580" y="105" text-anchor="end" fill="#666" font-size="10">${dayLabel(day)}</text></svg>`;
   }
   function renderDetail(i) {
     const b = species[i],
       list = snapshot.groups[i],
-      ordered = [...list].sort((a, b) => b.start - a.start);
-    const longest = list.reduce((n, v) => Math.max(n, (v.end - v.start) / 1000), 0);
+      ordered = [...list].sort((a,b)=>chronological(b,a));
+    const longest = list.filter(v=>v.end!=null).sort((a,b)=>(b.end-b.start)-(a.end-a.start))[0];
     const metric = (name, value) => `<div class="metric"><small>${name}</small><b>${value}</b></div>`;
     $("detail").innerHTML =
-      `<div class="detailtop"><h2 id="detailtitle" style="color:${b.color}">${b.ko}</h2><button id="close" aria-label="닫기">✕</button></div><div class="latin">${b.scientific}</div><div class="detailhero"><div class="portrait">${icon(i, 192)}</div><div class="metrics">${metric("선택일 영토", pct(target[i]))}${metric("누적 방문", list.length + "회")}${metric("최장 체류", Math.round(longest) + "초")}${metric("최초 발견", list.length ? dayLabel(ordered.at(-1).day).slice(5) : "—")}</div></div><h3>영토 변화</h3>${chart(i)}<h3>방문 기록 <small style="font:11px system-ui;color:var(--muted)">${source === "demo" ? "시뮬레이션" : "실제 관측"}</small></h3>${ordered
+      `<div class="detailtop"><h2 id="detailtitle">${b.ko}</h2><button id="close" aria-label="닫기">✕</button></div><div class="latin">${b.scientific}</div><div class="detailhero"><div class="portrait">${icon(i, 192)}</div><div class="metrics">${metric("선택일 영역", pct(target[i]))}${metric("누적 방문", list.length + "회")}${metric("최장 체류", longest ? durationLabel(longest) : "—")}${metric("최초 발견", list.length ? dayLabel(ordered.at(-1).day).slice(5) : "—")}</div></div><h3>영역 변화</h3>${chart(i)}<h3>방문 기록 <small style="font:11px system-ui;color:var(--muted)">${source === "demo" ? "시뮬레이션" : "실제 관측"}</small></h3>${ordered
         .slice(0, 20)
         .map(
           (v, j) =>
-            `<div class="visit"><span>${dayLabel(v.day)} ${timeLabel(v)}</span><span>${Math.round((v.end - v.start) / 1000)}초</span><button data-watch="${j}">재생</button></div>`,
+            `<div class="visit"><span>${dayLabel(v.day)} ${timeLabel(v)}</span><span>${durationLabel(v)}</span><button data-watch="${j}">재생</button></div>`,
         )
         .join("")}`;
     $("close").onclick = closeDetail;
@@ -581,7 +611,7 @@
         closeDetail();
         stopPlay();
         showDay(v.day);
-        animateVisit(v, performance.now(), clamp(v.end - v.start, 3500, 15000));
+        animateVisit(v, performance.now(), dwellFor(v, 1));
         toast(species[v.i].ko + " 방문 재생");
       };
     paintIcons();
@@ -603,22 +633,51 @@
     $("overlay").classList.remove("show");
     focusBefore?.focus();
   }
+  function dwellFor(v, rate=.2) {
+    // A short observation still needs enough screen time for a complete sip.
+    return v.source==="demo" || v.end==null
+      ? randBetween(4300, 8100) : clamp((v.end-v.start)*rate, 3000, 15000);
+  }
+  function queueDay(now, automatic) {
+    const rows = todaysVisits;
+    let at=now, previous;
+    for (const v of rows) {
+      const time = visitTime(v);
+      if (previous!==undefined) {
+        const gap = time-previous;
+        at += automatic ? clamp(gap/750, 0, 6200) : clamp(gap*.2, 0, 1200);
+      }
+      replayQueue.push({v, at, automatic});
+      previous=time;
+    }
+    nextRound = rows.length ? at+12500 : Infinity;
+    return rows.length;
+  }
   function scheduleReplay() {
     stopPlay();
     visitors = [];
     replayQueue = [];
-    const sorted = snapshot.visits.filter((v) => v.day === day).sort(chronological);
-    let lastRaw = 0,
-      lastDisplay = 0,
-      now = performance.now();
-    for (const v of sorted) {
-      const start = lastRaw ? lastDisplay + clamp((v.start - lastRaw) * 0.2, 0, 1200) : now;
-      replayQueue.push({ v, at: start, dwell: clamp((v.end - v.start) * 0.2, 1500, 15000) });
-      lastRaw = v.start;
-      lastDisplay = start;
-    }
-    toast("방문 " + sorted.length + "건 · 시간 간격을 줄여 재생");
+    const count=queueDay(performance.now(),false);
+    toast("방문 " + count + "건 · 시간 간격을 줄여 재생");
   }
+  const minuteOfVisit = v => Math.floor((visitTime(v)+kst-day*dayMs)/60000);
+  // The optional clock uses five-minute steps during playback. Handle every
+  // observation in that interval, including multiple birds and midnight.
+  window.addEventListener("ornis:clock", ({detail:{minute,previous,advancing}}) => {
+    if (historyPlayback || !window.ORNISClock) return;
+    if (!advancing) {
+      visitors=visitors.filter(a=>liveStarts.has(a.id));
+      replayQueue=[];
+    }
+    const now=performance.now();
+    for(const v of todaysVisits) {
+      const m=minuteOfVisit(v);
+      const due = !advancing ? m===minute :
+        minute>=previous ? previous<m && m<=minute : previous<m || m<=minute;
+      if(due && !visitors.some(a=>a.id===v.id) && !replayQueue.some(r=>r.v.id===v.id))
+        replayQueue.push({v,at:now});
+    }
+  });
   function normalize(raw) {
     if (!raw || typeof raw !== "object") return null;
     if (["non_bird", "misclassified"].includes(raw.review?.status ?? raw.review_status)) return null;
@@ -626,15 +685,21 @@
       raw.review?.status === "corrected" && raw.review.species_id
         ? raw.review.species_id
         : (raw.species_id ?? raw.predicted_species_id);
-    const start = Date.parse(raw.started_at),
-      end = Date.parse(raw.ended_at);
+    const stamp=raw.started_at==="" ? raw.date : (raw.started_at ?? raw.date);
+    if (typeof stamp!=="string" || !stamp.trim()) return null;
+    const dateOnly=/^\d{4}-\d{2}-\d{2}$/.test(stamp);
+    let date;
+    if(dateOnly) {
+      try { date=readDay(stamp); } catch { return null; }
+    }
+    const start=dateOnly ? null : Date.parse(stamp);
+    const end=raw.ended_at==null || raw.ended_at==="" ? null : Date.parse(raw.ended_at);
     if (
       !byId.has(key) ||
       typeof raw.observation_id !== "string" ||
       !raw.observation_id.trim() ||
-      !Number.isFinite(start) ||
-      !Number.isFinite(end) ||
-      end < start
+      (!dateOnly && !Number.isFinite(start)) ||
+      (end!=null && (dateOnly || !Number.isFinite(end) || end<start))
     )
       return null;
     return {
@@ -642,7 +707,7 @@
       i: byId.get(key),
       start,
       end,
-      day: dayOf(start),
+      day: dateOnly ? date : dayOf(start),
       source: "observed",
     };
   }
@@ -677,7 +742,7 @@
         else if (insertReal(v)) added++;
         else duplicates++;
       }
-      real.visits.sort((a, b) => a.start - b.start);
+      real.visits.sort(chronological);
       if (!persistent()) setSource("observed");
       $("import-status").textContent =
         `추가 ${added}건 · 중복 ${duplicates}건 · 대상 외/형식 오류 ${skipped}건`;
@@ -707,7 +772,7 @@
   }
   const cells = [];
   const cellIndex = new Map();
-  let angleOrder, outerOrder, clearances;
+  let angleOrder, outerOrder, clearances, island;
   function rebuildIsland(seed) {
     coastPhase = seed ? rng(seed)() * 2 * Math.PI : 0;
     cells.length = 0;
@@ -728,6 +793,13 @@
       .sort((a, b) => cells[b].r + cells[b].n * 0.13 - (cells[a].r + cells[a].n * 0.13));
     angleOrder = cells.map((c, i) => i).sort((a, b) => cells[a].ang - cells[b].ang);
     clearances = new Int8Array(cells.length);
+    island = new Path2D();
+    for (let j = 0; j < 180; j++) {
+      const a = j * Math.PI / 90, r = radius(a);
+      const x = cx + 435 * r * Math.cos(a), y = cy + 299 * r * Math.sin(a);
+      if (j) island.lineTo(x, y); else island.moveTo(x, y);
+    }
+    island.closePath();
   }
 
   const terrain = document.createElement("canvas");
@@ -745,7 +817,7 @@
       return [s*s*p[0]+2*s*t*c[0]+t*t*q[0], s*s*p[1]+2*s*t*c[1]+t*t*q[1]];
     }));
   function blockedProp(p,art) {
-    const [,,w,h] = art.frames.summer, [ax,ay] = art.anchor;
+    const [w,h] = art.size, [ax,ay] = art.anchor;
     const x = p.x-ax, y = p.y-ay;
     // Reserve the bowl, paths, and coastline before placing a full-size sprite.
     const dx = cx-clamp(cx,x,x+w), dy = cy-clamp(cy,y,y+h);
@@ -755,43 +827,29 @@
   }
   function drawTerrain() {
     const ctx = terrain.getContext("2d");
-    function pathIsland() {
-      ctx.beginPath();
-      for (let j = 0; j <= 180; j++) {
-        let a = (j / 180) * Math.PI * 2,
-          r = radius(a),
-          x = cx + 435 * r * Math.cos(a),
-          y = cy + 299 * r * Math.sin(a);
-        j ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
-      }
-      ctx.closePath();
+    ctx.clearRect(0, 0, W, H);
+    if (art) art.coast(ctx, island, env);
+    else {
+      ctx.save();
+      ctx.translate(0, 7);
+      ctx.shadowColor = "#0003";
+      ctx.shadowBlur = 18;
+      ctx.fillStyle = "#545846";
+      ctx.fill(island);
+      ctx.restore();
     }
-    let bg = ctx.createRadialGradient(cx, cy, 90, cx, cy, 570);
-    bg.addColorStop(0, "#3d5150");
-    bg.addColorStop(1, "#1d302f");
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, W, H);
-
+    ctx.fillStyle = art ? art.grass(env) : "#a4a987";
+    ctx.fill(island);
     ctx.save();
-    ctx.translate(0, 9);
-    pathIsland();
-    ctx.shadowColor = "#07161699";
-    ctx.shadowBlur = 30;
-    ctx.fillStyle = "#0b1a1a";
-    ctx.fill();
-    ctx.restore();
-    pathIsland();
-    ctx.fillStyle = "#a4a987";
-    ctx.fill();
-    ctx.save();
-    pathIsland();
-    ctx.clip();
-    let colors = species.map((s) => s.color).concat("#a7aa88");
-    for (let i = 0; i < cells.length; i++) {
+    ctx.clip(island);
+    const colors = species.map((s) => s.color).concat("#a7aa88");
+    if (!art?.paintSurface) for (let i = 0; i < cells.length; i++) {
       let c = cells[i],
         o = owners[i];
+      ctx.globalAlpha = art ? .46 : 1;
       ctx.fillStyle = colors[o] || colors[neutral];
       ctx.fillRect(c.x - step / 2, c.y - step / 2, step + 1, step + 1);
+      ctx.globalAlpha = 1;
       if (hover === o) {
         ctx.fillStyle = "#ffffff13";
         ctx.fillRect(c.x - step / 2, c.y - step / 2, step, step);
@@ -802,11 +860,16 @@
     }
     if (sceneOwners !== owners || sceneStyle !== worldStyle) {
       const habitats = species.map(b=>AtlasEnvironment.habitatFor(b.key,worldStyle.overrides,worldStyle.seed));
-      habitatScene = OrnisTerrain.makeScene({cells,owners,species,habitats,step,seed:worldStyle.seed,blocked:blockedProp,frame:persistent()?persistentFrame:null});
+      const marks=window.AtlasPainter?.activeMarks(worldStyle);
+      const streamIsland = ORNIS.stream && !persistent() ?
+        {cx,cy,rx:435,ry:299,angle:streamBearing(habitats)} : null;
+      habitatScene = OrnisTerrain.makeScene({cells,owners,species,habitats,step,day,seed:worldStyle.seed,
+        blocked:blockedProp,frame:persistent()?persistentFrame:null,marks,island:streamIsland});
       sceneOwners = owners;
       sceneStyle = worldStyle;
     }
     OrnisTerrain.paintGround(ctx,habitatScene,env);
+    if (art) art.ground(ctx, habitatScene, cells, env, owners, hover);
     ctx.lineJoin = "round";
     ctx.beginPath();
     for (let i = 0; i < cells.length; i++) {
@@ -814,56 +877,60 @@
         o = owners[i],
         right = cellIndex.get(`${c.x + step},${c.y}`),
         down = cellIndex.get(`${c.x},${c.y + step}`);
-      if (right !== undefined && owners[right] !== o) {
+      const stream=habitatScene.stream;
+      if (stream && habitatScene.at(c.x,c.y).stream) continue;
+      if (right !== undefined && owners[right] !== o &&
+          !(stream && habitatScene.at(c.x+step,c.y).stream)) {
         ctx.moveTo(c.x + step / 2, c.y - step / 2);
         ctx.lineTo(c.x + step / 2, c.y + step / 2);
       }
-      if (down !== undefined && owners[down] !== o) {
+      if (down !== undefined && owners[down] !== o &&
+          !(stream && habitatScene.at(c.x,c.y+step).stream)) {
         ctx.moveTo(c.x - step / 2, c.y + step / 2);
         ctx.lineTo(c.x + step / 2, c.y + step / 2);
       }
     }
-    ctx.strokeStyle = "#4b544b88";
-    ctx.lineWidth = 3.5;
-    ctx.stroke();
-    ctx.strokeStyle = "#f8e9c9c9";
-    ctx.lineWidth = 1.6;
-    ctx.stroke();
+    if (art) art.paths(ctx, footpaths, habitatScene);
+    else {
+      ctx.strokeStyle = "#4b544b88";
+      ctx.lineWidth = 3.5;
+      ctx.stroke();
+      ctx.strokeStyle = "#f8e9c9c9";
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
 
-    // permanent footpaths to the basin
-    for (const [start,bend,end] of footpaths) {
-      ctx.beginPath();
-      ctx.moveTo(...start);
-      ctx.quadraticCurveTo(...bend,...end);
-      ctx.strokeStyle = "#e8d4aa65";
-      ctx.lineWidth = 9;
-      ctx.stroke();
-      ctx.strokeStyle = "#74694b48";
-      ctx.lineWidth = 1;
-      ctx.setLineDash([3, 7]);
-      ctx.stroke();
-      ctx.setLineDash([]);
+      // permanent footpaths to the basin
+      for (const [start,bend,end] of footpaths) {
+        ctx.beginPath();
+        ctx.moveTo(...start);
+        ctx.quadraticCurveTo(...bend,...end);
+        ctx.strokeStyle = "#e8d4aa65";
+        ctx.lineWidth = 9;
+        ctx.stroke();
+        ctx.strokeStyle = "#74694b48";
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 7]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
     }
     const placed=window.AtlasPainter?.draw(ctx,worldStyle,env,habitatScene) || [];
     sceneProps=placed.length ? [...habitatScene.props,...placed].sort((a,b)=>a.y-b.y) : habitatScene.props;
     if(placed.length) {
-      stampedLand=new Path2D();
-      for(let j=0;j<180;j++) {
-        const a=j*Math.PI/90,r=radius(a),x=cx+435*r*Math.cos(a),y=cy+299*r*Math.sin(a);
-        if(j) stampedLand.lineTo(x,y); else stampedLand.moveTo(x,y);
-      }
-      stampedLand.closePath();
+      stampedLand=new Path2D(island);
       stampedLand.moveTo(cx+137,cy);
       stampedLand.ellipse(cx,cy,137,106,0,0,Math.PI*2);
     }
     ctx.restore();
-    pathIsland();
-    ctx.strokeStyle = "#d1cba5";
-    ctx.lineWidth = 3;
-    ctx.stroke();
-
-    // basin: per-pixel stone ring and seasonal water, then a few seasonal floaters
-    ctx.drawImage(basinArt(env), cx - BASIN.ox, cy - BASIN.oy);
+    if (art?.basin) art.basin(ctx, cx, cy, env);
+    else {
+      if (!art) {
+        ctx.strokeStyle = "#d1cba5";
+        ctx.lineWidth = 3;
+        ctx.stroke(island);
+      }
+      ctx.drawImage(basinArt(env), cx - BASIN.ox, cy - BASIN.oy);
+    }
     basinFloaters(ctx, env);
   }
   // Central basin, drawn per pixel so it has the same hard 1px edges, outlines, shading and
@@ -1081,8 +1148,8 @@
   function compass() {
     ctx.save();
     ctx.translate(933, 635);
-    ctx.strokeStyle = "#d1c6a7";
-    ctx.fillStyle = "#d1c6a7";
+    ctx.strokeStyle = "#595959";
+    ctx.fillStyle = "#595959";
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(0, -27);
@@ -1097,8 +1164,9 @@
     ctx.lineTo(-7, 9);
     ctx.closePath();
     ctx.fill();
-    ctx.font = "12px Georgia";
+    ctx.font = "bold 13px Georgia";
     ctx.textAlign = "center";
+    ctx.fillText("N", 0, -33);
     ctx.restore();
   }
   const allocationOrder = [
@@ -1107,6 +1175,22 @@
       ...species.map((_, i) => i),
     ]),
   ];
+  // Use one reference direction for the whole replay. Daily shares and
+  // animated owner transitions must not move the channel under the birds.
+  function streamBearing(habitats) {
+    const counts=new Uint32Array(species.length), visits=world().visits;
+    for (const v of visits) counts[v.i]++;
+    let start=0, mid=0, largest=0;
+    for (const i of allocationOrder) {
+      if (habitats[i]==="riverbank" && counts[i]>largest) {
+        mid=start+counts[i]/2;
+        largest=counts[i];
+      }
+      start+=counts[i];
+    }
+    const sector=Math.round(8*mid/Math.max(1,visits.length));
+    return sector*Math.PI/4-Math.PI/2;
+  }
   const cellAt = (x, y) =>
     cellIndex.get(Math.round(x / step) * step + "," + Math.round(y / step) * step);
   const owned = (i, x, y) => owners?.[cellAt(x, y)] === i;
@@ -1142,6 +1226,8 @@
   function canStand(i, x, y) {
     const index = cellAt(x, y);
     if (index === undefined || owners[index] !== i || !footprints.length) return false;
+    // A habitat change can move water underneath a cached standing point.
+    if (habitatScene?.at(x,y)?.wet) return false;
     if (clearances[index]) return clearances[index] > 0;
     const c = cells[index],
       f = footprints[i];
@@ -1188,7 +1274,7 @@
   }
   function labelPosition(i) {
     const land = homeCells[i];
-    if (land.length < 40) return null;
+    if (!land.length || (land.length < 40 && hover!==i)) return null;
     let x = 0,
       y = 0;
     for (const c of land) {
@@ -1211,18 +1297,32 @@
       x = cell.x;
       y = cell.y;
     }
+    if (hover===i && cursor && zoom>1) {
+      const margin=(W/2)/zoom-65;
+      if (Math.abs(x-cx)>margin || Math.abs(y-cy)>H/2/zoom-22) {
+        x=clamp(cursor.x,cx-margin,cx+margin);
+        y=clamp(cursor.y-32,cy-H/2/zoom+22,cy+H/2/zoom-22);
+      }
+    }
     return { x, y };
   }
   let labels = [];
   function drawLabels() {
     labels = [];
-    const sorted = species.map((_, i) => i).sort((a, b) => shown[b] - shown[a]);
+    const all = historyPlayback && $("history-labels").checked;
+    const sorted = all ? species.map((_, i) => i).sort((a,b)=>shown[b]-shown[a])
+      : hover>=0 && hover<neutral ? [hover] : [];
     for (const i of sorted) {
       const point = labelPosition(i);
       if (!point || labels.some((l) => Math.abs(l.x - point.x) < 115 && Math.abs(l.y - point.y) < 34))
         continue;
       const { x, y } = point;
-      labels.push({ i, x, y });
+      if (art) {
+        const width = art.label(ctx, x, y, species[i], hover === i);
+        labels.push({i, x, y, width});
+        continue;
+      }
+      labels.push({ i, x, y, width: 114 });
       ctx.save();
       ctx.translate(x, y);
       ctx.fillStyle = "#1c2b2bdc";
@@ -1279,21 +1379,108 @@
       break;
     }
   }
+  // Startle is a visual detour. The resident keeps its home and a visitor
+  // keeps its seat. A stationary pointer cannot start another flight on landing.
+  function refuge(a,dx,dy) {
+    const away=Math.atan2(-dy,-dx);
+    let best=null, score=-Infinity;
+    for (const length of [145,100,65]) for(let i=0;i<16;i++) {
+      const angle=away+i*Math.PI/8;
+      const x=a.x+Math.cos(angle)*length, y=a.y+Math.sin(angle)*length*.8;
+      const site=habitatScene.at(x,y);
+      if(!site || site.wet || norm(x,y)>.94) continue;
+      const sx=cx+(x-cx)*zoom, sy=cy+(y-cy)*zoom;
+      if(sx<36 || sx>W-36 || sy<48 || sy>H-14) continue;
+      const busy=sceneProps.some(p=>Math.abs(p.x-x)<28 && Math.abs(p.y-y)<28);
+      const rank=length+Math.cos(angle-away)*58-(busy?85:0)+(owned(a.i,x,y)?35:0);
+      if(rank>score) { best={x,y}; score=rank; }
+    }
+    return best;
+  }
+  function react(a,now) {
+    const dx=cursor ? cursor.x-a.x : Infinity, dy=cursor ? cursor.y-a.y+12 : Infinity;
+    const distance=Math.hypot(dx,dy);
+    if (!a.escape) {
+      if (distance>65) a.alerted=false;
+      if (!cursor || a.alpha<.55) return false;
+      if (distance<=42 && !a.alerted && !reducedMotion.matches) {
+        const perch=refuge(a,dx,dy);
+        if (perch) {
+          a.alerted=true;
+          a.escape={x:a.x,y:a.y,perch,at:now,back:now+randBetween(1850,2240)};
+          // Pause only the visual lifetime, never a live observation clock.
+          const duration=a.escape.back+850-now;
+          if (a.kind==="ambient") a.expires+=duration;
+          else { a.arrived+=duration; a.departure+=duration; }
+        }
+      }
+      if(!a.escape) {
+        if(now-cursor.at<1100 || (a.kind==="ambient" && a.action==="idle")) {
+          if(Math.abs(dx)>3) a.flip=dx<0;
+          if(a.action!=="idle") setBehavior(a,"idle",now);
+          if(now-cursor.at<1100) a.until=now+300;
+          else if(now>=a.until) return false;
+          return true;
+        }
+        return false;
+      }
+    }
+    const {x,y,perch,at,back}=a.escape;
+    const returning=now>=back;
+    const f=clamp((now-(returning?back:at))/(returning?850:720),0,1);
+    const t=returning ? 1-ease(f) : ease(f);
+    a.x=x+(perch.x-x)*t;
+    a.y=y+(perch.y-y)*t;
+    a.lift=Math.sin(f*Math.PI)*(returning?36:48);
+    if (f<1) {
+      if(a.action!=="fly") { a.action="fly"; a.since=now; }
+      a.flip=returning ? x<perch.x : x>perch.x;
+    } else {
+      a.lift=0;
+      if(a.action!=="idle") setBehavior(a,"idle",now);
+      a.flip=cursor ? cursor.x<a.x : a.x>cx;
+      if(returning) a.escape=null;
+    }
+    return true;
+  }
+  function residentFlight(a, now, leaving) {
+    const bearing=Math.atan2((a.y-cy)/299,(a.x-cx)/435)+randBetween(-.58,.58);
+    const r=radius(bearing)+.065;
+    const edge={x:cx+435*r*Math.cos(bearing),y:cy+299*r*Math.sin(bearing)};
+    const home={x:a.x,y:a.y}, duration=leaving?1100:randBetween(970,1310);
+    a.flight={leaving,from:leaving?home:edge,to:leaving?edge:home,duration};
+    a.since=now;
+    a.action="fly";
+    a.flip=a.flight.to.x<a.flight.from.x;
+    if (!leaving) a.expires=now+duration+randBetween(14000,34000);
+  }
+  function followFlight(a,now) {
+    const {from,to,leaving,duration}=a.flight;
+    const t=clamp((now-a.since)/duration,0,1);
+    const travel=leaving ? t*t : t*(2-t);
+    const edge=leaving ? t : 1-t;
+    a.x=from.x+(to.x-from.x)*travel;
+    a.y=from.y+(to.y-from.y)*travel;
+    a.lift=30*edge+Math.sin(Math.PI*t)*34;
+    a.alpha=clamp((1-edge)*7,0,1);
+    if (t===1 && !leaving) {
+      a.flight=null;
+      a.lift=0;
+      setBehavior(a,"idle",now);
+    }
+    return !(t===1 && leaving);
+  }
   function updateResidents(now) {
     const keep = [];
     for (const a of residents) {
-      if (now > a.expires || !homeCells[a.i].length) continue;
-      if (!canStand(a.i, a.x, a.y)) {
-        const land = homeCells[a.i].filter((c) => canStand(a.i, c.x, c.y));
-        if (!land.length) continue;
-        const near = land.reduce((best, c) =>
-          (c.x - a.x) ** 2 + (c.y - a.y) ** 2 < (best.x - a.x) ** 2 + (best.y - a.y) ** 2 ? c : best,
-        );
-        a.x = near.x;
-        a.y = near.y;
-        a.born = now;
-        setBehavior(a, "idle", now);
+      if (!a.flight && !a.escape && (now>=a.expires || !canStand(a.i,a.x,a.y)))
+        residentFlight(a,now,true);
+      if(a.flight) {
+        if(followFlight(a,now)) keep.push(a);
+        continue;
       }
+      keep.push(a);
+      if(react(a,now)) continue;
       if (now >= a.until) setBehavior(a, choose(Object.entries(behaviors[a.action].next)), now);
       if (a.action === "move") {
         const t = ease(clamp((now - a.since) / (a.until - a.since), 0, 1));
@@ -1304,14 +1491,12 @@
           a.y = y;
         } else setBehavior(a, "idle", now);
       }
-      a.alpha = clamp(Math.min(now - a.born, a.expires - now) / 450, 0, 1);
-      keep.push(a);
     }
-    residents = keep.slice(0, Math.max(0, CAP - visitors.length));
+    residents = keep;
     if (now < nextSpawn) return;
     const landFraction = 1 - shown[neutral];
     nextSpawn = now + randBetween(650, 1350) / Math.max(0.13, landFraction);
-    const capacity = Math.min(12, Math.ceil(landFraction * 14), CAP - visitors.length);
+    const capacity = Math.min(12, Math.ceil(landFraction * 14), CAP - visitors.length - Math.min(replayQueue.length,RIM_SLOTS-visitors.length));
     if (residents.length >= capacity) return;
     const counts = species.map(() => 0);
     for (const a of residents) counts[a.i]++;
@@ -1327,24 +1512,22 @@
     let c;
     for (let attempt = 0; attempt < 32; attempt++) {
       const candidate = land[Math.floor(Math.random() * land.length)];
-      if (canStand(i, candidate.x, candidate.y)) {
+      if (canStand(i, candidate.x, candidate.y) &&
+        !sceneProps.some(p=>Math.abs(candidate.x-p.x)<22 && Math.abs(candidate.y-p.y)<23)) {
         c = candidate;
         break;
       }
     }
     if (!c) return;
-    const a = {
-      kind: "ambient",
-      i,
-      x: c.x,
-      y: c.y,
-      flip: Math.random() < 0.5,
-      born: now,
-      expires: now + randBetween(14000, 34000),
-      alpha: 0,
-    };
-    setBehavior(a, "idle", now);
+    const a = {kind:"ambient",i,x:c.x,y:c.y};
+    residentFlight(a,now,false);
+    followFlight(a,now);
     residents.push(a);
+  }
+  function startLiveGuest(v) {
+    if(visitors.some(a=>a.id===v.id) || replayQueue.some(r=>r.v.id===v.id)) return;
+    const now=performance.now();
+    if(!animateVisit(v,now,Infinity)) replayQueue.unshift({v,at:now});
   }
   function animateVisit(v, now, dwell) {
     if (visitors.some((a) => a.id === v.id)) return false;
@@ -1352,20 +1535,34 @@
     let slot = 0;
     while (taken.has(slot) && slot < RIM_SLOTS) slot++;
     if (slot === RIM_SLOTS) return false;
-    const angle = -Math.PI * 0.7 + (2 * Math.PI * ((slot * 5) % RIM_SLOTS)) / RIM_SLOTS;
+    if (residents.length+visitors.length>=CAP) {
+      // Allow a resident to take off before admitting the next queued guest.
+      if(!residents.some(b=>b.flight?.leaving)) {
+        const leaving=residents.find(b=>!b.flight&&!b.escape);
+        if(leaving) residentFlight(leaving,now,true);
+      }
+      return false;
+    }
+    visitors.push(guestAt(v,slot,now,dwell,Math.random));
+    return true;
+  }
+  function guestAt(v,slot,now,dwell,random) {
+    // Use the side perches first so a lowering bill reaches open water.
+    const angle = Math.PI*[6,0,7,11,5,1,8,10,4,2,9,3][slot]/6;
     const x = cx + 123 * Math.cos(angle),
       y = cy - 7 + 93 * Math.sin(angle);
     const side = x >= cx ? 1 : -1;
     const a = {
       id: v.id,
+      clockLabel: timeLabel(v),
       i: v.i,
       kind: v.source,
       slot,
       landX: x,
       landY: y,
       side,
-      x: x + side * randBetween(175, 290),
-      y: y - randBetween(80, 150),
+      x: x + side * (175+random()*115),
+      y: y - (80+random()*70),
       arrived: now + 1000,
       departure: now + 1000 + dwell,
       born: now,
@@ -1376,49 +1573,131 @@
     };
     a.fromX = a.x;
     a.fromY = a.y;
-    if (residents.length + visitors.length >= CAP) residents.pop();
-    visitors.push(a);
-    return true;
+    return a;
   }
   function updateVisitors(now) {
-    while (replayQueue.length && replayQueue[0].at <= now && visitors.length < RIM_SLOTS) {
-      const r = replayQueue.shift();
-      animateVisit(r.v, now, r.dwell);
+    if (source==="demo" && !archive && !window.ORNISClock && artReady && !visitors.length && !replayQueue.length) {
+      if (!nextRound) nextRound=now+1500;
+      if (now>=nextRound) queueDay(now,true);
     }
     visitors = visitors.filter((a) => now < a.departure + 1100);
-    for (const a of visitors) {
-      if (now < a.arrived) {
-        const t = ease(clamp((now - a.born) / (a.arrived - a.born), 0, 1));
-        a.x = a.fromX + (a.landX - a.fromX) * t;
-        a.y = a.fromY + (a.landY - a.fromY) * t;
-        a.lift = Math.sin(t * Math.PI) * 22 + (1 - t) * 16;
-        a.alpha = Math.min(1, t * 4);
-        a.action = "fly";
-      } else if (now < a.departure) {
-        a.lift = 0;
-        a.alpha = 1;
-        a.x = a.landX;
-        a.y = a.landY;
-        a.flip = a.x > cx;
-        const t = (now - a.arrived) % 4100,
-          next = t < 1700 ? "idle" : "drink";
-        if (next !== a.action) {
-          a.action = next;
-          a.since = now;
-        }
-      } else {
-        if (a.action !== "fly") {
-          a.action = "fly";
-          a.since = now;
-        }
-        const t = ease(clamp((now - a.departure) / 1100, 0, 1));
-        a.x = a.landX + a.side * 220 * t;
-        a.y = a.landY - 75 * t;
-        a.lift = 42 * t;
-        a.flip = a.side < 0;
-        a.alpha = Math.min(1, (1 - t) * 4);
-      }
+    while (replayQueue.length && replayQueue[0].at <= now && visitors.length < RIM_SLOTS) {
+      const {v} = replayQueue[0];
+      if (!visitors.some(a=>a.id===v.id) &&
+        !animateVisit(v, now, liveStarts.has(v.id) ? Infinity : dwellFor(v))) break;
+      replayQueue.shift();
     }
+    for (const a of visitors) positionGuest(a,now,true);
+  }
+  function positionGuest(a,now,interactive) {
+    if (a.escape && react(a,now)) return;
+    if (now < a.arrived) {
+      const t = ease(clamp((now - a.born) / (a.arrived - a.born), 0, 1));
+      a.x = a.fromX + (a.landX - a.fromX) * t;
+      a.y = a.fromY + (a.landY - a.fromY) * t;
+      a.lift = Math.sin(t * Math.PI) * 22 + (1 - t) * 16;
+      a.alpha = Math.min(1, t * 4);
+      a.action = "fly";
+    } else if (now < a.departure) {
+      a.lift = 0;
+      a.alpha = 1;
+      a.x = a.landX;
+      a.y = a.landY;
+      if (interactive && react(a,now)) return;
+      a.flip = a.x > cx;
+      const t = (now - a.arrived) % 3250,
+        next = t >= 680 && t < 2470 ? "drink" : "idle";
+      if (next !== a.action) {
+        a.action = next;
+        a.since = now;
+      }
+    } else {
+      if (a.action !== "fly") {
+        a.action = "fly";
+        a.since = now;
+      }
+      const t = ease(clamp((now - a.departure) / 1100, 0, 1));
+      a.x = a.landX + a.side * 220 * t;
+      a.y = a.landY - 75 * t;
+      a.lift = 42 * t;
+      a.flip = a.side < 0;
+      a.alpha = Math.min(1, (1 - t) * 4);
+    }
+  }
+  // A compressed, deterministic day. The order and labels come from the
+  // observations. Groups of twelve share a rim and leave before the next group.
+  const groupMs=5800, historyDayMs=1000, historyLeadMs=100;
+  const historyRates=[0.5,1,2,4,8,15];
+  const historySpeed=$("history-speed");
+  const historyRate=()=>historyRates[historySpeed.valueAsNumber];
+  // The day timer and birds share the same clock, measured in 1× playback time.
+  function historyElapsed(now) {
+    return historyScene.elapsed + Math.max(0, now-historyScene.start)*historyScene.rate;
+  }
+  function scheduleHistoryDay() {
+    clearTimeout(playTimer);
+    historyScene.rate=historyRate();
+    const remaining=Math.max(0,historyDayMs-historyScene.elapsed);
+    playTimer=setTimeout(()=>{
+      // A persistent world may spend time fetching the next day.
+      playTimer=null;
+      if (day<world().last) showDay(day+1);
+      else {stopPlay();showDay(day);}
+    },Math.ceil(remaining/historyScene.rate));
+  }
+  historySpeed.oninput=()=>{
+    $("history-speed-value").value=historyRate()+"×";
+    historySpeed.setAttribute("aria-valuetext",historyRate()+"배");
+    if (playTimer===null) return;
+    const now=performance.now();
+    historyScene.elapsed=historyElapsed(now);
+    historyScene.start=now;
+    scheduleHistoryDay();
+  };
+  function startHistoryDay() {
+    const random=rng(day), total=todaysVisits.length;
+    const guests=todaysVisits.map((v,index)=>{
+      const slot=index%RIM_SLOTS;
+      const delay=Math.floor(index/RIM_SLOTS)*groupMs+slot*100;
+      const dwell=v.end==null || v.source==="demo" ? 1750+random()*650 :
+        clamp((v.end-v.start)*.2,1750,2400);
+      return guestAt(v,slot,delay,dwell,random);
+    });
+    const n=new Set(guests.map(a=>a.i)).size;
+    // Keep the calendar on pace across draws without catching up a suspended tab.
+    const start=performance.now();
+    const late=historyScene ? historyElapsed(start)-historyDayMs : 0;
+    historyScene={
+      start,elapsed:late>0 && late<historyDayMs ? late : 0,guests,
+      guestRate:Math.ceil(total/RIM_SLOTS)*groupMs/(historyDayMs-historyLeadMs),
+      status:total ? "물그릇 방문 "+total+"회 · "+n+"종" : "물그릇 방문 없음"
+    };
+    scheduleHistoryDay();
+    // Overlap one read with playback so the network delay isn't added to every day.
+    if (persistent() && day<world().last)
+      historyScene.nextFrame=api("state?day="+(day+1+ordinalEpoch)).catch(()=>null);
+  }
+  function historyGuests(now) {
+    if(!historyScene) return [];
+    const offset=Math.floor(now/groupMs)*RIM_SLOTS;
+    const visitors=historyScene.guests.slice(offset,offset+RIM_SLOTS)
+      .filter(a=>a.born<=now && now<a.departure+1100);
+    for(const a of visitors) positionGuest(a,now,false);
+    return visitors;
+  }
+  function sipRipple(a,now) {
+    const phase=((now-a.since)%1000)/1000;
+    if (reducedMotion.matches || phase<.27) return;
+    const t=(phase-.27)/.73;
+    const dx=a.x+(a.flip?-20:20)-cx, dy=a.y-cy+4;
+    const r=Math.max(1,Math.hypot(dx/102,dy/72));
+    ctx.save();
+    ctx.strokeStyle="rgba(222,255,247,"+(.87*(1-t))+")";
+    ctx.lineWidth=1.5;
+    ctx.beginPath();
+    ctx.ellipse(cx+dx/r,cy-4+dy/r,2+10*t,1+5*t,0,0,Math.PI*2);
+    ctx.stroke();
+    ctx.restore();
   }
   function paintBird(a, now) {
     const b = species[a.i],
@@ -1439,6 +1718,7 @@
     const anchorY = Math.round(ground - lift - airborneOffset);
     ctx.save();
     ctx.globalAlpha = a.alpha;
+    if (action==="drink") sipRipple(a,now);
     const shadow = Math.max(0.4, 1 - lift / 85);
     ctx.beginPath();
     ctx.ellipse(x + 2, ground + 1, 12 * shadow, 4 * shadow, 0, 0, Math.PI * 2);
@@ -1481,9 +1761,17 @@
     if (weather && dayOf(weather.observedAt)>day) api("conditions",{day:ordinalEpoch+dayOf(weather.observedAt),weather}).catch(worldError);
   });
   window.addEventListener("ornis:environment-preview", () => { nextClockCheck = 0; });
-  window.addEventListener("ornis:painter-change", () => { dirty = true; });
+  window.addEventListener("ornis:painter-change", () => {
+    if (ORNIS.planting) sceneStyle=null;
+    dirty = true;
+  });
   OrnisTerrain.ready.then(()=>{ dirty = true; }).catch(()=>toast("환경 아틀라스를 불러올 수 없습니다."));
   function animationLoop(now) {
+    if (window.OrnisTerrarium?.active && (awaitingWorld || firstLoadError)) {
+      if (firstLoadError) window.OrnisTerrarium.setStatus(firstLoadError);
+      requestAnimationFrame(animationLoop);
+      return;
+    }
     const elapsed = previous ? Math.min(150, now - previous) : 16;
     previous = now;
     if (worldChanged) {
@@ -1519,29 +1807,64 @@
       drawTerrain();
       dirty = false;
     }
+    renderMap(historyFrameTime(now), now);
+    requestAnimationFrame(animationLoop);
+  }
+  function renderMap(sceneTime, now, actors = null) {
+    let guest;
+    if (actors) {
+      drawOrder=actors;
+    } else {
+      if (historyPlayback) {
+        now=historyScene ? Math.max(0,historyElapsed(now)-historyLeadMs)*historyScene.guestRate : 0;
+        drawOrder=historyGuests(now);
+        guest=drawOrder.at(-1);
+      } else {
+        updateVisitors(now);
+        updateResidents(now);
+        drawOrder=[...residents,...visitors];
+        guest=visitors.at(-1);
+      }
+      // Airborne birds pass over the crowns rather than through the trunks.
+      const depth=a=>a.lift>12 ? H+a.y : a.y;
+      drawOrder.sort((a,b)=>depth(a)-depth(b));
+    }
+    // Resolve movement once. All panes consume the exact same frame, including
+    // the historical actor clock, which can differ from the atmosphere clock.
+    const view=window.OrnisTerrarium?.active ? window.OrnisTerrarium : window.DioramaLab;
+    if (view?.active) {
+      view.present({
+        time:sceneTime,now,scene:habitatScene,props:sceneProps,env,species,owners,
+        actors:artReady?drawOrder:[],footpaths,seed:worldStyle.seed,radius,
+        marks:window.AtlasPainter?.activeMarks(worldStyle) || [],reduced:reducedMotion.matches,
+      },()=>paintMap(sceneTime,now));
+    } else paintMap(sceneTime,now);
+    const counts = historyScene ? historyScene.status :
+      "가상 주민 " +
+      residents.length +
+      " · " +
+      (source === "demo" ? "모의 방문 " : "관측 방문 ") +
+      visitors.length;
+    if ($("population").textContent !== counts) $("population").textContent = counts;
+    const label=guest ? guest.clockLabel+" · "+species[guest.i].ko : "";
+    if ($("basin-visit").textContent!==label) $("basin-visit").textContent=label;
+  }
+  function paintMap(sceneTime,now) {
     ctx.imageSmoothingEnabled = false;
-    ctx.fillStyle = "#203332";
+    ctx.fillStyle = "#fff";
     ctx.fillRect(0, 0, W, H);
     ctx.save();
     ctx.translate(cx, cy);
     ctx.scale(zoom, zoom);
     ctx.translate(-cx, -cy);
     ctx.drawImage(terrain, 0, 0);
-    const sceneTime = historyFrameTime(now);
     basinRipples(sceneTime);
     skyReflection(sceneTime);
-    if (historyPlayback) {
-      drawOrder = [];
-    } else {
-      updateVisitors(now);
-      updateResidents(now);
-      drawOrder = [...residents, ...visitors].sort((a, b) => a.y - b.y);
-    }
     // Props and birds share their world-space foot Y. A bird can walk behind
     // a trunk and in front of the next shrub without changing sprite scale.
     let birdIndex = 0;
     for (const prop of sceneProps) {
-      while (artReady && birdIndex < drawOrder.length && drawOrder[birdIndex].y < prop.y)
+      while (artReady && birdIndex < drawOrder.length && !(drawOrder[birdIndex].lift>12) && drawOrder[birdIndex].y < prop.y)
         paintBird(drawOrder[birdIndex++],now);
       if (prop.manual) { ctx.save(); ctx.clip(stampedLand,"evenodd"); }
       if (prop.image) ctx.drawImage(prop.image,prop.left,prop.top);
@@ -1549,24 +1872,18 @@
       if (prop.manual) ctx.restore();
     }
     if (artReady) while (birdIndex < drawOrder.length) paintBird(drawOrder[birdIndex++],now);
-    ctx.restore();
+    // Constrain daylight and weather to the island, including when zoomed.
+    ctx.clip(island);
     AtlasEnvironment.drawAtmosphere(ctx,{width:W,height:H,env,time:sceneTime,seed:worldStyle.seed,reducedMotion:reducedMotion.matches});
+    ctx.restore();
     ctx.save();
     ctx.translate(cx,cy);
     ctx.scale(zoom,zoom);
     ctx.translate(-cx,-cy);
-    drawLabels();
+    if (!window.AtlasPainter?.planting()) drawLabels();
     window.AtlasPainter?.guide(ctx,env);
     ctx.restore();
     compass();
-    const counts =
-      "가상 주민 " +
-      residents.length +
-      " · " +
-      (source === "demo" ? "모의 방문 " : "관측 방문 ") +
-      visitors.length;
-    if ($("population").textContent !== counts) $("population").textContent = counts;
-    requestAnimationFrame(animationLoop);
   }
   function point(e) {
     const b = canvas.getBoundingClientRect(),
@@ -1582,8 +1899,10 @@
       const a = drawOrder[j];
       if (hitSprite(a, sx, sy)) return a.i;
     }
-    const l = labels.find((l) => Math.abs(x - l.x) < 57 && Math.abs(y - l.y) < 15);
-    if (l) return l.i;
+    if(historyPlayback && $("history-labels").checked) {
+      const l = labels.find(l => Math.abs(x-l.x)<l.width/2 && Math.abs(y-l.y)<15);
+      if(l) return l.i;
+    }
     const i = owners?.[cellAt(x, y)];
     return i === undefined || i === neutral ? -1 : i;
   }
@@ -1595,11 +1914,19 @@
   }
   canvas.onpointermove = (e) => {
     const p = point(e), i = hit(p);
+    cursor = e.pointerType==="touch" || !$("studio-editor")?.hidden ||
+      p.sx<0 || p.sx>W || p.sy<0 || p.sy>H ? null : {...p, at:performance.now()};
     window.AtlasPainter?.hover(p.x,p.y,cellAt(p.x,p.y)!==undefined);
-    highlight(i);
+    const owner=owners?.[cellAt(p.x,p.y)];
+    highlight(e.pointerType==="touch" || owner===undefined || owner===neutral ? -1 : owner);
     canvas.style.cursor = i < 0 ? "default" : "pointer";
   };
-  canvas.onpointerleave = () => { window.AtlasPainter?.hover(null,null,false); highlight(-1); };
+  canvas.onpointercancel = canvas.onpointerleave = () => {
+    cursor=null;
+    window.AtlasPainter?.hover(null,null,false);
+    highlight(-1);
+  };
+  window.addEventListener("blur", () => { cursor=null; });
   canvas.onclick = (e) => {
     const p = point(e);
     if (window.AtlasPainter?.click(p.x,p.y,cellAt(p.x,p.y)!==undefined)) return;
@@ -1650,19 +1977,17 @@
     showDay(world().last);
   };
   $("play").onclick = () => {
-    if (playTimer) {
+    if (historyPlayback) {
       stopPlay();
       showDay(day);
       return;
     }
     playbackBook=structuredClone(world());
     historyPlayback=true;
+    $("label-toggle").hidden=false;
     showDay(day===world().last ? world().first : day);
-    $("play").textContent = "일시 정지";
-    playTimer = setInterval(() => {
-      if(day < world().last)showDay(day+1);
-      else {stopPlay();showDay(day);}
-    },430);
+    $("play").title = $("play").textContent = "일시 정지";
+    $("play").setAttribute("aria-pressed", "true");
   };
   $("overlay").onclick = (e) => {
     if (e.target === $("overlay")) closeDetail();
@@ -1673,16 +1998,19 @@
   $("replay").onclick = scheduleReplay;
   window.ORNISAtlas = Object.freeze({
     dailySnapshot,
+    visitSchedule: () => todaysVisits.map(v=>({
+      name:species[v.i].ko, minute:minuteOfVisit(v), estimated:v.start==null
+    })),
     history:Object.freeze({current:()=>structuredClone(historyView),snapshot:checkpoint,restore:restoreCheckpoint}),
     startVisit(raw) {
       const v = normalize({ ...raw, ended_at: raw?.started_at });
-      if (!v || knownIds.has(v.id) || liveStarts.has(v.id)) return false;
+      if (!v || v.start==null || knownIds.has(v.id) || liveStarts.has(v.id)) return false;
       extendObservedTimeline(v.day);
       liveStarts.set(v.id, v);
       if(archive || historyPlayback || persistent())return true;
       if (source !== "observed") setSource("observed");
       if (day !== v.day) showDay(v.day);
-      if (day === v.day) animateVisit(v, performance.now(), Infinity);
+      if (day === v.day) startLiveGuest(v);
       return true;
     },
     endVisit(raw) {
@@ -1691,6 +2019,7 @@
       const end = Date.parse(raw.ended_at);
       if (!Number.isFinite(end) || end < pending.start) return false;
       liveStarts.delete(pending.id);
+      replayQueue=replayQueue.filter(r=>r.v.id!==pending.id);
       const saved = insertReal({ ...pending, end });
       if (worldInfo?.world_id && saved) sendVisits([{...pending,end}]).catch(worldError);
       const a = !archive && visitors.find((a) => a.id === pending.id);
@@ -1701,14 +2030,37 @@
   });
   const ordinalEpoch=719163;
   let settingsSchema={}, visitRows=[];
+  const sharedServer = !!document.querySelector(".dashboard-link");
+  let awaitingWorld = sharedServer;
+  let firstLoadError = "";
+  let worldToken = "";
   function worldError(err) {
+    if (sharedServer && !persistentFrame && (awaitingWorld || persistent()))
+      firstLoadError="월드를 불러오지 못했습니다. Atlas에서 연결을 확인하거나 새로고침하세요.";
     $("world-message").textContent=err.message;
     toast(err.message);
   }
   async function api(action,data) {
     const options=data===undefined ? {} : {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)};
-    const response=await fetch("/api/world/"+action,options);
-    if (!response.ok) throw Error((await response.json()).error || "월드 서버 요청 실패");
+    if (sharedServer && data===undefined && !persistentFrame && AbortSignal.timeout)
+      options.signal=AbortSignal.timeout(20000);
+    const url=(sharedServer ? "/atlas" : "")+"/api/world/"+action;
+    if (options.headers && worldToken) options.headers.Authorization="Bearer "+worldToken;
+    let response=await fetch(url,options);
+    if (sharedServer && data!==undefined && response.status===401) {
+      worldToken=window.prompt("BirdCam 대시보드의 API 토큰을 입력하세요.")?.trim() || "";
+      if (!worldToken) throw Error("월드를 편집하려면 API 토큰이 필요합니다.");
+      options.headers.Authorization="Bearer "+worldToken;
+      response=await fetch(url,options);
+      if (response.status===401) {
+        worldToken="";
+        throw Error("API 토큰을 확인하세요.");
+      }
+    }
+    if (!response.ok) {
+      const detail=await response.json().catch(()=>null);
+      throw Error(detail?.error || "월드 서버 요청 실패");
+    }
     return response.json();
   }
   function sendVisits(list) {
@@ -1734,11 +2086,13 @@
   }
   async function loadWorld(value) {
     const request=++worldRequest;
-    const frame=await api(value===persistentBook.last && !historyPlayback ? "state" : "state?day="+(value+ordinalEpoch));
+    const ahead=value===day+1 ? historyScene?.nextFrame : null;
+    const frame=(ahead && await ahead) ?? await api(value===persistentBook.last && !historyPlayback ? "state" : "state?day="+(value+ordinalEpoch));
     if (request!==worldRequest || !persistent()) return;
     if (value!==day && !$("studio-editor")?.hidden) window.AtlasStudio?.closeEditor();
+    firstLoadError="";
     persistentFrame=frame;
-    persistentBook.visits=visitRows.filter(v=>v.effective<=frame.day && v.start!=null).map(v=>({
+    persistentBook.visits=visitRows.filter(v=>v.effective<=frame.day && byKey.has(v.species)).map(v=>({
       ...v,i:byKey.get(v.species),day:v.day-ordinalEpoch,source:"observed"
     }));
     worldChanged=true;sceneOwners=null;owners=null;nextClockCheck=0;
@@ -1839,7 +2193,9 @@
     report:worldError
   });
   if (["http:","https:"].includes(location.protocol)) {
-    connectWorld().catch(()=>{});
+    connectWorld().catch(err=>{
+      if (sharedServer) worldError(err);
+    }).finally(()=>{ awaitingWorld=false; });
     setInterval(async()=>{
       if (!persistent() || day!==persistentBook.last || historyPlayback || !$("studio-editor")?.hidden) return;
       try { const info=await api("info"); if(info.day!==worldInfo.day) await connectWorld(); } catch(err){worldError(err);}
@@ -1847,18 +2203,23 @@
   }
   refreshArchiveList();
   refresh();
+  if (sharedServer && location.pathname === "/terrarium/") window.AtlasStudio.openTerrarium();
+  function refreshBirdArt() {
+    const sheet = document.createElement("canvas");
+    sheet.width = BirdArt.image.naturalWidth;
+    sheet.height = BirdArt.image.naturalHeight;
+    const data = sheet.getContext("2d");
+    data.drawImage(BirdArt.image, 0, 0);
+    atlasPixels = data.getImageData(0, 0, sheet.width, sheet.height);
+    footprints = buildFootprints();
+    clearances?.fill(0);
+    artReady = true;
+    paintIcons();
+  }
+  window.addEventListener("ornis:bird-art", refreshBirdArt);
   BirdArt.ready
-    .then(() => {
-      const sheet = document.createElement("canvas");
-      sheet.width = BirdArt.image.naturalWidth;
-      sheet.height = BirdArt.image.naturalHeight;
-      const data = sheet.getContext("2d");
-      data.drawImage(BirdArt.image, 0, 0);
-      atlasPixels = data.getImageData(0, 0, sheet.width, sheet.height);
-      footprints = buildFootprints();
-      artReady = true;
-      paintIcons();
-    })
+    .then(refreshBirdArt)
     .catch(() => toast("새 아틀라스를 불러올 수 없습니다."));
+  // The art comparison build supplies its own fixed clock at this entry point.
   requestAnimationFrame(animationLoop);
 })();

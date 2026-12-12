@@ -36,13 +36,22 @@
     bird=row; frame=0; elapsed=0; tick=performance.now();
     $("name").textContent=row.ko; $("latin").textContent=row.scientific;
     $("marks").textContent=row.field_marks;
+    identity(row);
+    for(const b of $("gallery").children) b.setAttribute("aria-pressed",b.dataset.key===row.key);
+    showSheet(); refresh(); paint(performance.now());
+  }
+  function identity(row) {
     const qa=ORNIS.qa[row.key] || {};
     const state=(title,value)=>{const span=document.createElement("span");span.textContent=title+" · "+(value||"미검수");return span;};
     $("qa").replaceChildren(state("자동 검사",qa.automatic),state("시각 검수",qa.visual));
     portrait($("face"),row);
-    for(const b of $("gallery").children) b.setAttribute("aria-pressed",b.dataset.key===row.key);
-    showSheet(); refresh(); paint(performance.now());
   }
+  window.addEventListener("ornis:bird-art", () => {
+    for (const b of $("gallery").children) portrait(b.querySelector("canvas"),rowByKey.get(b.dataset.key));
+    identity(bird);
+    showSheet();
+    paint(performance.now());
+  });
   function refresh() {
     for (const b of $("actions").children) b.setAttribute("aria-pressed",b.dataset.action===action);
     $("play").textContent=playing?"일시 정지":"재생";
@@ -70,7 +79,7 @@
     sheet.style.width=sheet.width*2+"px"; sheet.style.height=sheet.height*2+"px";
     $("saveSheet").href=sheet.toDataURL("image/png");
     $("saveSheet").download=bird.key+"-"+action+".png";
-    $("sheetInfo").textContent=`${bird.sheets[action]}　·　${sheet.width} × ${size} px　·　${animations[action].fps} fps`;
+    $("sheetInfo").textContent=`${bird.sheets?.[action] ?? bird.key + "/" + action}　·　${sheet.width} × ${size} px　·　${animations[action].fps} fps`;
   }
   function terrain(c,w,h) {
     c.fillStyle="#acb695"; c.fillRect(0,0,w,h);

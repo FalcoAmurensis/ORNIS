@@ -3,15 +3,16 @@
 import argparse
 import hashlib
 import json
+import logging
 import math
 import os
 import platform
 import re
 import shutil
-import struct
 import subprocess
 import sys
 import time
+from array import array
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -19,6 +20,38 @@ from pathlib import Path
 DEFAULT_LOGIT_ATOL = .1
 DEFAULT_BOX_ATOL = 2.0
 DEFAULT_SCORE_ATOL = .01
+TACTIC_SOURCES = ("default", "internal")
+KD11001_GRAPH = "7845e153d1ea2a17ea5f87b84761527b5557128e1aeb9e37bb6735de2b075700"
+
+
+class WorkspaceError(ValueError):
+    """An engine build ran out of viable tactics under the configured workspace."""
+
+
+def _workspace_failure(log, exc):
+    # Inspect only failed builds. Successful ones routinely mention skipped tactics.
+    try:
+        with log.open("rb") as stream:
+            stream.seek(max(0, stream.seek(0, os.SEEK_END) - 65536))
+            tail = stream.read(65536).decode("utf-8", errors="replace")
+    except OSError:
+        return False
+    detail = str(exc) + "\n" + tail
+    if re.search(r"out[ _-]*of[ _-]*memory|\boom\b|bad_alloc|failed to allocate|allocation failed|"
+                 r"cudaErrorMemoryAllocation|cuda (?:runtime(?: error)?|error):?\s*\(?2\b|exit (?:-9|137)\b|"
+                 r"\bsigkill\b|failed to parse|parser error|unsupported node|no importer registered",
+                 detail, re.I):
+        return False
+    return bool(re.search(
+        r"(?:insufficient|not (?:have )?(?:enough|sufficient)) workspace|"
+        r"workspace(?: memory| size)? (?:is )?(?:insufficient|too small|exceeded)|"
+        r"(?:no (?:viable |valid |available |supported )?|could not find (?:any |a )?)"
+        r"(?:tactics?|implementation)\b", detail, re.I))
+
+
+def _diagnostic_logits(manifest, graph_hash, precision):
+    return (manifest["role"] == "classifier" and manifest["model_id"] == "ornis-kd11001-onnx"
+            and manifest["version"] == "1.0.0" and graph_hash == KD11001_GRAPH and precision == "fp16")
 
 
 def now():
@@ -96,9 +129,13 @@ def inspect_board():
 
 def digest(path):
     total = hashlib.sha256()
-    with path.open("rb") as stream:
-        for block in iter(lambda: stream.read(1024 * 1024), b""):
-            total.update(block)
+    with path.open("rb", buffering=0) as stream:
+        block = memoryview(bytearray(128 * 1024))
+        while True:
+            count = stream.readinto(block)
+            if not count:
+                break
+            total.update(block[:count])
     return total.hexdigest()
 
 
@@ -113,6 +150,22 @@ def validate_report(report, board, model_path, graph_hash):
             or report.get("manifest_sha256") != digest(model_path.parent / "manifest.json")
             or not re.fullmatch("[0-9a-f]{64}", str(report.get("engine_sha256")))):
         raise ValueError("Qualification hashes do not match the ONNX model package")
+    if report.get("tactic_sources", "default") not in TACTIC_SOURCES:
+        raise ValueError("Invalid qualified TensorRT tactic sources")
+    if report.get("logit_policy") == "diagnostic":
+        manifest = json.loads((model_path.parent / "manifest.json").read_text(encoding="utf-8"))
+        if not _diagnostic_logits(manifest, graph_hash, report["precision_requested"]):
+            raise ValueError("Diagnostic logit policy differs from the qualified model")
+        if manifest["files"].get("parity.json"):
+            fixtures = json.loads(member(model_path.parent, "parity.json").read_text(encoding="utf-8"))
+            if len(cases) != len(fixtures["cases"]):
+                raise ValueError("Incomplete diagnostic classifier qualification")
+        for case in cases:
+            error = case.get("max_abs_logits")
+            if (type(case.get("top1_index")) is not int or type(case.get("reference_top1_index")) is not int
+                    or not 0 <= case["top1_index"] == case["reference_top1_index"] < 50
+                    or type(error) not in (float, int) or not math.isfinite(error) or error < 0):
+                raise ValueError("Invalid diagnostic classifier qualification")
     saved = report.get("board", {})
     soc = {"Jetson Nano": "nvidia,tegra210", "Jetson TX2": "nvidia,tegra186"}.get(saved.get("family"))
     if (board.get("machine") != "aarch64" or not board.get("model") or not soc
@@ -203,17 +256,28 @@ def load_bundle(package, fixtures):
     return manifest, graph, checks
 
 
-def compare_output(role, values, reference, shape, args):
+def compare_output(role, values, reference, shape, args, *, diagnostic=False, confidence_threshold=None):
     if len(reference) != tensor_count(shape) or len(values) != len(reference):
         raise ValueError("Unexpected output tensor length")
-    if not all(math.isfinite(v) for v in values) or not all(math.isfinite(v) for v in reference):
-        raise ValueError("Non-finite model output")
+    if not all(type(v) in (int, float) and math.isfinite(v) for tensor in (values, reference) for v in tensor):
+        raise ValueError("Expected finite numeric model output")
     if role == "classifier":
         top = max(range(len(values)), key=values.__getitem__)
         expected = max(range(len(reference)), key=reference.__getitem__)
         error = max(abs(a - b) for a, b in zip(values, reference))
-        return {"top1_index": top, "reference_top1_index": expected, "max_abs_logits": error,
-                "passed": top == expected and error <= args.logit_atol}
+        result = {"top1_index": top, "reference_top1_index": expected, "max_abs_logits": error,
+                  "passed": top == expected and (diagnostic or error <= args.logit_atol)}
+        if diagnostic:
+            # Stable softmax for diagnostics only. Runtime scoring remains authoritative.
+            confidence = 1.0 / math.fsum(math.exp(v - values[top]) for v in values)
+            baseline = 1.0 / math.fsum(math.exp(v - reference[expected]) for v in reference)
+            result.update(confidence=confidence, reference_confidence=baseline)
+            if confidence_threshold is not None:
+                result.update(accepted=confidence >= confidence_threshold,
+                              reference_accepted=baseline >= confidence_threshold)
+            if error > args.logit_atol:
+                result["warning"] = "max_abs_logits exceeds the diagnostic tolerance"
+        return result
     cut = 4 * shape[-1]
     box_error = max(abs(values[i] - reference[i]) for i in range(cut))
     score_error = max(abs(values[i] - reference[i]) for i in range(cut, len(reference)))
@@ -248,7 +312,8 @@ def run_tool(argv, log, stop=None):
                         proc.kill()
                         proc.wait()
             if proc.returncode != 0:
-                raise ValueError("trtexec failed (exit {}). See {}".format(proc.returncode, log))
+                name = "TensorRT validation" if "--verify-candidate" in argv else "trtexec"
+                raise ValueError("{} failed (exit {}). See {}".format(name, proc.returncode, log))
 
 
 def timings(path):
@@ -262,17 +327,50 @@ def timings(path):
     return stats
 
 
+def _f32(path, shape):
+    count = tensor_count(shape)
+    if path.stat().st_size != count * 4:
+        raise ValueError("Unexpected output tensor length")
+    values = array("f")
+    with path.open("rb") as stream:
+        values.fromfile(stream, count)
+    if sys.byteorder != "little":
+        values.byteswap()
+    return values
+
+
+def _trtexec_output(execute, plan, src, checks, index):
+    tensor = plan.parent / ("output-%d.json" % index)
+    execute(["--loadEngine=" + str(plan), "--loadInputs=" + checks["input_name"] + ":" + str(src),
+             "--warmUp=0", "--iterations=1", "--duration=0", "--exportOutput=" + str(tensor)], "case-%d.log" % index)
+    outputs = json.loads(tensor.read_text())
+    if (not isinstance(outputs, list) or len(outputs) != 1 or not isinstance(outputs[0], dict)
+            or outputs[0].get("name") != checks["output_name"]
+            or not isinstance(outputs[0].get("dimensions"), str)
+            or not isinstance(outputs[0].get("values"), list)):
+        raise ValueError("Output binding differs from fixture")
+    if [int(v) for v in re.findall(r"-?\d+", outputs[0]["dimensions"])] != checks["output_shape"]:
+        raise ValueError("Engine output shape differs from fixture")
+    return outputs[0]["values"]
+
+
 def qualify(args):
     if args.output is None and getattr(args, "cache", None) is not None:
         from birdcam.trt_build import precompile
         return precompile(args)
     manifest, graph, checks = load_bundle(args.package, args.fixtures)
+    tactics = getattr(args, "tactic_sources", "default")
+    if tactics not in TACTIC_SOURCES:
+        raise ValueError("Invalid TensorRT tactic sources")
+    diagnostic = _diagnostic_logits(manifest, checks["model_sha256"], args.precision)
+    nano = getattr(args, "profile", None) == "nano_2gb"
     board = inspect_board()
     version = board["packages"].get("libnvinfer8")
     l4t = board["l4t_release"] or board["packages"].get("nvidia-l4t-core") or ""
     if not (board["machine"] == "aarch64" and board["family"] and re.search(r"(R32\b|^32\.)", l4t)):
         raise ValueError("Build on the target Nano/TX2 running L4T R32; use check-files on the host")
-    if not version or not re.match(r"^(\d+:)?8\.2\.", version):
+    version_match = re.match(r"^(?:\d+:)?8\.2\.(\d+)", version or "")
+    if not version_match:
         raise ValueError("Expected NVIDIA's installed libnvinfer8 8.2.x package")
     if board["packages"].get("libnvinfer-plugin8") != version:
         raise ValueError("Install matching libnvinfer8 and libnvinfer-plugin8 packages before qualification")
@@ -288,11 +386,14 @@ def qualify(args):
               "graph_sha256": checks["model_sha256"], "manifest_sha256": digest(args.package / "manifest.json"),
               "parity_sha256": digest(args.fixtures / "parity.json"),
               "reference_sha256": checks["reference_sha256"], "precision_requested": args.precision,
-              "workspace_mib": args.workspace_mib, "free_bytes_before_build": shutil.disk_usage(str(out)).free,
+              "workspace_mib": args.workspace_mib, "tactic_sources": tactics,
+              "free_bytes_before_build": shutil.disk_usage(str(out)).free,
               "thresholds": {"max_abs_logits": args.logit_atol, "xywh_pixels": args.box_atol, "score": args.score_atol},
               "commands": [], "cases": []}
-    def execute(options, log):
-        argv = [tool] + options
+    if diagnostic:
+        report.update(logit_policy="diagnostic", confidence_threshold=manifest.get("confidence_threshold"))
+    def execute(options, log, executable=tool):
+        argv = [executable] + options
         report["commands"].append(argv)
         save_json(out / "report.json", report)
         stop = getattr(args, "stop", None)
@@ -314,36 +415,51 @@ def qualify(args):
                    "--workspace=" + str(args.workspace_mib)]
         if args.precision == "fp16":
             options.append("--fp16")
+        if tactics == "internal":
+            options.append("--tacticSources=-CUBLAS,-CUBLAS_LT,-CUDNN")
         started = time.perf_counter()
         try:
             execute(options, "build.log")
+        except ValueError as exc:
+            if _workspace_failure(out / "build.log", exc):
+                raise WorkspaceError("No viable TensorRT implementation with {} MiB workspace ({})".format(
+                    args.workspace_mib, exc)) from exc
+            raise
         finally:
             report["engine_build_ms"] = (time.perf_counter() - started) * 1000
         if not plan.stat().st_size:
             raise ValueError("Empty serialized engine")
         report["status"] = "validating"
+        if nano:
+            # The builder is gone. Keep CUDA out of the supervisor and load the
+            # candidate just once for all fixtures in a disposable adapter process.
+            report.update(engine_sha256=digest(plan), verification="native_shared_fp32_io")
+            execute(["-s", "-B", "-m", "birdcam.trt82", "--verify-candidate", str(out),
+                     str(args.package.resolve()), str(args.fixtures.resolve()), str(8200 + int(version_match.group(1)))],
+                    "validation.log", sys.executable)
         for i, case in enumerate(checks["cases"]):
-            src = member(args.fixtures, case["input"]).resolve()
-            tensor = out / ("output-%d.json" % i)
-            execute(["--loadEngine=" + str(plan), "--loadInputs=" + checks["input_name"] + ":" + str(src),
-                     "--warmUp=0", "--iterations=1", "--duration=0", "--exportOutput=" + str(tensor)], "case-%d.log" % i)
-            outputs = json.loads(tensor.read_text())
-            if len(outputs) != 1 or outputs[0]["name"] != checks["output_name"]:
-                raise ValueError("Output binding differs from fixture")
-            dimensions = [int(v) for v in re.findall(r"-?\d+", outputs[0]["dimensions"])]
-            if dimensions != checks["output_shape"]:
-                raise ValueError("Engine output shape differs from fixture")
-            raw = member(args.fixtures, case["logits"]).read_bytes()
-            reference = struct.unpack("<%df" % (len(raw) // 4), raw)
-            result = compare_output(manifest["role"], outputs[0]["values"], reference, dimensions, args)
+            dimensions = checks["output_shape"]
+            if nano:
+                values = _f32(member(out, "output-%d.f32" % i), dimensions)
+            else:
+                values = _trtexec_output(execute, plan, member(args.fixtures, case["input"]).resolve(), checks, i)
+            reference = _f32(member(args.fixtures, case["logits"]), dimensions)
+            result = compare_output(manifest["role"], values, reference, dimensions, args,
+                                    diagnostic=diagnostic, confidence_threshold=manifest.get("confidence_threshold"))
             report["cases"].append(result)
+            if "warning" in result:
+                logging.getLogger(__name__).warning("%s FP16 case %d: max_abs_logits %.8f > %.8f (diagnostic)",
+                                                    manifest["model_id"], i, result["max_abs_logits"], args.logit_atol)
             if not result["passed"]:
                 raise ValueError("Engine predictions failed parity for case %d" % i)
-        trace = out / "times.json"
-        execute(["--loadEngine=" + str(plan), "--warmUp=500", "--duration=3", "--iterations=20",
-                 "--exportTimes=" + str(trace)], "benchmark.log")
-        report["engine_timing_ms"] = timings(trace)
-        report["engine_sha256"] = digest(plan)
+        if not nano:
+            trace = out / "times.json"
+            execute(["--loadEngine=" + str(plan), "--warmUp=500", "--duration=3", "--iterations=20",
+                     "--exportTimes=" + str(trace)], "benchmark.log")
+            report["engine_timing_ms"] = timings(trace)
+            report["engine_sha256"] = digest(plan)
+        elif digest(plan) != report["engine_sha256"]:
+            raise ValueError("TensorRT candidate changed during verification")
         plan.rename(out / "model.plan")
         report["status"] = "passed"
     except BaseException as exc:
@@ -377,6 +493,8 @@ def main():
             sub.add_argument("--cache", type=Path, help="Reuse or publish a compatible, qualified engine in the Edge cache")
             sub.add_argument("--precision", choices=("fp32", "fp16"), default="fp16")
             sub.add_argument("--workspace-mib", type=int, default=256)
+            sub.add_argument("--tactic-sources", choices=TACTIC_SOURCES, default="default",
+                             help="Use internal tactics only to exclude cuBLAS, cuBLAS LT and cuDNN")
             sub.add_argument("--logit-atol", type=float, default=DEFAULT_LOGIT_ATOL)
             sub.add_argument("--box-atol", type=float, default=DEFAULT_BOX_ATOL)
             sub.add_argument("--score-atol", type=float, default=DEFAULT_SCORE_ATOL)

@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ORNIS Atlas · 아트 비교</title>
+<style>
+  :root {color-scheme:light; --line:#e1e1e1; --ink:#1c1c1c; --muted:#686868; --serif:Georgia,"Times New Roman",serif}
+  * {box-sizing:border-box}
+  [hidden] {display:none !important}
+  body {font:14px/1.5 "Segoe UI","Malgun Gothic",system-ui,sans-serif; margin:0 auto; padding:0 clamp(18px,4vw,60px) 52px; max-width:1820px; color:var(--ink); background:white; word-break:keep-all}
+  header,nav,.bar,.group,.links,.caption,.buttons,.controls,.frames,.choice {display:flex; align-items:center; gap:10px}
+  header,.bar,.caption {justify-content:space-between}
+  header {padding:20px 0; border-bottom:1px solid var(--line)}
+  h1 {font:31px/1 var(--serif); margin:0; letter-spacing:-1.1px}
+  h1 em {letter-spacing:-1.4px}
+  .subtitle {font-size:13px; color:var(--muted); margin-left:8px}
+  a,button,input,select {font:inherit; font-size:13px; color:inherit; text-decoration:none}
+  button,input,select {background:white; padding:8px 13px; border:1px solid var(--line); border-radius:8px}
+  button,select,input[type=range] {cursor:pointer}
+  button:hover,select:hover {background:#f5f5f5}
+  a:hover {text-decoration:underline}
+  button[aria-pressed="true"],button[aria-pressed="true"]:hover {border-color:var(--ink); color:white; background:var(--ink)}
+  button:disabled {opacity:.4; cursor:default}
+  button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible {outline:2px solid #555; outline-offset:2px}
+  nav {gap:3px}
+  nav button,.buttons button {border:0; border-radius:22px; padding:8px 16px; font-weight:600}
+  .links {gap:22px}
+  .bar {padding:21px 0 18px; flex-wrap:wrap}
+  .controls {flex-wrap:wrap; gap:14px}
+  .buttons {gap:2px}
+  .buttons button {padding:6px 13px}
+  #split {min-width:78px}
+  .plates {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:30px}
+  .edition {position:relative; min-width:0; margin:0; border-top:1px solid var(--line)}
+  .edition figcaption {font-weight:600; font-size:14px; padding:13px 0; display:flex; align-items:center; gap:10px}
+  .edition figcaption b {font:italic 21px/1 var(--serif)}
+  canvas {display:block; max-width:100%; image-rendering:pixelated; object-fit:contain}
+  .map {width:100%; height:auto; image-rendering:auto}
+  .wipe {--split:50%; max-width:min(100%,1050px,107vh); margin:auto; display:block; position:relative; overflow:hidden; touch-action:pan-y; cursor:ew-resize}
+  .wipe .edition {position:static; border:0}
+  .wipe .edition+ .edition .map {position:absolute; inset:0; clip-path:inset(0 0 0 var(--split))}
+  .wipe figcaption {position:absolute; top:0; z-index:2; background:#fffffff2; border-radius:6px; padding:8px 12px}
+  .wipe .edition+ .edition figcaption {right:0}
+  .wipe::after {content:""; position:absolute; pointer-events:none; top:0; bottom:0; width:2px; background:var(--ink); box-shadow:0 0 0 1px #fffd; left:var(--split)}
+  #divider {position:absolute; left:var(--split); transform:translate(-50%,-50%); top:50%; border:2px solid white; z-index:3; border-radius:50%; width:37px; height:37px; display:grid; place-items:center; background:var(--ink); color:white; font:21px/1 system-ui; pointer-events:none}
+  #ratio {display:block; margin:18px auto; width:min(86%,400px); padding:0; accent-color:var(--ink)}
+  .caption {color:var(--muted); font-size:12px; margin:18px 0; flex-wrap:wrap}
+  #popular {display:grid; grid-template-columns:repeat(6,1fr); border-top:1px solid var(--line); padding:16px 0; gap:10px}
+  .sample {display:grid; justify-content:center; gap:6px; border-color:transparent; padding:9px 4px}
+  .sample .group {justify-content:center}
+  .sample canvas {width:64px; max-width:44%}
+  .sample span {font-size:13px; font-weight:600}
+  #birds, #world {border-top:1px solid var(--line)}
+  .focus {display:grid; grid-template-columns:1fr auto 1fr; align-items:center; padding:26px 0 34px; gap:15px}
+  .specimen {text-align:center; min-width:0}
+  .specimen .group {justify-content:center; gap:3%; min-height:210px; align-items:end}
+  .specimen .portrait {width:192px; max-width:52%}
+  .specimen .sprite {width:144px; max-width:42%}
+  .specimen small {display:block; margin-top:16px; font-weight:600; font-size:13px}
+  .details {min-width:205px; max-width:260px; text-align:center}
+  .details h2 {font-size:24px; letter-spacing:-.7px; margin:0 0 5px}
+  .details em {font:italic 16px var(--serif); color:#555}
+  .details p {font-size:13px; color:#555; margin:14px auto}
+  .frames {justify-content:center; gap:6px}
+  .frames button {padding:6px 11px}
+  .frames output {font-size:12px; min-width:37px; font-variant-numeric:tabular-nums}
+  .samples {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(182px,100%),1fr)); gap:6px; border-top:1px solid var(--line); padding-top:16px}
+  .samples .sample[aria-pressed=true] {color:var(--ink); background:#f8f8f8; border-color:var(--ink)}
+  .samples .sample {padding:14px 0; gap:10px}
+  .samples .sample canvas {width:76px}
+  .samples .group {gap:5px}
+  #catalogue {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr)); gap:15px}
+  .asset {padding:16px 0 20px; border-bottom:1px solid var(--line)}
+  .asset .group {justify-content:space-evenly; min-height:118px}
+  .asset .group canvas {max-width:46%}
+  .asset h3 {text-align:center; font-weight:600; font-size:14px; margin:12px 0 0}
+  .asset small {color:var(--muted); font-size:12px; font-weight:400}
+  .asset .placeholder {color:#777; font-size:12px}
+  #search {width:180px}
+  #status {text-align:center; padding:40px 0}
+  .small {font-size:12px; color:var(--muted)}
+  .specimen.native .portrait {width:64px}
+  .specimen.native .sprite {width:48px}
+  @media(max-width:1000px) {
+    #popular {grid-template-columns:repeat(3,1fr)}
+    .links {gap:10px}
+    .group .subtitle {display:none}
+    .plates {gap:16px}
+    .specimen .group {min-height:140px}
+  }
+  @media(max-width:760px) {
+    header {flex-wrap:wrap; gap:18px; padding:18px 0 12px}
+    h1 {font-size:25px}
+    .links a {font-size:12px}
+    nav {order:2; flex:1 0 100%; justify-content:space-around}
+    .bar {padding:12px 0; gap:12px}
+    .controls {gap:8px}
+    button,input,select {font-size:12px; padding:7px 9px}
+    .buttons button {padding:6px 10px}
+    .plates {grid-template-columns:1fr}
+    .edition figcaption {padding:8px 0; font-size:12px}
+    .wipe figcaption {padding:5px; gap:4px}
+    .wipe figcaption b {font-size:16px}
+    #popular,.samples,#catalogue {grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px}
+    .sample {padding:9px 0}
+    .focus {grid-template-columns:1fr 1fr; padding:18px 0}
+    .details {order:-1; grid-column:1/-1; margin:auto}
+    .specimen .group {min-height:92px}
+    .specimen small {font-size:12px; margin-top:9px}
+    .asset .group {min-height:80px}
+    .asset small {display:block}
+    #search {width:132px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="group"><h1>ORNIS-<em>Atlas</em></h1><span class="subtitle">아트 비교</span></div>
+  <nav aria-label="비교 대상">
+    <button data-tab="maps" aria-pressed="true">지도</button>
+    <button data-tab="birds" aria-pressed="false">조류 50</button>
+    <button data-tab="world" aria-pressed="false">월드</button>
+  </nav>
+  <div class="links"><a id="openA" target="_blank" rel="noopener">기존판 ↗</a><a id="openB" target="_blank" rel="noopener">2안 ↗</a></div>
+</header>
+<div id="status" role="status">두 지도를 준비하고 있습니다.</div>
+<main hidden>
+  <div class="bar">
+    <div class="controls">
+      <div class="buttons" id="season" aria-label="계절">
+        <button aria-pressed="true">봄</button><button>여름</button><button>가을</button><button>겨울</button>
+      </div>
+      <div id="mapControls" class="controls">
+        <select id="layout" aria-label="지도 장면"><option>기본 지도</option><option>마을과 숲</option><option>숲과 습지</option></select>
+        <select id="light" aria-label="날씨 및 시간"><option value="day">한낮</option><option value="dusk">해질녘</option><option value="night">밤</option><option value="weather">비</option></select>
+        <select id="blossom" aria-label="벚꽃"><option value="buds">꽃눈</option><option value="early">개화</option><option selected value="full">만개</option><option value="falling">낙화</option></select>
+      </div>
+      <div id="birdControls" class="controls" hidden>
+        <input type="search" id="search" placeholder="종명 검색" aria-label="종명 또는 학명">
+        <select id="action" aria-label="동작"></select>
+        <select id="size" aria-label="표시 크기"><option>3배</option><option>원본 크기</option></select>
+      </div>
+      <select id="filter" aria-label="월드 분류" hidden><option value="">전체 분류</option></select>
+    </div>
+    <div class="group">
+      <button id="split" aria-pressed="false">겹쳐 보기</button>
+      <button id="motion">일시 정지</button>
+    </div>
+  </div>
+  <section id="maps">
+    <div class="plates" id="plates">
+      <figure class="edition"><figcaption><b>01</b> 기존</figcaption><canvas aria-label="기존 지도" class="map" width="1000" height="720"></canvas></figure>
+      <figure class="edition"><figcaption><b>02</b> 새 디자인</figcaption><canvas aria-label="새 지도" class="map" width="1000" height="720"></canvas></figure>
+      <span id="divider" hidden>↔</span>
+    </div>
+    <input type="range" id="ratio" hidden aria-label="두 지도 비교선" min="0" max="100" value="50">
+    <div class="caption"><span id="conditions"></span><span>모의 방문 · 같은 위치와 동작</span></div>
+    <div id="popular"></div>
+  </section>
+  <section id="birds" hidden>
+    <div class="focus">
+      <article class="specimen"><div class="group"><canvas class="portrait"></canvas><canvas class="sprite"></canvas></div><small>01　기존</small></article>
+      <div class="details">
+        <h2 id="ko"></h2><em id="latin" lang="la"></em><p id="marks"></p>
+        <div class="frames">
+          <button id="previous" aria-label="이전 프레임">←</button><output id="frame"></output><button id="next" aria-label="다음 프레임">→</button>
+        </div>
+      </div>
+      <article class="specimen"><div class="group"><canvas class="portrait"></canvas><canvas class="sprite"></canvas></div><small>02　새 디자인</small></article>
+    </div>
+    <div id="roster" class="samples"></div>
+    <p id="empty" hidden>해당하는 종이 없습니다.</p>
+  </section>
+  <section id="world" hidden>
+    <div class="caption"><span>왼쪽은 기존, 오른쪽은 새 디자인</span><span id="worldCount"></span></div>
+    <div id="catalogue"></div>
+  </section>
+</main>
+<script type="application/json" id="pages"><!--COMPARE_PAGES--></script>
+<script>
+<!--COMPARE_JS-->
+</script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 /* All drawing coordinates denote a point on the ground, or the center in flight. */
 window.BirdArt = (() => {
-  const image = new Image();
+  let image = new Image();
   const species = new Map(ORNIS.manifest.species.map(row => [row.key, row]));
   const ready = new Promise((resolve, reject) => {
     image.onload = resolve;
@@ -19,5 +19,12 @@ window.BirdArt = (() => {
                   Math.round(rect[2] * scale), Math.round(rect[3] * scale));
     ctx.restore();
   }
-  return { ready, draw, image };
+  function useSheet(sheet) {
+    if (!sheet.complete || !sheet.naturalWidth ||
+        sheet.naturalWidth!==image.naturalWidth || sheet.naturalHeight!==image.naturalHeight)
+      throw Error("조류 에셋 크기를 확인하세요.");
+    image = sheet;
+    window.dispatchEvent(new Event("ornis:bird-art"));
+  }
+  return { ready, draw, get image() { return image; }, useSheet };
 })();

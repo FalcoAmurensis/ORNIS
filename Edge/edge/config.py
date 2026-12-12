@@ -11,6 +11,16 @@ except ModuleNotFoundError:  # Isolated WSL model environment uses Python 3.10.
     import tomli as tomllib
 
 
+def validate_nano_capture(cfg, values):
+    """Apply the same budget before opening a camera from TOML, disk or dashboard."""
+    if cfg["runtime"].get("profile") != "nano_2gb":
+        return
+    for key, limit in (("width", 1280), ("height", 720), ("sample_fps", 2)):
+        value = values.get("capture." + key)
+        if value is None or not 0 < value <= limit:
+            raise ValueError(f"nano_2gb requires capture.{key} between 0 (exclusive) and {limit}")
+
+
 def load_config(path):
     path = Path(path).resolve()
     with path.open("rb") as handle:
@@ -145,6 +155,21 @@ def prepare_config(cfg, base):
     if cfg["deployment"]["activation_mode"] not in {"staged", "unload_first"}:
         raise ValueError("deployment.activation_mode must be staged or unload_first")
     runtime = cfg["runtime"]
+    if runtime.get("profile", "default") not in ("default", "nano_2gb"):
+        raise ValueError("Unsupported runtime.profile")
+    nano = runtime.get("profile") == "nano_2gb"
+    tactics = runtime.get("tensorrt_tactic_sources", "default")
+    if tactics not in ("default", "internal") and not (nano and tactics == "auto"):
+        raise ValueError("Expected default or internal TensorRT tactic sources")
+    if nano:
+        if runtime["device"] != "tensorrt" or any(
+            cfg[role].get("backend", "tensorrt") != "tensorrt"
+            or cfg[role].get("device", "tensorrt") not in ("auto", "tensorrt")
+            for role in ("detector", "classifier")
+        ):
+            raise ValueError("nano_2gb requires the TensorRT backend for both roles")
+        validate_nano_capture(cfg, {"capture." + key: v for key, v in capture.items()})
+        capture["_nano_2gb"] = True
     if "tensorrt_cache_dir" in runtime:
         runtime["tensorrt_cache_dir"] = (base / runtime["tensorrt_cache_dir"]).resolve()
     for options in (runtime, cfg["detector"], cfg["classifier"]):

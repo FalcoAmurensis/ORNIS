@@ -7,6 +7,7 @@ import math
 import os
 import re
 from datetime import datetime, timedelta, timezone
+from functools import lru_cache
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.error import URLError
@@ -14,12 +15,28 @@ from urllib.parse import parse_qs, unquote, urlencode, urlsplit
 from urllib.request import urlopen
 
 PAGES = Path(__file__).resolve().parents[1] / "previews"
+PAGE_TEMPLATES = {
+    "/": "atlas",
+    "/ornis_atlas.html": "atlas",
+    "/bird_asset_viewer.html": "viewer",
+    "/ornis-world-assets.html": "gallery",
+}
 KMA = "https://apis.data.go.kr/1360000/VilageFcstInfoService_2.0/getUltraSrtNcst"
 HUB = "https://apihub.kma.go.kr/api/typ01/url/sfc_nc_var.php"
 KST = timezone(timedelta(hours=9))
 HUB_VARS = ("ta", "ws_10m", "rn_ox")
 HUB_TIMEOUT = 12
 HUB_MAX_BYTES = 96 * 1024
+
+
+@lru_cache(maxsize=len(set(PAGE_TEMPLATES.values())))
+def packed_page(template):
+    if __package__:
+        from .ornis.art_v25.build import render_page
+    else:
+        from ornis.art_v25.build import render_page
+
+    return render_page(template).encode("utf-8")
 
 
 def widget_key(path):
@@ -207,12 +224,10 @@ class AtlasHandler(BaseHTTPRequestHandler):
         if host not in {f"127.0.0.1:{port}", f"localhost:{port}"}:
             self.send_error(403)
             return
-        if url.path in {"/", "/ornis_atlas.html", "/bird_asset_viewer.html", "/ornis-world-assets.html"}:
+        if url.path in PAGE_TEMPLATES:
             page = PAGES / (url.path.lstrip("/") or "ornis_atlas.html")
-            if page.is_file():
-                self.reply(200, page.read_bytes(), "text/html; charset=utf-8")
-            else:
-                self.send_error(404)
+            body = page.read_bytes() if page.is_file() else packed_page(PAGE_TEMPLATES[url.path])
+            self.reply(200, body, "text/html; charset=utf-8")
             return
         if url.path.startswith("/api/world/") and hasattr(self.server, "world"):
             world_request(self, url, False)
@@ -229,41 +244,40 @@ class AtlasHandler(BaseHTTPRequestHandler):
         }:
             self.send_error(403)
             return
-        try:
-            params = observation_params(url.query)
-        except ValueError:
-            self.send_error(400)
-            return
-        try:
-            hub_key = getattr(self.server, "hub_key", "")
-            if hub_key:
-                data = {"observation": hub_observation(params, hub_key)}
-            else:
-                portal_key = os.environ.get("KMA_SERVICE_KEY", "").strip()
-                if not portal_key:
-                    self.send_error(503, "KMA credentials are unset")
-                    return
-                params.update(
-                    serviceKey=unquote(portal_key),
-                    pageNo=1,
-                    numOfRows=50,
-                    dataType="JSON",
-                )
-                with urlopen(KMA + "?" + urlencode(params), timeout=8) as response:
-                    data = json.load(response)
-        except TimeoutError:
-            self.send_error(504, "KMA observation timed out")
-            return
-        except URLError as err:
-            if isinstance(err.reason, TimeoutError):
-                self.send_error(504, "KMA observation timed out")
-            else:
-                self.send_error(502, "KMA observation unavailable")
-            return
-        except (ValueError, OSError):
-            self.send_error(502, "KMA observation unavailable")
-            return
-        self.reply(200, json.dumps(data).encode(), "application/json")
+        code, data = weather_observation(url.query, getattr(self.server, "hub_key", ""))
+        if code == 200:
+            self.reply(code, json.dumps(data).encode(), "application/json")
+        else:
+            self.send_error(code, data["error"])
+
+
+def weather_observation(query, hub_key=""):
+    try:
+        params = observation_params(query)
+    except ValueError:
+        return 400, {"error": "Invalid observation parameters"}
+    try:
+        if hub_key:
+            return 200, {"observation": hub_observation(params, hub_key)}
+        portal_key = os.environ.get("KMA_SERVICE_KEY", "").strip()
+        if not portal_key:
+            return 503, {"error": "KMA credentials are unset"}
+        params.update(
+            serviceKey=unquote(portal_key),
+            pageNo=1,
+            numOfRows=50,
+            dataType="JSON",
+        )
+        with urlopen(KMA + "?" + urlencode(params), timeout=8) as response:
+            return 200, json.load(response)
+    except TimeoutError:
+        return 504, {"error": "KMA observation timed out"}
+    except URLError as err:
+        if isinstance(err.reason, TimeoutError):
+            return 504, {"error": "KMA observation timed out"}
+    except (ValueError, OSError):
+        pass
+    return 502, {"error": "KMA observation unavailable"}
 
 
 if __package__:

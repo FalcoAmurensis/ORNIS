@@ -29,6 +29,11 @@ CONTRACT = {"opset": 13, "input": "images", "output": "predictions", "batch": 1}
 
 def detector_input(rgb):
     """Match Ultralytics LetterBox(auto=False) for oriented RGB input."""
+    return _detector_input(rgb, None)
+
+
+def _detector_input(rgb, batch):
+    """Fill the detector's private input directly, without a padded HWC copy."""
     import cv2
 
     height, width = _rgb(rgb).shape[:2]
@@ -40,10 +45,13 @@ def detector_input(rgb):
     top = (SIZE - resized_height) // 2
     if (resized_width, resized_height) != (width, height):
         rgb = cv2.resize(rgb, (resized_width, resized_height), interpolation=cv2.INTER_LINEAR)
-    padded = np.full((SIZE, SIZE, 3), 114, dtype=np.uint8)
-    padded[top:top + resized_height, left:left + resized_width] = rgb
-    batch = np.ascontiguousarray(padded.transpose(2, 0, 1)[None], dtype=np.float32)
-    batch /= 255.0
+    if batch is None:
+        batch = np.empty(INPUT_SHAPE, dtype=np.float32)
+    if resized_width != SIZE or resized_height != SIZE:
+        batch.fill(np.float32(114) / np.float32(255))
+    region = batch[0, :, top:top + resized_height, left:left + resized_width]
+    region[:] = rgb.transpose(2, 0, 1)
+    region /= 255.0
     return batch, (height, width, gain, left, top)
 
 
@@ -62,7 +70,12 @@ def decode_predictions(raw, geometry, threshold):
         raise ValueError("Invalid detector probability or box size")
     scores = np.clip(scores, 0, 1)
     indices = np.flatnonzero(scores > threshold)
-    order = indices[np.argsort(-scores[indices], kind="stable")]
+    if not indices.size:
+        return []
+    # Validate the entire head above, but only construct boxes for candidates.
+    predictions = predictions[indices]
+    scores = scores[indices]
+    order = np.argsort(-scores, kind="stable")
     half_size = predictions[:, 2:4] / 2
     corners = np.concatenate((predictions[:, :2] - half_size, predictions[:, :2] + half_size), axis=1)
     area = predictions[:, 2] * predictions[:, 3]

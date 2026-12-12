@@ -7,10 +7,11 @@ import time
 from pathlib import Path
 
 import requests
-
 from birdcam.common.device_settings import apply, current, validate
+
 from . import argus
 from .capture import frames
+from .config import validate_nano_capture
 
 LOG = logging.getLogger(__name__)
 
@@ -32,14 +33,21 @@ class Settings:
         self.lock = threading.Lock()
         if self.path.exists():
             saved = json.loads(self.path.read_text())
-            apply(cfg, validate(saved["values"]))
             self.revision = saved["revision"]
             self.error = saved.get("error")
+            try:
+                values = validate(saved["values"])
+                validate_nano_capture(cfg, values)
+            except ValueError as exc:
+                self.error = str(exc)
+                LOG.warning("Using configured settings instead of saved values: %s", exc)
+            else:
+                apply(cfg, values)
 
     def persist(self, revision, error):
         values = current(self.cfg)
         temp = self.path.with_suffix(".tmp")
-        temp.write_text(json.dumps(dict(revision=revision, values=values, error=error)))
+        temp.write_text(json.dumps({"revision": revision, "values": values, "error": error}))
         os.replace(temp, self.path)
         self.revision, self.error = revision, error
 
@@ -48,8 +56,8 @@ class Settings:
         while not stop.is_set():
             with self.lock:
                 error = self.capture_error or self.error
-                body = dict(revision=self.revision, values=current(self.cfg), sources=self.sources,
-                            last_frame=self.last, status="failed" if error else "active", error=error)
+                body = {"revision": self.revision, "values": current(self.cfg), "sources": self.sources,
+                        "last_frame": self.last, "status": "failed" if error else "active", "error": error}
             try:
                 with remote.request("PUT", path, json=body) as response:
                     desired = response.json()
@@ -68,10 +76,12 @@ class Settings:
                 wanted, self.request = self.request, None
             if wanted and wanted["revision"] > self.revision:
                 old = current(cfg)
-                candidate = validate(wanted["values"])
-                changes = {key for key in candidate if candidate[key] != old[key]}
-                capture_changed = any(k.startswith("capture.") for k in changes)
+                capture_changed = False
                 try:
+                    candidate = validate(wanted["values"])
+                    validate_nano_capture(cfg, candidate)
+                    changes = {key for key in candidate if candidate[key] != old[key]}
+                    capture_changed = any(k.startswith("capture.") for k in changes)
                     if any(not k.startswith("sync.") for k in changes):
                         with manager.lock:
                             manager.observations.flush(preserve=True)
@@ -92,6 +102,7 @@ class Settings:
                         remote.timeout = cfg["sync"]["timeout_sec"]
                     if capture_changed:
                         yield ts, rgb
+                        del rgb
                 except (OSError, ValueError, RuntimeError, StopIteration) as exc:
                     if capture_changed and stream is not None:
                         stream.close()
@@ -119,6 +130,7 @@ class Settings:
                     self.capture_error = None
                 else:
                     self.capture_error = "capture.source: waiting for a frame"
+            del rgb
         if stream is not None:
             stream.close()
 

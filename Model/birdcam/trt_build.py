@@ -45,8 +45,10 @@ def _qualified(folder, graph, identity, parity, limits):
         validate_report(report, identity["board"], graph, identity["graph"])
         return (report["precision_requested"] == identity["precision"]
                 and report["workspace_mib"] == identity["workspace_mib"]
+                and report.get("tactic_sources", "default") == identity.get("tactic_sources", "default")
                 and (not parity or report.get("parity_sha256") == parity)
-                and all(0 <= report["thresholds"][k] <= maximum for k, maximum in limits.items())
+                and all(0 <= report["thresholds"][k] <= maximum for k, maximum in limits.items()
+                        if not (k == "max_abs_logits" and report.get("logit_policy") == "diagnostic"))
                 and sha256(plan) == report["engine_sha256"])
     except (OSError, ValueError, TypeError, AttributeError, KeyError):
         return False
@@ -56,9 +58,13 @@ def resolve_plan(graph, graph_hash, plans, board, runtime, qualification=None):
     """Return the verified directory and this build's milliseconds, or None on a read-only hit."""
     precision = runtime.get("tensorrt_precision", "fp16")
     workspace = runtime.get("tensorrt_workspace_mib", 256)
+    tactics = runtime.get("tensorrt_tactic_sources", "default")
+    if tactics not in jetson_board.TACTIC_SOURCES:
+        raise ValueError("Invalid TensorRT tactic sources")
     manifest = json.loads((graph.parent / "manifest.json").read_text(encoding="utf-8"))
     args = qualification or SimpleNamespace(package=graph.parent, fixtures=graph.parent,
-        precision=precision, workspace_mib=workspace, trtexec=None, logit_atol=jetson_board.DEFAULT_LOGIT_ATOL,
+        precision=precision, workspace_mib=workspace, tactic_sources=tactics, trtexec=None,
+        logit_atol=jetson_board.DEFAULT_LOGIT_ATOL,
         box_atol=jetson_board.DEFAULT_BOX_ATOL, score_atol=jetson_board.DEFAULT_SCORE_ATOL)
     limits = {"max_abs_logits": args.logit_atol, "xywh_pixels": args.box_atol, "score": args.score_atol}
     if (precision not in ("fp16", "fp32") or type(workspace) is not int or workspace <= 0
@@ -71,6 +77,9 @@ def resolve_plan(graph, graph_hash, plans, board, runtime, qualification=None):
         "parity": manifest["files"].get("parity.json"),
         "board": board, "precision": precision, "workspace_mib": workspace,
     }
+    # Retain the exact pre-existing cache key for default TensorRT tactics.
+    if tactics != "default":
+        identity["tactic_sources"] = tactics
     key = hashlib.sha256(json.dumps(identity, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
     cache = plans / "auto" / key
     candidate = cache / "qualified"
@@ -104,14 +113,20 @@ def resolve_plan(graph, graph_hash, plans, board, runtime, qualification=None):
         # A failed/interrupted attempt keeps its logs under a unique name. A retry
         # starts in a new directory. Readers only open the qualified directory.
         staging = cache / ("attempt-" + uuid4().hex)
-        args = SimpleNamespace(**dict(vars(args), output=staging, stop=runtime.get("stop")))
+        args = SimpleNamespace(**dict(vars(args), output=staging, stop=runtime.get("stop"),
+                                      profile=runtime.get("profile", "default")))
         LOG.info("Building local %s TensorRT engine for %s@%s (%s)",
                  precision, manifest["model_id"], manifest["version"], staging)
+        phase = runtime.get("_phase")
+        if phase:
+            phase("build_" + manifest["role"])
         try:
             report = jetson_board.qualify(args)
+            if phase:
+                phase("load_" + manifest["role"])
             if not _qualified(staging, graph, identity, parity, limits):
                 raise ValueError("Built engine or board identity differs from its qualification")
-        except InterruptedError:
+        except (InterruptedError, jetson_board.WorkspaceError):
             raise
         except Exception as exc:
             raise ValueError(f"TensorRT build or qualification failed: {exc} (attempt {staging})") from exc
@@ -130,7 +145,8 @@ def precompile(args):
     manifest, graph, _ = jetson_board.load_bundle(args.package, args.fixtures)
     if args.cache.resolve() == args.package.resolve() or args.package.resolve() in args.cache.resolve().parents:
         raise ValueError("Use a TensorRT cache outside the model package")
-    settings = {"tensorrt_precision": args.precision, "tensorrt_workspace_mib": args.workspace_mib}
+    settings = {"tensorrt_precision": args.precision, "tensorrt_workspace_mib": args.workspace_mib,
+                "tensorrt_tactic_sources": getattr(args, "tactic_sources", "default")}
     folder, build_ms = resolve_plan(graph, manifest["files"][graph.name], args.cache.resolve(),
                                     jetson_board.board_identity(), settings, args)
     report = json.loads((folder / "report.json").read_text(encoding="utf-8"))

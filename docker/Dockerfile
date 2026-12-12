@@ -12,6 +12,7 @@ COPY src/demo/ src/demo/
 COPY src/compare/ src/compare/
 COPY Edge/configs/ Edge/configs/
 COPY Model/examples/ Model/examples/
+COPY Atlas/ Atlas/
 
 FROM source AS birdcam-server
 RUN pip install --no-cache-dir '.[birdcam-server]'

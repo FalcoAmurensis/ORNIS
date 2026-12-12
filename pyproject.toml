@@ -23,7 +23,7 @@ birdcam-edge = "birdcam.edge.__main__:main"
 birdcam-export = "birdcam.export:main"
 
 [tool.setuptools]
-packages = ["bird_data", "birdcam", "birdcam.edge", "birdcam.jetson_board", "birdcam.server", "birdcam.demo", "birdcam.compare", "birdcam.configs", "birdcam.examples", "birdcam.common"]
+packages = ["bird_data", "birdcam", "birdcam.edge", "birdcam.jetson_board", "birdcam.server", "birdcam.demo", "birdcam.compare", "birdcam.configs", "birdcam.examples", "birdcam.common", "Atlas", "Atlas.tools", "Atlas.tools.ornis", "Atlas.tools.ornis.art_v2", "Atlas.tools.ornis.art_v25"]
 
 [tool.setuptools.package-dir]
 "bird_data" = "src/bird_data"
@@ -43,6 +43,18 @@ bird_data = ["*.json", "*.sql", "*.toml"]
 
 "birdcam.configs" = ["*.toml"]
 "birdcam.examples" = ["birdcam-models/*/*/*/*.json"]
+"Atlas" = [
+  "assets/birds/*.json", "assets/birds/atlas/birds.png", "assets/birds/sprites/*/*.png",
+  "assets/world/*.csv", "assets/world/*.json", "assets/world/*.png", "assets/world/sprites/*.png",
+  "assets/art-v2/birds/atlas/birds.png",
+  "assets/art-v25/birds/atlas/birds.png", "assets/art-v25/birds/manifest.json",
+  "assets/terrarium/birds/sprites.json.gz",
+  "assets/art-v25/world/atlas.png", "assets/art-v25/world/cherry-bloom.png", "assets/art-v25/world/manifest.json",
+  "assets/art-v25/landscape/ground.png", "assets/art-v25/landscape/rice.png",
+]
+"Atlas.tools.ornis" = ["*.html", "*.js", "diorama/*.js"]
+"Atlas.tools.ornis.art_v2" = ["cartography.js"]
+"Atlas.tools.ornis.art_v25" = ["*.js", "*.html", "*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

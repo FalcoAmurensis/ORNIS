@@ -6,7 +6,7 @@ from collections import defaultdict
 from datetime import date
 from pathlib import Path
 
-from .world_config import DEFAULT
+from .world_config import DEFAULT, TREE_FADE_DAYS, TREE_GAP_DAYS, TREE_SCALE
 
 ASSETS = Path(__file__).resolve().parents[2] / "assets"
 HABITATS = json.loads((ASSETS / "birds/habitats.json").read_text("utf8"))
@@ -24,8 +24,17 @@ PLANTS = {
     "riverbank": "overwater_perch",
     "pond": "reed_clump",
 }
-ASSET_DATA = json.loads((ASSETS / "world/manifest.json").read_text("utf8"))["assets"]
-VARIANTS = {
+CURRENT_ART = json.loads((ASSETS / "art-v25/world/manifest.json").read_text("utf8"))[
+    "assets"
+]
+# Old journals can still contain retired sprites during migration and replay.
+ASSET_DATA = (
+    json.loads((ASSETS / "world/manifest.json").read_text("utf8"))["assets"]
+    | CURRENT_ART
+)
+WATER = {"open_water", "shallow_water"}
+SOIL = {"short_grass", "leaf_litter", "needle_floor", "bare_soil", "gravel_bar"}
+LEGACY_VARIANTS = {
     "village": ("fruit_tree", "dense_scrub", "fence_post", "eaves"),
     "stone": ("crevice_rock", "building_ledge", "fence_post"),
     "grove": ("cherry_tree", "fruit_tree", "dense_scrub"),
@@ -36,6 +45,19 @@ VARIANTS = {
     "reedbed": ("reed_clump", "reed_clump", "tall_grass"),
     "riverbank": ("crevice_rock", "overwater_perch", "reed_clump"),
     "pond": ("reed_clump", "aquatic_plants", "dense_scrub"),
+}
+# A tree slot is resolved against its local soils at the time of growth.
+VARIANTS = {
+    "village": ("tree", "tree", "dense_scrub"),
+    "stone": ("crevice_rock", "tree"),
+    "grove": ("tree", "tree", "dense_scrub"),
+    "broadleaf": ("tree", "tree", "tree", "fallen_log"),
+    "pine": ("tree", "tree", "tree", "hollow_trunk"),
+    "understory": ("tree", "dense_scrub", "fern_patch", "thorn_scrub"),
+    "meadow": ("tree", "tall_grass", "tall_grass", "thorn_scrub"),
+    "reedbed": ("tree", "tree", "reed_clump"),
+    "riverbank": ("tree", "crevice_rock", "overwater_perch", "reed_clump"),
+    "pond": ("tree", "reed_clump", "reed_clump"),
 }
 NESTS = {
     "barn_swallow": "mud_nest",
@@ -65,6 +87,7 @@ def angle_delta(a, b):
 
 
 def river(x, y, phase):
+    """Original moisture field for imports from older releases."""
     channel = abs(y - (315 + 43 * math.sin(x / 74 + phase) + 0.18 * (x - 500)))
     pool = math.hypot((x - 730) * 0.8, (y - 467) * 1.4)
     d = min(channel, pool / 2)
@@ -81,12 +104,96 @@ def river(x, y, phase):
     ), round(max(0, 1 - d / 85), 3)
 
 
-def terrain(seed, hydrology=river):
-    phase = (
+def stream_points(seed):
+    """Mirror art_v25/stream.js in normalized island coordinates, clear of the basin."""
+    phase = noise(43, 55, seed) * math.tau
+    bend = noise(131, 92, seed) * math.tau
+    samples = math.ceil(2.5 * 435 / (8 * 0.45))
+    nx, ny = math.cos(3 * math.pi / 4), math.sin(3 * math.pi / 4)
+    points = []
+    for i in range(samples + 1):
+        u = 2.5 * (i / samples - 0.5)
+        drift = (
+            0.077 * math.sin(u * 8 + phase) + 0.029 * math.sin(14 * u + bend)
+        ) * max(0, 1 - 0.84 * u * u)
+        v = 0.59 * math.exp(-1.95 * u * u) + drift + 0.075 * u
+        points.append(
+            {
+                "x": 500 + 435 * (ny * u + nx * v),
+                "y": 355 + 299 * (-nx * u + ny * v),
+                "width": 17.5
+                + 3 * math.sin(10 * u + bend)
+                + 1.6 * math.cos(u * 25 + phase),
+            }
+        )
+    return points
+
+
+def _stream_cells(rows, points):
+    """Stamp the middle connected reach and its banks into the permanent grid."""
+    at = {(r[0], r[1]): r for r in rows}
+    distance = {}
+    for point in points:
+        x, y, width = point["x"], point["y"], point["width"]
+        gx, gy = round(x / 8) * 8, round(y / 8) * 8
+        for px in range(gx - 32, gx + 33, 8):
+            for py in range(gy - 32, gy + 33, 8):
+                pos = px, py
+                if pos in at:
+                    d = math.hypot(px - x, py - y) - width
+                    if d < distance.get(pos, 8):
+                        distance[pos] = d
+    middle = points[(len(points) - 1) // 2]
+    pending = [(round(middle["x"] / 8) * 8, round(middle["y"] / 8) * 8)]
+    channel, bank = set(), set()
+    while pending:
+        pos = x, y = pending.pop()
+        if pos in channel or pos not in distance:
+            continue
+        if distance[pos] > 0:
+            bank.add(pos)
+            continue
+        channel.add(pos)
+        pending.extend(((x - 8, y), (x + 8, y), (x, y - 8), (x, y + 8)))
+    # Soil moisture continues past the visible bank. Derive it only from
+    # the connected channel, so an offshore bend cannot seed a stray pond.
+    for x, y in bank:
+        for dx in range(-8, 9):
+            for dy in range(-8, 9):
+                row = at.get((x + dx * 8, y + dy * 8))
+                if row is not None:
+                    row[3] = max(row[3], round(0.9 - math.hypot(dx, dy) / 9, 3))
+    for pos, row in at.items():
+        if pos in channel:
+            row[2:4] = ["open_water" if distance[pos] < -6 else "shallow_water", 1.0]
+        elif pos in bank:
+            row[2] = "water_edge"
+        if row[3] > 0.7:
+            row[4] = "reedbed"
+
+
+def _coast_phase(seed):
+    return (
         ((1664525 * seed + 1013904223) & 0xFFFFFFFF) / 4294967296 * math.tau
         if seed
         else 0
     )
+
+
+def _island_norm(x, y, phase):
+    dx, dy = (x - 500) / 435, (y - 355) / 299
+    a = math.atan2(dy, dx)
+    radius = (
+        1
+        + 0.055 * math.sin(a * 3 + 1 + phase)
+        + 0.035 * math.cos(a * 5 - 1 - phase)
+        + 0.022 * math.sin(a * 9 + 2 * phase)
+    )
+    return math.hypot(dx, dy) / radius
+
+
+def terrain(seed, hydrology=None, *, points=None):
+    phase = _coast_phase(seed)
     path = []
     for a in (0.4, 2.2, 3.7, 5.2):
         for j in range(61):
@@ -110,18 +217,10 @@ def terrain(seed, hydrology=river):
     rows = []
     for y in range(8, 720, 8):
         for x in range(8, 1000, 8):
-            dx, dy = (x - 500) / 435, (y - 355) / 299
-            a = math.atan2(dy, dx)
-            radius = (
-                1
-                + 0.055 * math.sin(a * 3 + 1 + phase)
-                + 0.035 * math.cos(a * 5 - 1 - phase)
-                + 0.022 * math.sin(a * 9 + 2 * phase)
-            )
-            r = math.hypot(dx, dy) / radius
+            r = _island_norm(x, y, phase)
             if r >= 1 or math.hypot((x - 500) / 1.16, (y - 355) / 0.9) <= 113:
                 continue
-            water, moisture = hydrology(x, y, phase)
+            water, moisture = hydrology(x, y, phase) if hydrology else ("", 0.0)
             elevation = round(
                 (1 - r) * 0.65
                 + 0.18 * (1 + math.sin(x / 79 + phase) * math.cos(y / 58)),
@@ -132,11 +231,15 @@ def terrain(seed, hydrology=river):
                 if moisture > 0.7
                 else "stone"
                 if elevation < 0.15
+                else "pine"
+                if not hydrology and elevation > 0.56 and math.sin(x / 115 + phase) > 0
                 else "broadleaf"
                 if elevation > 0.46
                 else "meadow"
             )
             rows.append([x, y, water, moisture, base, elevation, (x, y) in protected])
+    if hydrology is None:
+        _stream_cells(rows, points if points is not None else stream_points(seed))
     return rows
 
 
@@ -178,8 +281,12 @@ def ground_materials(rows, seed):
 
 
 class Grid:
-    def __init__(self, rows, seed):
+    def __init__(self, rows, seed, materials=None):
         self.rows, self.seed = rows, seed
+        self.coast_phase = _coast_phase(seed)
+        self.materials = (
+            materials if materials is not None else ground_materials(rows, seed)
+        )
         self.at = {(x, y): i for i, (x, y, *_) in enumerate(rows)}
         self.near = [
             tuple(
@@ -207,26 +314,43 @@ class Grid:
             max(0, 1 - math.hypot(x - 500, y - 355) / 460) for x, y, *_ in rows
         ]
 
+    def floor(self, i, habitat):
+        r = self.rows[i]
+        original = r[7] if len(r) > 8 and habitat == r[8] else None
+        return r[2] or original or self.materials[habitat][i]
+
     def distance(self, i, j):
         a, b = self.rows[i], self.rows[j]
         return math.hypot(a[0] - b[0], a[1] - b[1]) / 8
 
-    def fits(self, i, key, locked):
+    def fits(self, i, key, locked, *, scale=1):
         x, y = self.rows[i][:2]
         art = ASSET_DATA[key]
         ax, ay = art["anchor"]
         w, h = art["size"]
         left, top = x - ax, y - ay
         right, bottom = left + w, top + h
+        if scale != 1:
+            # Round anchors like the renderer, leaving roots fixed on the grid.
+            left = x - int(ax * scale + 0.5)
+            top = y - int(ay * scale + 0.5)
+            right = left + int(w * scale + 0.5)
+            bottom = top + int(h * scale + 0.5)
+            if any(
+                _island_norm(px, py, self.coast_phase) > 0.99
+                for px in (left, right)
+                for py in (top, bottom)
+            ):
+                return False
         dx = 500 - max(left, min(500, right))
         dy = 355 - max(top, min(355, bottom))
         if (dx / 140) ** 2 + (dy / 109) ** 2 < 1:
             return False
-        # Check every grid cell under the sprite so it cannot straddle a path or the shore.
+        # A taller canopy leaves the original clearance around paths and edits.
         return all(
             (j := self.at.get((col * 8, row * 8))) is not None and j not in locked
-            for col in range(round(left / 8), round(right / 8) + 1)
-            for row in range(round(top / 8), round(bottom / 8) + 1)
+            for col in range(round((x - ax) / 8), round((x - ax + w) / 8) + 1)
+            for row in range(round((y - ay) / 8), round((y - ay + h) / 8) + 1)
         )
 
     def around(self, i, radius):
@@ -277,6 +401,7 @@ def artifact_kind(key):
 
 def artifact(state, i, asset, owner, day, source="simulation"):
     kind = artifact_kind(asset)
+    mature = source in ("migration", "native")
     return dict(
         artifact_id=f"{day}:{i}",
         artifact_type=kind,
@@ -287,9 +412,9 @@ def artifact(state, i, asset, owner, day, source="simulation"):
         created_at=day,
         last_active_at=day,
         last_updated_at=day,
-        condition=1.0 if source == "migration" else 0.42,
+        condition=1.0 if mature else 0.42,
         environmental_suitability=1.0,
-        lifecycle_state="active" if source == "migration" else "emerging",
+        lifecycle_state="active" if mature else "emerging",
         decay_rate=state["config"][kind + ".decay"],
         growth_rate=state["config"][kind + ".growth"],
         generation_source=source,
@@ -297,6 +422,223 @@ def artifact(state, i, asset, owner, day, source="simulation"):
         overrides={},
         idle=0,
     )
+
+
+def tree_choices(habitat, floor, near, bank):
+    """Same habitat, edge, farm and bank preferences as art_v25/planting.js."""
+    if floor not in SOIL or floor == "gravel_bar" and habitat != "riverbank":
+        return ()
+    edge = floor == "short_grass" or "short_grass" in near
+    farm = near.intersection(("paddy", "paddy_bund"))
+    if habitat in WET:
+        return ("willow",) if bank else ()
+    if habitat == "pine":
+        return (
+            ("red_pine", "juniper", "conifer")
+            if edge
+            else ("fir", "larch", "conifer", "red_pine")
+        )
+    if habitat == "broadleaf":
+        if edge:
+            return ("maple", "birch", "broadleaf", "zelkova")
+        return ("broadleaf", "evergreen", "birch", "zelkova", "maple", "camellia")
+    if habitat == "grove":
+        if bank:
+            return ("willow", "cherry")
+        if farm:
+            return ("fruit", "persimmon", "cherry")
+        if edge:
+            return ("cherry", "magnolia", "persimmon", "fruit", "maple", "camellia")
+        return ("zelkova", "broadleaf", "birch", "maple", "cherry", "evergreen")
+    if habitat == "village":
+        if farm:
+            return ("fruit", "persimmon", "zelkova")
+        if "stone_paving" in near:
+            return ("ginkgo", "magnolia", "juniper", "zelkova")
+        return ("fruit", "persimmon", "magnolia", "camellia", "ginkgo", "cherry")
+    if habitat == "stone" and floor == "short_grass":
+        return ("ginkgo", "zelkova", "juniper")
+    if habitat == "understory":
+        return ("camellia", "maple", "evergreen")
+    if habitat == "meadow" and (
+        farm or near.intersection(("leaf_litter", "needle_floor"))
+    ):
+        return ("fruit", "persimmon", "zelkova")
+    return ()
+
+
+class Planting:
+    """Resolve daily growth against the same frozen palette used to draw the map."""
+
+    def __init__(self, s, g, locked, zones):
+        self.g, self.locked = g, locked
+        self.habitats, self.zones = s["habitat"], zones
+        # Old snapshots must replay with their original site density and no
+        # age limit until the recorded configuration change takes effect.
+        self.site_ratio = s["config"].get("tree_site_ratio", 0.95)
+        self.max_days = s["config"].get("tree_max_days", 0)
+        self.resting = set()
+        self.painted = {}
+        self.trees = [
+            (*g.rows[o["position"]][:2], o["asset_variant"])
+            for o in s["artifacts"].values()
+            if o["asset_variant"].endswith("_tree")
+            and o["lifecycle_state"] != "removed"
+        ]
+        for mark in sorted(s["manual"]["stamps"], key=lambda p: p["y"]):
+            x, y, key = mark["x"], mark["y"], mark["key"]
+            if key.endswith("_tree"):
+                self.trees.append((x, y, key))
+            art = ASSET_DATA[key]
+            if art["category"] != "바닥" and key not in ("paddy_bund", "water_edge"):
+                continue
+            ax, ay = art["anchor"]
+            w, h = art["size"]
+            for px in range(math.ceil((x - ax) / 8) * 8, x - ax + w, 8):
+                for py in range(math.ceil((y - ay) / 8) * 8, y - ay + h, 8):
+                    if (px, py) in g.at:
+                        self.painted[g.at[px, py]] = key
+
+    def floor(self, i):
+        h = self.zones.get(i, self.habitats.get(str(i), self.g.rows[i][4]))
+        return self.painted.get(i) or self.g.floor(i, h)
+
+    def candidates(self, i, habitat):
+        near, bank, wet_roots = set(), False, 0
+        for j in self.g.around(i, 5):
+            if i == j:
+                continue
+            floor = self.floor(j)
+            d = self.g.distance(i, j)
+            if floor in WATER:
+                bank = True
+                wet_roots += d <= math.sqrt(2)
+            if d <= 3:
+                near.add(floor)
+        if wet_roots >= 4:
+            return []
+        return [
+            name + "_tree" for name in tree_choices(habitat, self.floor(i), near, bank)
+        ]
+
+    def choose(self, i, habitat, species=None):
+        g = self.g
+        floor = self.floor(i)
+        if floor not in SOIL and floor != "stone_paving":
+            return None
+        v = noise(i, 31, g.seed)
+        variants = VARIANTS[habitat]
+        if species in NESTS and v < 0.12:
+            asset = NESTS[species]
+        elif floor == "stone_paving":
+            asset = "crevice_rock"
+        else:
+            asset = variants[int(v * len(variants))]
+        if asset != "tree":
+            return asset if g.fits(i, asset, self.locked) else None
+        return self.choose_tree(i, habitat)
+
+    def tree_site(self, i):
+        # Use the same draw for a site on every tick. Retrying daily would
+        # eventually fill the gaps, and suitability also serves existing trees.
+        x, y = self.g.rows[i][:2]
+        return noise(x, y, self.g.seed ^ key_seed("sapling")) < self.site_ratio
+
+    def choose_tree(self, i, habitat):
+        if i in self.resting or not self.tree_site(i):
+            return None
+        g = self.g
+        x, y = g.rows[i][:2]
+        scores = {}
+        for index, key in enumerate(self.candidates(i, habitat)):
+            if not g.fits(i, key, self.locked, scale=TREE_SCALE):
+                continue
+            score = noise(x + 53 * index, y - 17 * index, g.seed ^ 0x2B7F)
+            for tx, ty, other in self.trees:
+                d2 = (x - tx) ** 2 + (y - ty) ** 2
+                if key == other and d2 < 164**2:
+                    score -= 2 - d2 / 164**2
+            scores[key] = score
+        if not scores:
+            return None
+        key = max(scores, key=scores.get)
+        self.trees.append((x, y, key))
+        return key
+
+    def fading_condition(self, obj, day):
+        """Calendar age, independent of whether the camera was online."""
+        if not self.max_days:
+            return None
+        i = obj["position"]
+        x, y = self.g.rows[i][:2]
+        low = max(1, self.max_days * 2 // 3)
+        lifetime = low + int(
+            noise(x, y, self.g.seed ^ 0x59A1) * (self.max_days - low + 1)
+        )
+        remaining = lifetime - (day - obj["created_at"])
+        # Retire trees on newly excluded sites gradually, leaving the previous
+        # day's frame and the other species' ownership untouched.
+        if not self.tree_site(i):
+            remaining = min(remaining, obj.get("retiring", TREE_FADE_DAYS))
+            obj["retiring"] = remaining - 1
+        else:
+            obj.pop("retiring", None)
+        if remaining > TREE_FADE_DAYS:
+            return None
+        return min(obj["condition"], max(0, remaining) / (TREE_FADE_DAYS + 1))
+
+    def renew(self, s, owners, occupied, day, emit):
+        """Rest vacated sites, then let native trees return to unclaimed land."""
+        latest = {}
+        for obj in s["artifacts"].values():
+            if obj["lifecycle_state"] != "removed" or not obj["asset_variant"].endswith(
+                "_tree"
+            ):
+                continue
+            i = obj["position"]
+            if i not in latest or obj["last_updated_at"] > latest[i]["last_updated_at"]:
+                latest[i] = obj
+        for i, obj in sorted(latest.items()):
+            if day - obj["last_updated_at"] < TREE_GAP_DAYS:
+                self.resting.add(i)
+                continue
+            if (
+                obj["generation_source"] != "native"
+                or owners[i] is not None
+                or i in self.locked
+                or i in occupied
+                or not self.tree_site(i)
+                or any(j in occupied for j in self.g.around(i, 3))
+            ):
+                continue
+            habitat = self.habitats.get(str(i), self.g.rows[i][4])
+            key = self.choose_tree(i, habitat)
+            if key:
+                tree = artifact(s, i, key, None, day, "native")
+                s["artifacts"][tree["artifact_id"]] = tree
+                occupied.add(i)
+                emit("ARTIFACT_CREATED", None, tree["artifact_id"])
+
+
+def plant_native(s, g):
+    """Sparse starter vegetation without species, ownership or simulated visits."""
+    locked = {i for i, row in enumerate(g.rows) if row[6]}
+    plants = Planting(s, g, locked, {})
+    occupied = set()
+    for i, row in enumerate(g.rows):
+        density = 0.075 if row[4] in FOREST else 0.026
+        if (
+            noise(i, 157, g.seed) >= density
+            or i in occupied
+            or g.bowl[i] >= 0.68
+            or row[2]
+        ):
+            continue
+        asset = plants.choose(i, row[4])
+        if asset:
+            obj = artifact(s, i, asset, None, s["day"], "native")
+            s["artifacts"][obj["artifact_id"]] = obj
+            occupied.update(g.around(i, 5))
 
 
 def colony(i):
@@ -736,9 +1078,14 @@ def evolve(s, g, day, counts, coverage, weather, emit):
             else None
         )
     transitions = []
+    # Journals without the new stream metadata continue their original
+    # generator so past worlds remain reproducible under world_admin replay.
+    plants = Planting(s, g, locked, manual_habitat) if "stream" in s else None
     occupied_objects = {
         a["position"] for a in objects.values() if a["lifecycle_state"] != "removed"
     }
+    if plants and plants.max_days and c["tree.enabled"]:
+        plants.renew(s, owners, occupied_objects, day, emit)
     for key in sorted(colonies):
         pref = prefs[key]
         for i in sorted(held[key]):
@@ -775,15 +1122,20 @@ def evolve(s, g, day, counts, coverage, weather, emit):
                     j in occupied_objects or j in locked for j in g.around(i, 3)
                 )
             ):
-                variants = VARIANTS[pref]
-                v = noise(i, 31, g.seed)
-                asset = (
-                    NESTS[key]
-                    if key in NESTS and v < 0.12
-                    else variants[int(v * len(variants))]
-                )
-                if not g.fits(i, asset, locked):
-                    continue
+                if plants:
+                    asset = plants.choose(i, pref, key)
+                    if asset is None:
+                        continue
+                else:
+                    variants = LEGACY_VARIANTS[pref]
+                    v = noise(i, 31, g.seed)
+                    asset = (
+                        NESTS[key]
+                        if key in NESTS and v < 0.12
+                        else variants[int(v * len(variants))]
+                    )
+                    if not g.fits(i, asset, locked):
+                        continue
                 obj = artifact(s, i, asset, key, day)
                 objects[obj["artifact_id"]] = obj
                 occupied_objects.add(i)
@@ -815,10 +1167,17 @@ def evolve(s, g, day, counts, coverage, weather, emit):
             )
         elif kind == "reed":
             fit = 0.12 + 0.65 * wet + 0.2 * (h in WET)
+        elif plants and obj["asset_variant"].endswith("_tree"):
+            suitable = obj["asset_variant"] in plants.candidates(i, h)
+            fit = 0.2 + 0.66 * suitable + 0.1 * activity
         else:
             fit = (
                 0.2
-                + 0.52 * (artifact_kind(PLANTS.get(h, "tall_grass")) == kind)
+                + 0.52
+                * (
+                    artifact_kind(PLANTS.get(h, "tall_grass")) == kind
+                    or bool(plants and obj["asset_variant"] in VARIANTS.get(h, ()))
+                )
                 + 0.14 * (1 - wet)
                 + 0.1 * activity
             )
@@ -830,7 +1189,17 @@ def evolve(s, g, day, counts, coverage, weather, emit):
             decay_rate=rate("decay"),
             growth_rate=rate("growth"),
         )
-        if fit >= rate("suitability"):
+        fading = None
+        if (
+            plants
+            and obj["asset_variant"].endswith("_tree")
+            and obj["generation_source"] in ("native", "simulation")
+        ):
+            fading = plants.fading_condition(obj, day)
+        if fading is not None:
+            obj["condition"] = fading
+            state = "decaying" if fading > 0 else "removed"
+        elif fit >= rate("suitability"):
             obj.update(idle=0, last_active_at=day)
             recovering = old in ("decaying", "remnant", "inactive", "recovering")
             delta = (rate("recovery") if recovering else rate("growth")) * (

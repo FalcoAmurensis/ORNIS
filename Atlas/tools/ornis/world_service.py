@@ -6,11 +6,22 @@ import sqlite3
 from datetime import date, datetime, timedelta, timezone
 from urllib.parse import parse_qs
 
-from .world_config import SCHEMA
+from .world_config import DEFAULT, SCHEMA
 from .world_store import SPECIES
 
 KST = timezone(timedelta(hours=9))
 EPOCH = date(1970, 1, 1).toordinal()
+MAX_WORLD_BODY = 4_000_000
+
+
+def _birdcam_time(stamp):
+    if not isinstance(stamp, str):
+        raise TypeError("관측 시간 오류")
+    if len(stamp) in (8, 10):
+        # A calendar date carries no information about the time of day.
+        return date.fromisoformat(stamp).toordinal(), None
+    instant = datetime.fromisoformat(stamp)
+    return instant.astimezone(KST).date().toordinal(), round(instant.timestamp() * 1000)
 
 
 def sync_birdcam(store, path):
@@ -41,32 +52,17 @@ def sync_birdcam(store, path):
             for _, ident, stamp, key, review, metadata in batch:
                 if review in ("non_bird", "misclassified") or not key:
                     continue
-                day = (
-                    datetime.fromisoformat(stamp.replace("Z", "+00:00"))
-                    .astimezone(KST)
-                    .date()
-                    .toordinal()
-                )
+                day, start = _birdcam_time(stamp)
                 key = key.removeprefix("birdcam:")
                 if key in SPECIES and day >= info["first"]:
-                    event = dict(id=ident, day=day, species=key)
-                    ended = json.loads(metadata).get("ended_at")
-                    if ended:
-                        event.update(
-                            start=round(
-                                datetime.fromisoformat(
-                                    stamp.replace("Z", "+00:00")
-                                ).timestamp()
-                                * 1000
-                            ),
-                            end=round(
-                                datetime.fromisoformat(
-                                    ended.replace("Z", "+00:00")
-                                ).timestamp()
-                                * 1000
-                            ),
-                        )
-                    visits.append(event)
+                    details = json.loads(metadata or "{}")
+                    if details is not None and not isinstance(details, dict):
+                        raise ValueError("관측 메타데이터 오류")
+                    ended = (details or {}).get("ended_at")
+                    end = None if ended in (None, "") else _birdcam_time(ended)[1]
+                    visits.append(
+                        {"id": ident, "day": day, "species": key, "start": start, "end": end}
+                    )
             store.observe(visits)
             cursor = batch[-1][0]
             with store.db(True) as db:
@@ -75,7 +71,24 @@ def sync_birdcam(store, path):
         con.close()
 
 
+def enable_tree_cycle(store):
+    """Upgrade a live 2.5 world once. A recorded change keeps past ticks replayable."""
+    if not store.info():
+        return
+    state = store.state()
+    if "stream" not in state:
+        return
+    missing = {
+        key: DEFAULT[key]
+        for key in ("tree_site_ratio", "tree_max_days")
+        if key not in state["config"]
+    }
+    if missing:
+        store.change("config", missing)
+
+
 def worker(store, stop, birdcam=None):
+    check_settings = True
     while not stop.is_set():
         try:
             if birdcam:
@@ -83,6 +96,9 @@ def worker(store, stop, birdcam=None):
         except (OSError, sqlite3.Error, ValueError):
             logging.exception("Atlas observation feed unavailable")
         try:
+            if check_settings:
+                enable_tree_cycle(store)
+                check_settings = False
             store.advance(datetime.now(KST).date().toordinal() - 1)
         except Exception:
             logging.exception("Atlas daily update failed")
@@ -102,26 +118,33 @@ def world_request(handler, url, post):
     ):
         handler.send_error(403)
         return
-    store = handler.server.world
-    action = url.path.removeprefix("/api/world/")
-
-    def reply(code, value):
-        handler.reply(
-            code,
-            json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode(),
-            "application/json; charset=utf-8",
-        )
-
-    try:
-        if post:
+    body = None
+    if post:
+        try:
             size = int(handler.headers.get("Content-Length", "0"))
-            if (
-                handler.headers.get_content_type() != "application/json"
-                or not 0 < size <= 4_000_000
-            ):
-                reply(400, {"error": "JSON 요청 크기 또는 형식 오류"})
-                return
-            data = json.loads(handler.rfile.read(size))
+        except ValueError:
+            size = 0
+        if handler.headers.get_content_type() == "application/json" and 0 < size <= MAX_WORLD_BODY:
+            body = handler.rfile.read(size)
+    if post and body is None:
+        code, value = 400, {"error": "JSON 요청 크기 또는 형식 오류"}
+    else:
+        action = url.path.removeprefix("/api/world/")
+        code, value = world_action(handler.server.world, action, url.query, body)
+    if code == 404:
+        handler.send_error(code)
+        return
+    handler.reply(
+        code,
+        json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode(),
+        "application/json; charset=utf-8",
+    )
+
+
+def world_action(store, action, query, body=None):
+    try:
+        if body is not None:
+            data = json.loads(body)
             if action == "create":
                 store.create(
                     data["seed"],
@@ -132,16 +155,13 @@ def world_request(handler, url, post):
                 now = datetime.now(KST)
                 store.schedule(action, data, now.date().toordinal(), now.isoformat())
             elif action == "observations":
-                reply(200, {"added": store.observe(data)})
-                return
+                return 200, {"added": store.observe(data)}
             elif action == "conditions":
                 store.conditions(data["day"], data.get("coverage"), data.get("weather"))
             else:
-                handler.send_error(404)
-                return
-            reply(200, store.info())
-            return
-        q = parse_qs(url.query)
+                return 404, {"error": "월드 경로를 찾을 수 없습니다."}
+            return 200, store.info()
+        q = parse_qs(query)
         if action == "info":
             result = store.info()
         elif action == "settings":
@@ -184,8 +204,7 @@ def world_request(handler, url, post):
                     )
                 ]
         else:
-            handler.send_error(404)
-            return
-        reply(200, result)
+            return 404, {"error": "월드 경로를 찾을 수 없습니다."}
+        return 200, result
     except (ValueError, KeyError, IndexError, TypeError, OverflowError) as err:
-        reply(400, {"error": str(err)})
+        return 400, {"error": str(err)}

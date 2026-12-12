@@ -20,6 +20,8 @@ COPY src/demo/ birdcam/demo/
 COPY src/compare/ birdcam/compare/
 COPY Edge/configs/ birdcam/configs/
 COPY Model/examples/ birdcam/examples/
+# The checkout-relative development.toml smoke test and installed modules share one fixture tree.
+RUN mkdir -p Model && ln -s ../birdcam/examples Model/examples
 COPY --from=trt-python /opt/birdcam-cpu-runtime /opt/birdcam-cpu-runtime
 COPY build/birdcam-jetson-native/libbirdcam_trt82.so /opt/birdcam-native/libbirdcam_trt82.so
 ENV PATH=/opt/jetpack-tools:/opt/birdcam-cpu-runtime/python/bin:$PATH \

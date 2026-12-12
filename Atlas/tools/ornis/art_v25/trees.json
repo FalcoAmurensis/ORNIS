@@ -1,0 +1,18 @@
+{
+  "woodland.png": [
+    {"key": "red_pine_tree", "label": "소나무", "base": "conifer_tree", "size": [47, 39], "rootX": 15, "seasons": ["연두 새순이 돋은 넓은 가지","굽은 적갈색 줄기와 짙은 솔잎","올리브빛 수관","청록색 솔잎"]},
+    {"key": "fir_tree", "label": "구상나무", "base": "conifer_tree", "size": [32, 54], "rootX": 24, "seasons": ["은빛 새순","층층이 뻗은 짙은 바늘잎","보랏빛 구과","푸른 바늘잎"]},
+    {"key": "larch_tree", "label": "낙엽송", "base": "conifer_tree", "size": [42, 53], "rootX": 24, "seasons": ["연두색 잎이 돋은 가지","성긴 초록 바늘잎","황금색 바늘잎","잎이 진 층층의 가지"]},
+    {"key": "juniper_tree", "label": "향나무", "base": "conifer_tree", "size": [39, 34], "rootX": 14, "seasons": ["밝은 새순","뒤틀린 흰 줄기와 푸른 잎","자줏빛 열매","짙은 청록색 수관"]},
+    {"key": "birch_tree", "label": "자작나무", "base": "broadleaf_tree", "size": [38, 55], "rootX": 22, "seasons": ["하얀 줄기와 연두 잎","키 큰 녹색 수관","노란 단풍","흰 줄기와 맨가지"]},
+    {"key": "zelkova_tree", "label": "느티나무", "base": "broadleaf_tree", "size": [47, 45], "rootX": 24, "seasons": ["부채꼴로 퍼지는 새잎","넓고 짙은 녹색 그늘","주황·적갈색 단풍","두꺼운 줄기에서 뻗은 잔가지"]}
+  ],
+  "waterside.png": [
+    {"key": "willow_tree", "label": "수양버들", "base": "broadleaf_tree", "size": [46, 45], "rootX": 22, "seasons": ["늘어진 연두색 가지","긴 녹색 잎줄기","노랗게 물든 잎","늘어진 맨가지"]},
+    {"key": "ginkgo_tree", "label": "은행나무", "base": "broadleaf_tree", "size": [40, 53], "rootX": 24, "seasons": ["연두색 잎","넓게 퍼진 녹색 수관","선명한 노란 단풍","곧게 뻗은 줄기"]},
+    {"key": "maple_tree", "label": "단풍나무", "base": "broadleaf_tree", "size": [43, 34], "rootX": 29, "seasons": ["분홍빛 어린잎","자줏빛 수관","붉은 단풍","옆으로 뻗은 맨가지"]},
+    {"key": "magnolia_tree", "label": "백목련", "base": "broadleaf_tree", "size": [36, 37], "rootX": 24, "seasons": ["위로 열린 흰 꽃","넓은 녹색 잎","황갈색 잎","가지 끝 꽃눈"]},
+    {"key": "persimmon_tree", "label": "감나무", "base": "fruit_tree", "size": [40, 40], "rootX": 22, "seasons": ["연두색 어린잎","푸른 열매","주황빛 감과 단풍","맨가지에 남은 홍시"]},
+    {"key": "camellia_tree", "label": "동백나무", "base": "evergreen_tree", "size": [32, 30], "rootX": 24, "seasons": ["붉게 핀 꽃","두꺼운 녹색 잎","자줏빛 꽃눈","윤기 나는 잎과 붉은 꽃"]}
+  ]
+}

@@ -11,7 +11,8 @@ from pathlib import Path
 
 from .world_config import validate
 from .world_engine import (
-    ASSETS,
+    ASSET_DATA,
+    CURRENT_ART,
     HABITATS,
     VERSION,
     Grid,
@@ -19,10 +20,12 @@ from .world_engine import (
     colony,
     empty,
     evolve,
+    plant_native,
+    river,
+    stream_points,
     terrain,
 )
 
-ASSET_KEYS = json.loads((ASSETS / "world/manifest.json").read_text("utf8"))["assets"]
 SPECIES = HABITATS["species"]
 LAYERS = {"species", "territory", "habitat", "artifacts"}
 SCHEMA_SQL = """
@@ -54,7 +57,25 @@ def unpack(blob):
     return json.loads(zlib.decompress(blob))
 
 
-def manual(value, seed):
+def _save_visit_times(db, visit):
+    start, end = visit.get("start"), visit.get("end")
+    if (start is not None and (type(start) is not int or start < 0)) or (
+        end is not None and (type(end) is not int or start is None or end < start)
+    ):
+        raise ValueError("관측 시간 오류")
+    if "start" not in visit and "end" not in visit:
+        return
+    # A later import may complete a partial visit. Keep all known times.
+    db.execute(
+        """INSERT INTO visit_times VALUES(?,?,?)
+        ON CONFLICT(id) DO UPDATE SET start=excluded.start,end=excluded.end
+        WHERE visit_times.start IS NULL
+           OR (visit_times.start=excluded.start AND visit_times.end IS NULL)""",
+        (visit["id"], start, end),
+    )
+
+
+def manual(value, seed, assets=CURRENT_ART):
     if not isinstance(value, dict) or value.get("seed") != seed:
         raise ValueError("기존 월드의 시드를 확인하세요.")
     overrides = value.get("overrides", {})
@@ -68,7 +89,7 @@ def manual(value, seed):
     for p in marks:
         if (
             not isinstance(p, dict)
-            or p.get("key") not in ASSET_KEYS
+            or p.get("key") not in assets
             or type(p.get("x")) is not int
             or type(p.get("y")) is not int
             or not (0 <= p["x"] < 1000 and 0 <= p["y"] < 720)
@@ -122,7 +143,6 @@ class WorldStore:
         self.path = Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.grid = None
-        self.materials = None
         self.past_frame = lru_cache(maxsize=12)(self.frame)
         with self.db() as db:
             db.commit()
@@ -144,7 +164,10 @@ class WorldStore:
             row = db.execute("SELECT seed,base FROM world").fetchone()
             if not row:
                 raise ValueError("월드를 먼저 생성하세요.")
-            self.grid = Grid(unpack(row[1]), row[0])
+            materials = unpack(
+                db.execute("SELECT palette FROM materials").fetchone()[0]
+            )
+            self.grid = Grid(unpack(row[1]), row[0], materials)
         return self.grid
 
     @staticmethod
@@ -190,11 +213,15 @@ class WorldStore:
         with self.db(True) as db:
             if db.execute("SELECT 1 FROM world").fetchone():
                 raise ValueError("이미 월드가 존재합니다.")
-            rows = terrain(seed)
+            points = stream_points(seed) if legacy is None else None
+            rows = terrain(seed, river if legacy is not None else None, points=points)
             g = Grid(rows, seed)
             s = empty(seed, day)
-            if legacy is not None:
-                s["manual"] = manual(legacy["manual"], seed)
+            if legacy is None:
+                s["stream"] = {"points": points}
+                plant_native(s, g)
+            else:
+                s["manual"] = manual(legacy["manual"], seed, ASSET_DATA)
                 cells = legacy["cells"]
                 if len(cells) != len(rows):
                     raise ValueError("지도 크기가 다릅니다.")
@@ -203,7 +230,7 @@ class WorldStore:
                         [x, y] != r[:2]
                         or (key is not None and key not in SPECIES)
                         or h not in {*HABITATS["types"], "neutral"}
-                        or floor not in ASSET_KEYS
+                        or floor not in ASSET_DATA
                     ):
                         raise ValueError("이관할 타일 오류")
                     if floor in (
@@ -250,20 +277,18 @@ class WorldStore:
                         v["species"] not in SPECIES
                         or type(v["id"]) is not str
                         or not v["id"]
-                        or v["end"] < v["start"]
+                        or type(v["day"]) is not int
                     ):
                         raise ValueError("이관할 방문 기록 오류")
+                    date.fromordinal(v["day"])
                     db.execute(
                         "INSERT INTO visits VALUES(?,?,?,?)",
                         (v["id"], v["species"], v["day"], day),
                     )
-                    db.execute(
-                        "INSERT INTO visit_times VALUES(?,?,?)",
-                        (v["id"], v["start"], v["end"]),
-                    )
+                    _save_visit_times(db, v)
                 for p in legacy["props"]:
                     i = g.at[(p["x"], p["y"])]
-                    if p["key"] not in ASSET_KEYS:
+                    if p["key"] not in ASSET_DATA:
                         raise ValueError("에셋 오류")
                     obj = artifact(
                         s,
@@ -277,11 +302,7 @@ class WorldStore:
                     obj["v"] = p.get("v", 0.5)
                     s["artifacts"][obj["artifact_id"]] = obj
             wid = hashlib.sha256(pack([seed, day, rows])).hexdigest()[:20]
-            from .world_engine import ground_materials
-
-            db.execute(
-                "INSERT INTO materials VALUES(?)", (pack(ground_materials(rows, seed)),)
-            )
+            db.execute("INSERT INTO materials VALUES(?)", (pack(g.materials),))
             s.update(world_id=wid, base_ref=wid, rng="coordinate-hash-v1")
             db.execute(
                 "INSERT INTO world VALUES(?,?,?,?)", (wid, seed, day, pack(rows))
@@ -323,17 +344,7 @@ class WorldStore:
                 ).fetchone()
                 if existing and existing != (key, day):
                     raise ValueError("같은 관측 ID의 내용이 다릅니다.")
-                if "start" in v and "end" in v:
-                    if (
-                        type(v["start"]) is not int
-                        or type(v["end"]) is not int
-                        or v["end"] < v["start"]
-                    ):
-                        raise ValueError("관측 시간 오류")
-                    db.execute(
-                        "INSERT OR IGNORE INTO visit_times VALUES(?,?,?)",
-                        (ident, v["start"], v["end"]),
-                    )
+                _save_visit_times(db, v)
                 if not existing:
                     db.execute(
                         "INSERT INTO visits VALUES(?,?,?,?)",
@@ -383,7 +394,9 @@ class WorldStore:
             obj["overrides"] = overrides
             patch = {"artifacts": {obj["artifact_id"]: obj}}
         else:
-            edit = manual(value, s["seed"])
+            edit = manual(
+                value, s["seed"], CURRENT_ART if "stream" in s else ASSET_DATA
+            )
             if edit == s["manual"]:
                 return {}
             s["manual"] = edit
@@ -524,11 +537,7 @@ class WorldStore:
         with self.db() as db:
             if s is None:
                 s = self._head(db)
-            rows = self._grid(db).rows
-            if self.materials is None:
-                self.materials = unpack(
-                    db.execute("SELECT palette FROM materials").fetchone()[0]
-                )
+            grid = self._grid(db)
             if day is None:
                 for kind, blob in db.execute(
                     "SELECT kind,value FROM commands ORDER BY day,id"
@@ -551,14 +560,13 @@ class WorldStore:
         ]
         floors = []
         habitats = []
-        for i, r in enumerate(rows):
+        for i, r in enumerate(grid.rows):
             h = s["habitat"].get(str(i), r[4])
             zone = s["manual"].get("zones", {}).get(f"{r[0]},{r[1]}")
             if zone and zone != "locked":
                 h = zone
             habitats.append(h)
-            original = r[7] if len(r) > 8 and h == r[8] else None
-            floors.append(r[2] or original or self.materials[h][i])
+            floors.append(grid.floor(i, h))
         return {**s, "milestones": milestones, "floors": floors, "habitats": habitats}
 
     def history(self, after=0, limit=250):

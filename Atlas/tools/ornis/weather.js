@@ -8,14 +8,59 @@
   const keyName = "ornis-kma-grid-v1";
   const el = id => document.getElementById(id);
   let grid, key = "", latest = null, revision = 0, timer, request;
-  const localServer = location.protocol === "http:" && ["localhost","127.0.0.1","[::1]"].includes(location.hostname);
+  const sharedServer = !!document.querySelector(".dashboard-link");
+  const localServer = sharedServer || location.protocol === "http:" && ["localhost","127.0.0.1","[::1]"].includes(location.hostname);
   const status = text => { el("kma-status").textContent = text; };
+  const mode = el("kma-mode"), lat = el("kma-lat"), lon = el("kma-lon");
+  const x = el("kma-x"), y = el("kma-y"), info = el("kma-grid-info");
 
-  function readGrid(x, y) {
-    const nx = Number(x), ny = Number(y);
-    if (!Number.isInteger(nx) || !Number.isInteger(ny) || nx < 1 || nx > 149 || ny < 1 || ny > 253)
+  function validGrid(nx, ny) {
+    return Number.isInteger(nx) && Number.isInteger(ny) && nx >= 1 && nx <= 149 && ny >= 1 && ny <= 253;
+  }
+  // KMA's 5 km DFS Lambert projection, paired with serve_ornis_atlas.grid_center.
+  function project(latitude, longitude) {
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude) ||
+        Math.abs(latitude) >= 90 || Math.abs(longitude) > 180)
+      throw Error("위도와 경도를 확인하세요.");
+    const rad = Math.PI / 180;
+    const tangent = degrees => Math.tan(Math.PI / 4 + degrees * rad / 2);
+    const n = Math.log(Math.cos(30 * rad) / Math.cos(60 * rad)) / Math.log(tangent(60) / tangent(30));
+    const scale = (6371.00877 / 5) * Math.cos(30 * rad) * tangent(30) ** n / n;
+    const radius = scale / tangent(latitude) ** n;
+    const angle = n * (longitude - 126) * rad;
+    const nx = Math.round(43 + radius * Math.sin(angle));
+    const ny = Math.round(136 + scale / tangent(38) ** n - radius * Math.cos(angle));
+    if (!validGrid(nx, ny)) throw Error("기상청 격자 범위를 벗어났습니다. 위도와 경도를 확인하세요.");
+    return {nx, ny};
+  }
+  function readLocation() {
+    if (mode.value === "gps") return project(lat.valueAsNumber, lon.valueAsNumber);
+    const nx = x.valueAsNumber, ny = y.valueAsNumber;
+    if (!validGrid(nx, ny))
       throw Error("관측 지점의 격자 X(1–149)와 Y(1–253)를 입력하세요.");
     return {nx,ny};
+  }
+  function previewGrid() {
+    if (!lat.value || !lon.value) {
+      info.textContent = "기상청 5 km 격자로 자동 변환됩니다.";
+      return;
+    }
+    try {
+      const {nx, ny} = project(lat.valueAsNumber, lon.valueAsNumber);
+      info.textContent = "기상청 5 km 격자 · X " + nx + " · Y " + ny;
+      x.value = nx;
+      y.value = ny;
+    } catch (err) {
+      info.textContent = err.message;
+    }
+  }
+  function showMode() {
+    const gps = mode.value === "gps";
+    el("kma-gps").hidden = info.hidden = !gps;
+    el("kma-grid").hidden = gps;
+    lat.disabled = lon.disabled = !gps;
+    x.disabled = y.disabled = gps;
+    if (gps) previewGrid();
   }
   function slot(t) {
     const kst = new Date(t + 9 * hour).toISOString();
@@ -62,12 +107,12 @@
       status("실황 확인 중…");
       for (const t of [now,now-hour,now-2*hour]) {
         const stamp=slot(t), proxy=localServer && !key;
-        const url=new URL(proxy ? "/api/ornis/kma" : endpoint, location.href);
+        const url=new URL(proxy ? (sharedServer ? "/atlas/api/ornis/kma" : "/api/ornis/kma") : endpoint, location.href);
         const params={...grid,...stamp};
         if (!proxy) Object.assign(params,{serviceKey:key,dataType:"JSON",numOfRows:50,pageNo:1});
         url.search=new URLSearchParams(params);
         const r=await fetch(url,{cache:"no-store",signal:controller.signal,referrerPolicy:"no-referrer",credentials:"omit"});
-        if (!r.ok) throw Error(proxy && r.status===503 ? "로컬 서버의 기상청 키 설정을 확인하세요." : "실황 조회 실패 (HTTP "+r.status+")");
+        if (!r.ok) throw Error(proxy && r.status===503 ? "서버의 기상청 키 설정을 확인하세요." : "실황 조회 실패 (HTTP "+r.status+")");
         const body=await r.json();
         if (version!==revision) return;
         let w;
@@ -95,27 +140,49 @@
   function disconnect() {
     ++revision;request?.abort();clearTimeout(timer);grid=null;key="";latest=null;
     el("kma-key").value="";
+    lat.value=lon.value=x.value=y.value="";
+    mode.value="gps";
+    showMode();
     try{localStorage.removeItem(keyName);}catch{}
     paint("연결 해제");
   }
   el("kma-form").onsubmit = e => {
     e.preventDefault();
     try {
-      const next=readGrid(el("kma-x").value,el("kma-y").value);
+      const next=readLocation();
       let secret=el("kma-key").value.trim() || key;
       if (/%[\da-f]{2}/i.test(secret)) secret=decodeURIComponent(secret);
       if (!secret && !localServer) throw Error("공공데이터포털 인증키를 입력하세요.");
       if (!grid || grid.nx!==next.nx || grid.ny!==next.ny) latest=null;
       grid=next; key=secret;el("kma-key").value="";
-      try{localStorage.setItem(keyName,JSON.stringify(grid));}catch{}
+      // Keep precise coordinates in this browser only. Requests contain the grid alone.
+      const saved=mode.value==="gps" ? {...grid,lat:lat.valueAsNumber,lon:lon.valueAsNumber} : grid;
+      try{localStorage.setItem(keyName,JSON.stringify(saved));}catch{}
       sync();
     } catch(err){status(err.message);}
   };
   el("kma-stop").onclick=disconnect;
-  if (localServer) el("kma-key").placeholder="로컬 서버 키 사용 시 생략";
+  mode.onchange=showMode;
+  lat.oninput=lon.oninput=previewGrid;
+  if (localServer) el("kma-key").placeholder="서버 키 사용 시 비워 두세요";
   try {
     const saved=JSON.parse(localStorage.getItem(keyName));
-    if(saved){grid=readGrid(saved.nx,saved.ny);el("kma-x").value=grid.nx;el("kma-y").value=grid.ny;if(localServer)sync();}
+    if (saved && validGrid(saved.nx, saved.ny)) {
+      if ("lat" in saved || "lon" in saved) {
+        const projected = project(saved.lat, saved.lon);
+        if (projected.nx !== saved.nx || projected.ny !== saved.ny) throw Error("Invalid saved location");
+        lat.value = saved.lat;
+        lon.value = saved.lon;
+      } else {
+        // Existing installations saved grid numbers without the original GPS point.
+        mode.value = "grid";
+        x.value = saved.nx;
+        y.value = saved.ny;
+      }
+      grid = {nx:saved.nx, ny:saved.ny};
+    }
   } catch{}
+  showMode();
+  if (grid && localServer) sync();
   window.AtlasWeather=Object.freeze({current});
 })();

@@ -30,7 +30,13 @@ CLOCK = """<script>
   });
   const refresh = () => dispatchEvent(new CustomEvent("ornis:environment-preview"));
   window.ORNISClock = Object.freeze({
-    set(ms) { sim = ms; refresh(); },
+    set(ms, advancing=false) {
+      const minuteOf = v => new RealDate(v).getHours()*60+new RealDate(v).getMinutes();
+      const previous = sim==null ? -1 : minuteOf(sim), minute = minuteOf(ms);
+      sim = ms; refresh();
+      if(previous!==minute)
+        dispatchEvent(new CustomEvent("ornis:clock",{detail:{minute,previous,advancing}}));
+    },
     get: () => sim,
     weather(kind) { weather = kind || null; refresh(); },
   });
@@ -38,35 +44,37 @@ CLOCK = """<script>
 </script>"""
 
 PANEL = """<style>
-#sim-clock{position:fixed;right:16px;bottom:16px;z-index:30;width:min(380px,calc(100vw - 32px));background:var(--panel);
-  border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:0 10px 40px #0009;font-size:12px}
+#sim-clock{grid-column:1/-1;background:var(--panel);border-bottom:1px solid var(--line);padding-bottom:16px;font-size:12px}
 #sim-clock h2{margin:0 0 2px;font:18px var(--serif);font-weight:normal}
-#sim-clock p{margin:0 0 10px;color:var(--muted);font-size:11px}
 #sim-clock .row{display:flex;gap:5px;flex-wrap:wrap;margin:7px 0}
 #sim-clock button{padding:5px 9px;font-size:12px}
 #sim-clock .time{display:flex;align-items:center;gap:10px}
 #sim-clock output{font:22px var(--serif);color:var(--gold);min-width:62px;font-variant-numeric:tabular-nums}
 #sim-clock input[type=range]{flex:1}
-#sim-clock select{font:inherit;color:var(--ink);background:#202e2e;border:1px solid var(--line);border-radius:6px;padding:5px}
+#sim-clock select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:5px}
+#sim-clock #sim-next{border:1px solid var(--line);width:100%;font-variant-numeric:tabular-nums}
+#sim-clock #sim-play{background:var(--ink);color:var(--panel)}
+#sim-clock input{accent-color:var(--ink)}
 #sim-state{color:var(--muted);margin-top:8px}
 #sim-clock.min > :not(h2){display:none}
 #sim-clock h2 button{float:right;padding:1px 8px;font:12px system-ui}
 </style>
 <section id="sim-clock" aria-label="시간 시뮬레이션">
   <h2>시간 시뮬레이션 <button type="button" id="sim-min" aria-expanded="true">접기</button></h2>
-  <p>실제 시각 대신 고른 날짜와 시각으로 지도를 그립니다. 물그릇에 비친 해·달 위치를 확인하세요.</p>
   <div class="row" id="sim-season"></div>
-  <div class="time"><output id="sim-out">--:--</output><input id="sim-time" type="range" min="0" max="1435" step="5" aria-label="시각"></div>
+  <div class="time"><output id="sim-out">--:--</output><input id="sim-time" type="range" min="0" max="1439" step="1" aria-label="시각"></div>
   <div class="row" id="sim-jump"></div>
   <div class="row"><button type="button" id="sim-play">▶ 하루 재생</button>
     <label>날씨 <select id="sim-weather"><option value="">연동값</option><option value="clear">맑음</option>
     <option value="cloudy">흐림</option><option value="rain">비</option><option value="snow">눈</option></select></label></div>
+  <button id="sim-next" type="button" hidden></button>
   <div id="sim-state" role="status"></div>
 </section>
 <script>
 (() => {
   "use strict";
   const $ = (id) => document.getElementById(id);
+  document.querySelector(".side")?.prepend($("sim-clock"));
   const seasons = [["봄", 3], ["여름", 6], ["가을", 9], ["겨울", 0]];
   let month = new Date().getMonth(), minutes = 12 * 60, timer = null;
   const pad = (n) => String(n).padStart(2, "0");
@@ -81,8 +89,25 @@ PANEL = """<style>
       ["한낮", pick((e) => e.sunPath === null ? null : e.sunPath - 0.5)], ["오후", pick((e) => e.sunPath === null ? null : e.sunPath - 0.75)],
       ["해질녘", first((e) => e.phase === "dusk") + 30], ["밤", pick((e) => e.moonPath === null ? null : e.moonPath - 0.5)]];
   }
-  function apply() {
-    ORNISClock.set(at(minutes));
+  const next = $("sim-next");
+  let schedule = [];
+  function nextVisit() {
+    next.hidden = !schedule.length;
+    if (next.hidden) return;
+    const v=schedule.find(v=>v.minute>minutes) || schedule[0];
+    next.dataset.minute=v.minute;
+    next.textContent="다음 방문　"+pad(Math.floor(v.minute/60))+":"+pad(v.minute%60)+
+      (v.estimated?" (임의 시각)":"")+"　"+v.name+"　→";
+  }
+  function readSchedule() {
+    schedule=window.ORNISAtlas?.visitSchedule?.() || [];
+    nextVisit();
+  }
+  addEventListener("ornis:history",readSchedule);
+  readSchedule();
+  function apply(advancing=false) {
+    ORNISClock.set(at(minutes),advancing);
+    nextVisit();
     $("sim-time").value = minutes;
     $("sim-out").textContent = pad(Math.floor(minutes / 60)) + ":" + pad(minutes % 60);
     [...$("sim-season").children].forEach((b) => b.classList.toggle("active", +b.dataset.month === month));
@@ -105,7 +130,13 @@ PANEL = """<style>
   $("sim-play").onclick = () => {
     if (timer) return stop();
     $("sim-play").textContent = "❚❚ 정지";
-    timer = setInterval(() => { minutes = (minutes + 5) % 1440; apply(); }, 85);
+    timer = setInterval(() => { minutes = (minutes + 5) % 1440; apply(true); }, 85);
+  };
+  next.onclick = () => {
+    stop();
+    const wanted=Number(next.dataset.minute);
+    if (minutes===wanted) ORNISClock.set(at((minutes+1439)%1440));
+    minutes=wanted; apply();
   };
   $("sim-time").oninput = (e) => { stop(); minutes = +e.target.value; apply(); };
   $("sim-weather").onchange = (e) => { ORNISClock.weather(e.target.value); apply(); };

@@ -1,0 +1,6 @@
+services:
+  server:
+    image: birdcam-server:atlas-v25-terrarium-20261212
+    environment:
+      BIRDCAM_ATLAS_WORLD_DB: /data/atlas/world-v25-trees.sqlite
+      BIRDCAM_ATLAS_BIRDCAM_DB: /data/birdcam.db

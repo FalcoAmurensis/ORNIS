@@ -1,9 +1,12 @@
+import heapq
 import math
 from dataclasses import dataclass
 from uuid import uuid4
 
 from birdcam.common.geometry import overlap
-from .storage import utc
+
+from .nano_memory import NANO_CROP_BUDGET
+from .storage import StagedImage, utc
 
 
 @dataclass
@@ -23,6 +26,42 @@ class Observations:
         self.cfg = cfg
         self.store = store
         self.tracks = {}
+        self._crop_budget = NANO_CROP_BUDGET if cfg.get("runtime", {}).get("profile") == "nano_2gb" else None
+        self._crop_bytes = 0
+
+    def set_image_budget(self, limit_bytes):
+        """Resize at a frame boundary. Never read already staged JPEGs back into RAM."""
+        if type(limit_bytes) is not int or limit_bytes < 0:
+            raise ValueError("Image budget must be a non-negative integer byte count")
+        if self._crop_budget is None:
+            self._crop_bytes = sum(track.image.nbytes for track in self.tracks.values())
+        self._crop_budget = limit_bytes
+        if self._crop_bytes <= limit_bytes:
+            return
+        # Holding tracks rather than images releases each buffer as soon as the
+        # durable replacement succeeds. A failed write leaves that track intact.
+        for track in sorted(self.tracks.values(), key=lambda row: row.image.nbytes, reverse=True):
+            size = track.image.nbytes
+            track.image = self.store.stage_image(track.image)
+            self._crop_bytes -= size
+            if self._crop_bytes <= limit_bytes:
+                break
+
+    def _representative(self, crop, previous=None):
+        if self._crop_budget is None:
+            return crop.copy()
+        if (previous is not None and not isinstance(previous, StagedImage)
+                and previous.shape == crop.shape and self._crop_bytes <= self._crop_budget):
+            previous[:] = crop
+            return previous
+        retained = self._crop_bytes - (previous.nbytes if previous is not None else 0)
+        # Keep the old candidate intact until its replacement is ready. A spilled
+        # JPEG is already encoded at the final quality and can be promoted as-is.
+        image = crop.copy() if self._crop_bytes + crop.nbytes <= self._crop_budget else self.store.stage_image(crop)
+        if isinstance(previous, StagedImage):
+            previous.discard()
+        self._crop_bytes = retained + image.nbytes
+        return image
 
     def finish(self, event_id, *, preserve=False):
         track = self.tracks[event_id]
@@ -45,6 +84,10 @@ class Observations:
                 },
                 track.image,
             )
+        if self._crop_budget is not None:
+            self._crop_bytes -= track.image.nbytes
+            if isinstance(track.image, StagedImage):
+                track.image.discard()
         del self.tracks[event_id]
 
     def flush(self, *, preserve=False):
@@ -53,9 +96,9 @@ class Observations:
 
     def process(self, timestamp, rgb, models):
         params = self.cfg["observation"]
-        for key, track in list(self.tracks.items()):
-            if timestamp - track.last > params["lost_timeout_sec"]:
-                self.finish(key)
+        expired = [key for key, track in self.tracks.items() if timestamp - track.last > params["lost_timeout_sec"]]
+        for key in expired:
+            self.finish(key)
         if rgb is None:
             return
 
@@ -96,28 +139,47 @@ class Observations:
             predictions = classifier.classify(crop, self.cfg["classifier"]["top_k"])
             candidates.append(((x0, y0, x1, y1), predictions, crop))
 
-        # Assign each box and track at most once in a sampled frame.
-        pairs = sorted(
-            (
-                (overlap(track.box, candidate[0]), key, idx)
-                for key, track in self.tracks.items()
-                for idx, candidate in enumerate(candidates)
-            ),
-            reverse=True,
-        )
-        assigned = {}
-        used = set()
-        for iou, key, idx in pairs:
-            if iou > 0 and iou >= params["iou_threshold"] and key not in used and idx not in assigned:
-                assigned[idx] = key
-                used.add(key)
+        assigned = self._assign(candidates, params["iou_threshold"])
         for idx, (box, predictions, crop) in enumerate(candidates):
             if idx in assigned:
                 track = self.tracks[assigned[idx]]
                 track.box, track.last, track.count = box, timestamp, track.count + 1
                 if predictions[0]["confidence"] > track.predictions[0]["confidence"]:
-                    track.predictions, track.image = predictions, crop.copy()
+                    track.predictions, track.image = predictions, self._representative(crop, track.image)
             else:
                 self.tracks[str(uuid4())] = Track(
-                    timestamp, timestamp, box, predictions, crop.copy(), identities, cls_threshold
+                    timestamp, timestamp, box, predictions, self._representative(crop), identities, cls_threshold
                 )
+
+    def _assign(self, candidates, threshold):
+        """Keep one best edge per candidate, preserving descending (IoU, track ID, index)."""
+        if not candidates or not self.tracks:
+            return {}
+        available = dict(enumerate(sorted(self.tracks, reverse=True)))
+        queue = []
+
+        def offer(idx):
+            box = candidates[idx][0]
+            best = 0
+            for rank, key in available.items():
+                score = overlap(self.tracks[key].box, box)
+                if score > best and score >= threshold:
+                    best, choice = score, rank
+                    if score == 1:
+                        break
+            if best:
+                heapq.heappush(queue, (-best, choice, -idx))
+
+        for idx in range(len(candidates)):
+            offer(idx)
+        assigned = {}
+        while queue and available:
+            _, choice, negative_idx = heapq.heappop(queue)
+            idx = -negative_idx
+            if choice in available:
+                assigned[idx] = available.pop(choice)
+            else:
+                # A higher-ranked match took this track. Re-evaluate only this
+                # candidate against remaining tracks before the next selection.
+                offer(idx)
+        return assigned

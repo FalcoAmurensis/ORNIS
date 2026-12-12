@@ -1,5 +1,5 @@
 -- ORNIS Observation Ledger schema v1 — design draft
--- Design doc: doc/observation-ledger.md
+-- Design doc: docs/observation-ledger.md
 --
 -- Rules
 -- * All instants are UTC Unix epoch milliseconds as INTEGER (`*_ms`), like the Atlas API start/end.

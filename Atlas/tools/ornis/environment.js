@@ -115,5 +115,5 @@ window.AtlasEnvironment = (() => {
     }
     ctx.restore();
   }
-  return Object.freeze({state, habitatFor, drawAtmosphere});
+  return Object.freeze({state, habitatFor, drawAtmosphere, hash});
 })();

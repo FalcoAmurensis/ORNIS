@@ -9,10 +9,21 @@ window.OrnisTerrain = (() => {
       image.src=url;
     });
   }
-  const ready = Promise.all([load(source,world.png),cherry && load(cherry,world.bloomPng)]);
+  const landscape = {};
+  const ready = Promise.all([
+    load(source,world.png), cherry && load(cherry,world.bloomPng),
+    ...Object.entries(world.landscape || {}).map(([key,url]) => {
+      landscape[key] = new Image();
+      return load(landscape[key],url);
+    }),
+  ]);
   const wetGround = new Set(["open_water", "shallow_water"]);
   const deciduous = new Set(["cherry_tree", "fruit_tree", "broadleaf_tree"]);
   const snowBearing = new Set(["conifer_tree","evergreen_tree",...deciduous,"dense_scrub","thorn_scrub","snag","hollow_trunk","fallen_log","crevice_rock","cut_bank","fence_post","eaves","building_ledge"]);
+  for (const key of Object.keys(world.manifest.treeVariants || {})) {
+    if (world.manifest.assets[key].deciduous) deciduous.add(key);
+    snowBearing.add(key);
+  }
   const furnishings = {
     village: ["eaves","fence_post","fruit_tree","tall_grass","dense_scrub","utility_wire"],
     stone: ["building_ledge","fence_post","dense_scrub","eaves","utility_wire"],
@@ -27,14 +38,20 @@ window.OrnisTerrain = (() => {
     neutral: ["tall_grass","dense_scrub","crevice_rock"],
   };
   const cropCache = new Map(), patternCache = new Map();
+  // Sheet rectangles stay in native pixels. Cache each sprite at map size so
+  // snow, seasonal effects, editor guides and hit testing share one geometry.
+  function crop(image,frame,key) {
+    const out = document.createElement("canvas");
+    [out.width,out.height] = world.manifest.assets[key].size;
+    const g = out.getContext("2d");
+    g.imageSmoothingEnabled = false;
+    g.drawImage(image,...frame,0,0,out.width,out.height);
+    return out;
+  }
   function tile(key, season) {
     const id = key + "/" + season;
     if (cropCache.has(id)) return cropCache.get(id);
-    const frame = world.manifest.assets[key].frames[season];
-    const [x,y,w,h] = frame;
-    const out = document.createElement("canvas");
-    out.width = w; out.height = h;
-    out.getContext("2d").drawImage(source,x,y,w,h,0,0,w,h);
+    const out = crop(source,world.manifest.assets[key].frames[season],key);
     cropCache.set(id,out);
     return out;
   }
@@ -44,10 +61,7 @@ window.OrnisTerrain = (() => {
     if (key!=="cherry_tree" || env.season!=="spring" || stage<0 || !cherry?.naturalWidth) return tile(key,env.season);
     const id="cherry/spring/"+stage;
     if (!cropCache.has(id)) {
-      const out=document.createElement("canvas");
-      out.width=48; out.height=56;
-      out.getContext("2d").drawImage(cherry,stage%2*48,Math.floor(stage/2)*56,48,56,0,0,48,56);
-      cropCache.set(id,out);
+      cropCache.set(id,crop(cherry,[stage%2*48,Math.floor(stage/2)*56,48,56],key));
     }
     return cropCache.get(id);
   }
@@ -124,6 +138,8 @@ window.OrnisTerrain = (() => {
   function surface(site,phase,grovePool) {
     const {x,y,habitat} = site;
     const contour = Math.sin(x/78+phase)+Math.cos(y/54-phase)+.48*Math.sin((x+y)/45);
+    if (habitat==="riverbank" && ORNIS.stream)
+      return contour>1.1 ? "short_grass" : "gravel_bar";
     if (habitat === "pond" || habitat === "reedbed" || habitat === "riverbank") {
       const meander = y+x*.17+Math.sin(x/64+phase)*21+Math.sin(x/153-phase)*26;
       const bank = Math.abs(((meander%126+126)%126)-63);
@@ -167,11 +183,12 @@ window.OrnisTerrain = (() => {
     return best;
   }
   function accessory(p) {
-    const {key,v,species} = p;
+    const {v,species} = p;
+    const key = world.manifest.treeVariants?.[p.key] || p.key;
     if (key === "eaves" && species === "barn_swallow") return ["mud_nest",.14,.42];
     if (key === "broadleaf_tree" && species === "black_naped_oriole") return ["hanging_nest",.23,.52];
     if (key === "broadleaf_tree" && ["large_billed_crow","oriental_magpie","carrion_crow"].includes(species)) return ["stick_nest",-.07,.48];
-    if (key === "fruit_tree" && v < .52) return ["blossom",-.17,.60];
+    if (p.key === "fruit_tree" && v < .52) return ["blossom",-.17,.60];
     if (key === "conifer_tree" && v < .65) return ["cone",.30,.05];
     if ((key === "broadleaf_tree" || key === "fruit_tree") && v > .72) return ["mast",-.27,.04];
     if ((key === "snag" || key === "fallen_log") && v < .65) return ["ant_patch",.23,.06];
@@ -179,15 +196,44 @@ window.OrnisTerrain = (() => {
     if (key === "broadleaf_tree" && v < .22) return ["twig_branch",.19,.54];
     return null;
   }
-  function makeScene({cells,owners,species,habitats,step=8,seed=0,blocked=()=>false,frame=null}) {
+  // Pick a stable age for each planting site from the selected calendar day.
+  // Reserve sites first, then leave vacancies so a neighbour cannot immediately
+  // replace a fading tree or change the species of the remaining trees.
+  function ageTrees(props,day,seed,{minDays,maxDays,fadeDays,gapDays}) {
+    for (let i=props.length-1;i>=0;i--) {
+      const p=props[i];
+      if (!p.key.endsWith("_tree")) continue;
+      const lifetime=minDays+Math.floor(hash(p.x,p.y,seed^0x59a1)*(maxDays-minDays+1));
+      const cycle=lifetime+gapDays;
+      const start=Math.floor(hash(p.x,p.y,seed^0xa713)*cycle);
+      const age=((day-start)%cycle+cycle)%cycle;
+      if (age>=lifetime) {
+        props.splice(i,1);
+      } else if (age>=lifetime-fadeDays) {
+        p.condition=(lifetime-age)/(fadeDays+1);
+        p.accessory=null;
+      }
+    }
+  }
+  function makeScene({cells,owners,species,habitats,step=8,seed=0,day=null,blocked=()=>false,frame=null,marks=[],island=null}) {
     const sites = cells.map(({x,y},i) => ({x,y,habitat:frame?.habitats[i] ?? habitats[owners[i]] ?? "neutral",species:species[owners[i]]?.key}));
     const grid = new Map(sites.map(p => [phaseKey(p.x,p.y),p]));
     const at = (x,y) => grid.get(phaseKey(Math.round(x/step)*step,Math.round(y/step)*step));
     const phase = hash(43,55,seed)*Math.PI*2, pool = frame ? null : grovePoolFor(sites,at,step,seed);
     const snowSpots=[], thinSnow=new Path2D(), thawSnow=new Path2D();
     const ground = new Map(), borders=new Map(), water = new Path2D(), land = new Path2D(), snow = new Path2D(), ice = new Path2D();
-    for (const [i,p] of sites.entries()) {
-      p.floor = frame?.floors[i] ?? surface(p,phase,pool); p.wet = wetGround.has(p.floor);
+    for (const [i,p] of sites.entries()) p.floor=frame?.floors[i] ?? surface(p,phase,pool);
+    // Stored frames already contain their own watercourse. Build generated
+    // hydrology before masks, props, footpaths and flight destinations.
+    const stream=frame?.stream
+      ? {points:frame.stream.points,channel:new Set()}
+      : !frame && ORNIS.stream?.({sites,at,step,seed,hash,island});
+    for (const p of sites) {
+      p.wet = wetGround.has(p.floor);
+      if (frame?.stream && p.wet) {
+        p.stream = true;
+        stream.channel.add(p);
+      }
       let base = p.floor;
       if (base === "water_edge" || base === "paddy_bund") {
         cutPath(groupPath(borders,base),p.x,p.y,step);
@@ -195,7 +241,7 @@ window.OrnisTerrain = (() => {
       }
       cutPath(groupPath(ground,base),p.x,p.y,step);
       cutPath(p.wet ? water : land,p.x,p.y,step);
-      if (p.wet && p.habitat !== "riverbank" && p.floor === "shallow_water") cutPath(ice,p.x,p.y,step);
+      if (p.wet && !p.stream && p.habitat !== "riverbank" && p.floor === "shallow_water") cutPath(ice,p.x,p.y,step);
       if (!p.wet && p.floor !== "water_edge") {
         const drift=Math.sin(p.x/37+phase)+Math.cos(p.y/29)+.27*Math.sin((p.x+p.y)/19);
         if(drift>-.7) {
@@ -214,7 +260,17 @@ window.OrnisTerrain = (() => {
       if (at(p.x-step,p.y)?.floor==="short_grass" || at(p.x,p.y+step)?.floor==="short_grass")
         cutPath(groupPath(borders,"wood_edge"),p.x,p.y,step);
     }
-    const props = [], placed = (p,key) => {
+    const props = [];
+    const plannerFor = list=>ORNIS.planting?.({at,props,seed,step,hash,blocked,marks:list});
+    const planTree = plannerFor(marks);
+    const placed = (p,key,shore=false) => {
+      if (planTree && key.endsWith("_tree")) {
+        // Same per-site draw as Planting.choose. A season or date change
+        // must never reroll a planting site or hide a hand-planted tree.
+        if (hash(p.x,p.y,seed^0x36c9115b) >= world.manifest.treeRetention) return false;
+        key=planTree(p.x,p.y,"",shore).key;
+        if (!key || marks.some(m=>m.key.endsWith("_tree") && dist(p,m)<28**2)) return false;
+      }
       if (!world.manifest.assets[key]) return false;
       const obj = {...p,key,v:hash(p.x+13,p.y-11,seed)};
       if (blocked(obj,world.manifest.assets[key])) return false;
@@ -223,16 +279,20 @@ window.OrnisTerrain = (() => {
     // Prefer the shore immediately upwind of a pond, keeping the tree's roots on land.
     if (frame) {
       for (const obj of Object.values(frame.artifacts)) {
-        if (obj.lifecycle_state === "removed") continue;
+        if (obj.lifecycle_state === "removed" || !world.manifest.assets[obj.asset_variant]) continue;
         const p = sites[obj.position];
         props.push({...p,key:obj.asset_variant,condition:obj.condition,v:obj.v ?? .5,accessory:obj.accessory});
       }
     } else {
-    const shoreline = sites.filter(p => ["grove","pond","riverbank"].includes(p.habitat) && !p.wet &&
+    const shoreline = sites.filter(p => (["grove","pond","riverbank"].includes(p.habitat) ||
+      (planTree && p.habitat==="reedbed")) && !p.wet &&
       p.floor !== "water_edge" && [[24,0],[-24,0],[0,24],[0,-24]].some(([dx,dy])=>at(p.x+dx,p.y+dy)?.wet));
     shoreline.sort((a,b)=>hash(a.x,a.y,seed)-hash(b.x,b.y,seed));
     for (const p of shoreline) {
-      if (!props.some(q=>dist(q,p)<150**2)) placed(p,"cherry_tree");
+      // A grove pond can support a flowering tree and a willow on opposite
+      // banks. Keep long stretches of reeds and open riverbank between trees.
+      const spacing=planTree && p.habitat==="grove" ? 72 : 150;
+      if (!props.some(q=>dist(q,p)<spacing**2)) placed(p,"cherry_tree",true);
     }
     for (const p of sites) {
       const row = Math.round(p.y/step), col = Math.round(p.x/step);
@@ -241,7 +301,7 @@ window.OrnisTerrain = (() => {
       const q = at(p.x+(v-.5)*step*4,p.y+(hash(p.y,p.x,seed)-.5)*step*4) || p;
       if (v < (q.habitat === "neutral" ? .78 : .19) || props.some(other => dist(q,other)<34**2)) continue;
       if (q.wet) {
-        if (q.floor === "shallow_water" && q.habitat !== "riverbank" && v > .52) placed(q,"aquatic_plants");
+        if (q.floor === "shallow_water" && !q.stream && q.habitat !== "riverbank" && v > .52) placed(q,"aquatic_plants");
         continue;
       }
       if (q.habitat === "riverbank" && q.floor !== "water_edge" && q.species === "common_kingfisher" && at(q.x+16,q.y)?.wet) {
@@ -251,12 +311,19 @@ window.OrnisTerrain = (() => {
       const choices = furnishings[q.habitat];
       const i = Math.floor(hash(q.x+68,q.y,seed)*choices.length);
       let key = q.floor === "water_edge" ? "reed_clump" : choices[i];
+      if (planTree && q.floor==="short_grass" &&
+          ((q.habitat==="stone" && key==="building_ledge") ||
+          (q.habitat==="meadow" && v>.76) || (q.habitat==="understory" && v>.7)))
+        key="broadleaf_tree";
+      if (!world.manifest.assets[key]) key=q.habitat==="stone" ? "crevice_rock" : "fruit_tree";
       if (q.habitat==="village" && (key==="eaves" || key==="utility_wire")) {
         if (q.floor==="short_grass") key="fruit_tree";
         else if (props.some(t=>t.key===key && dist(t,q)<78**2)) key="fence_post";
       }
       placed(q,key);
     }
+    if (planTree && world.manifest.treeCycle && Number.isInteger(day))
+      ageTrees(props,day,seed,world.manifest.treeCycle);
     }
     props.sort((a,b)=>a.y-b.y || a.x-b.x);
     const trees = props.filter(p=>deciduous.has(p.key)), petals=[], leaves=[], floating=[];
@@ -268,11 +335,24 @@ window.OrnisTerrain = (() => {
         if (roll < .05 && trees.some(t=>dist(t,p)<42**2)) floating.push(p);
       } else if (p.floor !== "water_edge" && trees.some(t=>dist(t,p)<33**2)) leaves.push(p);
     }
-    return {ground,borders,water,land,snow,thinSnow,thawSnow,snowSpots,ice,props,petals,leaves,floating,at};
+    // Small pools can have too few wet cells to pass the scatter sampling.
+    // Keep the first spring petals under the canopy on the actual water.
+    if (planTree) for (const tree of trees) {
+      if (tree.key!=="cherry_tree" || petals.some(p=>dist(tree,p)<43**2)) continue;
+      let closest;
+      for (let dx=-40;dx<=40;dx+=step) for (let dy=-40;dy<=40;dy+=step) {
+        const p=at(tree.x+dx,tree.y+dy);
+        if (p?.wet && dist(p,tree)<43**2 && (!closest || dist(p,tree)<dist(closest,tree))) closest=p;
+      }
+      if (closest) petals.push(closest);
+    }
+    // A second click can precede the redraw after painting water or undoing
+    // a stroke. Only rebuild the planting lookup if the draft has changed.
+    const previewTree = planTree && ((x,y,key,draft=marks) =>
+      (draft===marks ? planTree : plannerFor(draft))(x,y,key));
+    return {ground,borders,water,land,snow,thinSnow,thawSnow,snowSpots,ice,props,petals,leaves,floating,at,planTree:previewTree,stream};
   }
-  function paintGround(ctx,scene,env) {
-    if (!source.naturalWidth) return;
-    ctx.save(); ctx.imageSmoothingEnabled = false;
+  function paintTiles(ctx,scene,env) {
     for (const [key,path] of scene.ground) {
       if (!world.manifest.assets[key]) continue;
       ctx.globalAlpha = wetGround.has(key) ? .96 : .70;
@@ -283,6 +363,12 @@ window.OrnisTerrain = (() => {
       if (!world.manifest.assets[key]) continue;
       ctx.fillStyle=pattern(ctx,key,env.season); ctx.fill(path);
     }
+  }
+  function paintGround(ctx,scene,env) {
+    if (!source.naturalWidth) return;
+    ctx.save(); ctx.imageSmoothingEnabled = false;
+    const paint = ORNIS.cartography?.paintSurface || paintTiles;
+    paint(ctx,scene,env,landscape);
     const effect = (path,points,key) => {
       ctx.save(); ctx.clip(path);
       for (const p of points) draw(ctx,key,p.x,p.y,env);
@@ -338,7 +424,7 @@ window.OrnisTerrain = (() => {
   let previousStamps;
   function stampContext(scene,marks) {
     if (previousStamps?.scene===scene && previousStamps.marks===marks) return previousStamps;
-    const manual = marks || [], objects = [...scene.props,...manual];
+    const manual = (marks || []).filter(m=>world.manifest.assets[m.key]), objects = [...scene.props,...manual];
     // Match the painter's Y order if two adjacent 16-pixel brushes overlap.
     const paintedFloors = manual.filter(m=>floors.has(m.key)).reverse().sort((a,b)=>b.y-a.y);
     previousStamps = {scene,marks,paintedFloors,trees:objects.filter(m=>deciduous.has(m.key)),
@@ -347,7 +433,7 @@ window.OrnisTerrain = (() => {
   }
   function localPixel(mark,x,y,season) {
     const art = world.manifest.assets[mark.key], [ax,ay] = art.anchor;
-    const [,,w,h] = art.frames[season];
+    const [w,h] = art.size;
     const u = Math.floor(x-mark.x+ax), v = Math.floor(y-mark.y+ay);
     return u>=0 && u<w && v>=0 && v<h ? [u,v,w] : null;
   }
@@ -376,7 +462,7 @@ window.OrnisTerrain = (() => {
       case "fallen_leaves": return env.season!=="summer" && !wet && floor!=="water_edge" && nearTree(36);
       case "ground_snow": return env.snow && !wet && floor!=="water_edge";
       case "shore_ice": return env.snow && env.snowStage!=="thaw" && (env.season==="winter" || (env.temperature!=null && env.temperature<=0))
-        && floor==="shallow_water" && p.habitat!=="riverbank";
+        && floor==="shallow_water" && !p.stream && p.habitat!=="riverbank";
       case "object_snow": return env.snow && layer.snowObjects.some(o=>upperSurface(o,x,y,env));
       default: return true;
     }
@@ -401,7 +487,7 @@ window.OrnisTerrain = (() => {
     return testOnly ? false : path;
   }
   function canStamp(key,x,y,env,scene,marks) {
-    if (!scene || !env || !source.naturalWidth) return false;
+    if (!scene || !env || !source.naturalWidth || !world.manifest.assets[key]) return false;
     return !effects.has(key) || stampClip(key,x,y,env,scene,marks,true);
   }
   function paintStamp(ctx,key,x,y,env,scene,marks) {
@@ -431,5 +517,5 @@ window.OrnisTerrain = (() => {
   function texture(ctx,key,season) {
     return source.naturalWidth && world.manifest.assets[key] ? pattern(ctx,key,season) : null;
   }
-  return Object.freeze({ready,makeScene,paintGround,paintProp,draw,paintStamp,canStamp,stampProp,texture});
+  return Object.freeze({ready,makeScene,paintGround,paintProp,draw,paintStamp,canStamp,stampProp,texture,landscape});
 })();

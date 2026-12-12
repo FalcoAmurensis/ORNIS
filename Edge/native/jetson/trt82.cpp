@@ -6,6 +6,7 @@
 #include <cstring>
 #include <limits>
 #include <memory>
+#include <mutex>
 #include <stdexcept>
 
 #if NV_TENSORRT_MAJOR != 8 || NV_TENSORRT_MINOR != 2
@@ -39,6 +40,57 @@ void cuda_check(cudaError_t result) {
     if (result != cudaSuccess) throw std::runtime_error(cudaGetErrorString(result));
 }
 
+// One device (CUDA 0), one synchronous execution at a time for Nano sessions.
+// Weights and context state stay private. Activations and both I/O bindings
+// are needed only until executeV2 and the synchronous D2H transfer finish.
+struct ExecutionMemory {
+    std::mutex mutex;
+    size_t users{0}, capacity{0};
+    void* data{nullptr};
+
+    // Called while holding mutex. Release before growing to avoid a double peak.
+    void* reserve(size_t bytes) {
+        if (bytes > capacity) {
+            if (data) cuda_check(cudaFree(data));
+            data = nullptr;
+            capacity = 0;
+            void* allocated = nullptr;
+            cuda_check(cudaMalloc(&allocated, bytes));
+            data = allocated;
+            capacity = bytes;
+        }
+        return data;
+    }
+
+    // cudaMalloc aligns the base. Preserve the same alignment at each boundary.
+    static size_t next_offset(size_t start, size_t bytes) {
+        const size_t mask = 255;
+        require(bytes <= std::numeric_limits<size_t>::max() - start
+                && start + bytes <= std::numeric_limits<size_t>::max() - mask,
+                "Execution buffer size overflow");
+        return (start + bytes + mask) & ~mask;
+    }
+
+    void bind(IExecutionContext& context, size_t scratch, const size_t* counts, void** bindings) {
+        const auto first = next_offset(0, scratch);
+        const auto second = next_offset(first, counts[0] * sizeof(float));
+        const auto total = next_offset(second, counts[1] * sizeof(float));
+        auto* base = static_cast<unsigned char*>(reserve(total));
+        context.setDeviceMemory(base);
+        bindings[0] = base + first;
+        bindings[1] = base + second;
+    }
+
+    void release() {
+        if (--users == 0 && data) {
+            cudaFree(data);
+            data = nullptr;
+            capacity = 0;
+        }
+    }
+};
+ExecutionMemory shared_memory;
+
 class Session {
 public:
     std::unique_ptr<IRuntime> runtime;
@@ -47,8 +99,9 @@ public:
     int input{-1}, output{-1};
     size_t counts[2]{};
     void* buffers[2]{};
+    bool shared{false};
 
-    void initialize(const void* data, size_t size) {
+    void initialize(const void* data, size_t size, bool share_memory) {
         cuda_check(cudaSetDevice(0));
         // Match trtexec on JetPack 4. Only the system-provided registry is used.
         static const bool plugins_ready = initLibNvInferPlugins(&logger, "");
@@ -78,28 +131,58 @@ public:
             else output = i;
         }
         require(input >= 0 && output >= 0, "Expected one input and one output");
+        if (share_memory) {
+            std::lock_guard<std::mutex> lock(shared_memory.mutex);
+            ++shared_memory.users;
+            shared = true;
+        }
     }
 
     void run(const float* src, size_t nsrc, float* dst, size_t ndst) {
         require(nsrc == counts[input] && ndst == counts[output], "Host and engine tensor sizes differ");
         cuda_check(cudaSetDevice(0));
-        if (!context) context.reset(engine->createExecutionContext());
+        std::unique_lock<std::mutex> lock(shared_memory.mutex, std::defer_lock);
+        if (shared) lock.lock();
+        if (!context) context.reset(shared ? engine->createExecutionContextWithoutDeviceMemory()
+                                          : engine->createExecutionContext());
         require(bool(context), "Could not create inference context");
-        for (int i = 0; i < 2; ++i) {
-            if (!buffers[i]) cuda_check(cudaMalloc(&buffers[i], sizeof(float) * counts[i]));
+        void* borrowed[2]{};
+        if (shared) {
+            // A different engine may have grown the allocation since our last call.
+            shared_memory.bind(*context, engine->getDeviceMemorySize(), counts, borrowed);
+        } else {
+            for (int i = 0; i < 2; ++i) {
+                if (!buffers[i]) cuda_check(cudaMalloc(&buffers[i], sizeof(float) * counts[i]));
+            }
         }
-        cuda_check(cudaMemcpy(buffers[input], src, nsrc * sizeof(float), cudaMemcpyHostToDevice));
-        require(context->executeV2(buffers), error_text[0] ? error_text : "TensorRT executeV2 failed");
-        cuda_check(cudaMemcpy(dst, buffers[output], ndst * sizeof(float), cudaMemcpyDeviceToHost));
+        void** bindings = shared ? borrowed : buffers;
+        cuda_check(cudaMemcpy(bindings[input], src, nsrc * sizeof(float), cudaMemcpyHostToDevice));
+        require(context->executeV2(bindings), error_text[0] ? error_text : "TensorRT executeV2 failed");
+        cuda_check(cudaMemcpy(dst, bindings[output], ndst * sizeof(float), cudaMemcpyDeviceToHost));
     }
 
     ~Session() {
         cudaSetDevice(0);
+        std::unique_lock<std::mutex> lock(shared_memory.mutex, std::defer_lock);
+        if (shared) lock.lock();
         context.reset();
         for (auto ptr : buffers) if (ptr) cudaFree(ptr);
+        if (shared) shared_memory.release();
         // unique_ptr members destroy the engine before the runtime.
     }
 };
+
+void* open_session(const void* bytes, size_t size, bool shared) noexcept {
+    try {
+        error_text[0] = 0;
+        require(bytes && size, "Empty engine");
+        std::unique_ptr<Session> session(new Session);
+        session->initialize(bytes, size, shared);
+        return session.release();
+    } catch (const std::exception& e) { message(e.what()); }
+      catch (...) { message("Unknown engine initialization error"); }
+    return nullptr;
+}
 }
 
 extern "C" {
@@ -111,18 +194,8 @@ int bc_loaded_cuda() noexcept {
     return cudaRuntimeGetVersion(&version) == cudaSuccess ? version : 0;
 }
 const char* bc_error() noexcept { return error_text; }
-
-void* bc_open(const void* bytes, size_t size) noexcept {
-    try {
-        error_text[0] = 0;
-        require(bytes && size, "Empty engine");
-        std::unique_ptr<Session> session(new Session);
-        session->initialize(bytes, size);
-        return session.release();
-    } catch (const std::exception& e) { message(e.what()); }
-      catch (...) { message("Unknown engine initialization error"); }
-    return nullptr;
-}
+void* bc_open(const void* bytes, size_t size) noexcept { return open_session(bytes, size, false); }
+void* bc_open_shared(const void* bytes, size_t size) noexcept { return open_session(bytes, size, true); }
 
 int bc_binding(void* ptr, int is_input, char* name, size_t capacity, int32_t* shape) noexcept {
     auto session = static_cast<Session*>(ptr);

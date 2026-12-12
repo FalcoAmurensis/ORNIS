@@ -5,6 +5,7 @@
   const names = ["봄", "여름", "가을", "겨울"];
   const entries = new Map(data.entries.map((item) => [item.key, item]));
   const categories = [...new Set(data.entries.map((item) => item.category))];
+  const hasTreeVariants = Object.keys(data.treeVariants ?? {}).length > 0;
   const byId = (id) => document.getElementById(id);
   const make = (tag, cls) => {
     const el = document.createElement(tag);
@@ -218,9 +219,7 @@
       const art = frame(key, season);
       if (!art) return;
       const [ax, ay] = entries.get(key).anchor;
-      const cap =
-        season === "winter" &&
-        ["cherry_tree", "conifer_tree", "broadleaf_tree", "crevice_rock"].includes(key);
+      const cap = season === "winter" && (key.endsWith("_tree") || key === "crevice_rock");
       ctx.drawImage(
         cap ? withSnow(art) : art,
         Math.round(x - ax * scale),
@@ -275,10 +274,12 @@
       ].forEach(([x, dy]) => centered(layer, x + offset, shore(x) + dy));
     }
     place("broadleaf_tree", 3, 45, 2);
-    place("conifer_tree", 178, 39);
-    place("broadleaf_tree", 318, 47, 2);
+    place(entries.has("red_pine_tree") ? "red_pine_tree" : "conifer_tree", 178, 39);
+    if (entries.has("willow_tree")) place("willow_tree", 310, 65, 2);
+    else place("broadleaf_tree", 318, 47, 2);
     place("dense_scrub", 148, 46);
-    place("cherry_tree", 122, 54);
+    if (entries.has("maple_tree")) place("maple_tree", 127, 60);
+    else place("cherry_tree", 122, 54);
     place("cherry_tree", 64, 94, 2);
     place("fern_patch", 28, 81);
     place("reed_clump", 222, shore(222) + 4);
@@ -366,17 +367,19 @@
   }
   function renderCards() {
     const grid = byId("catalogue"),
-      category = byId("category").value;
+      category = byId("category").value,
+      treesOnly = category === "나무";
     const query = byId("filter").value.trim().toLowerCase();
     grid.replaceChildren();
     document.documentElement.style.setProperty("--min-card", zoom === 4 ? "238px" : "162px");
     let count = 0,
       tools = 0;
     for (const group of categories) {
-      if (category && category !== group) continue;
+      if (category && !treesOnly && category !== group) continue;
       const items = data.entries.filter(
         (item) =>
           item.category === group &&
+          (!treesOnly || item.key.endsWith("_tree")) &&
           [item.label, item.key, item.category, item.placement, ...item.birds]
             .join(" ")
             .toLowerCase()
@@ -384,7 +387,7 @@
       );
       if (!items.length) continue;
       const section = make("section", "group"),
-        title = write("h2", group),
+        title = write("h2", treesOnly ? "나무" : group),
         tiles = make("div", "tiles");
       title.append(write("span", String(items.length)));
       for (const item of items) {
@@ -402,7 +405,7 @@
       section.append(title, tiles);
       grid.append(section);
     }
-    byId("count").textContent = `월드 ${count} · 편집 도구 ${tools}`;
+    byId("count").textContent = treesOnly ? `나무 ${count}종` : `월드 ${count} · 편집 도구 ${tools}`;
     byId("empty").hidden = count + tools > 0;
     document.querySelectorAll("[data-zoom]").forEach((button) => {
       const active = Number(button.dataset.zoom) === zoom;
@@ -441,6 +444,10 @@
       button.append(preview, write("span", names[i]));
       button.addEventListener("click", () => setSeason(season));
       byId("seasons").append(button);
+    }
+    if (hasTreeVariants) {
+      byId("category").add(new Option("나무", "나무"));
+      if (location.hash === "#trees") byId("category").value = "나무";
     }
     categories.forEach((name) => byId("category").add(new Option(name, name)));
     byId("filter").addEventListener("input", renderCards);

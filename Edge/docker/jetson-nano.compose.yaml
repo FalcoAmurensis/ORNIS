@@ -1,0 +1,21 @@
+# Use with compose.jetson-trt.yaml and a dedicated Compose project.
+services:
+  edge:
+    image: birdcam-edge-trt82:nano-2gb
+    environment:
+      BIRDCAM_DEVICE_ID: ${BIRDCAM_DEVICE_ID:-ornis-nano-01}
+      # Limit per-thread heap arenas and nested CPU pools in both processes.
+      MALLOC_ARENA_MAX: "2"
+      OPENCV_FOR_THREADS_NUM: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+    volumes:
+      - type: bind
+        source: ./Edge/configs/jetson-nano-2gb.toml
+        target: /etc/birdcam/edge.toml
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: /tmp/argus_socket
+        target: /tmp/argus_socket
+        bind: {create_host_path: false}

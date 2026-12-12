@@ -1,0 +1,52 @@
+# Registry-managed Jetson Nano 2GB. Use the CSI Compose overlay for csi:0.
+# Select bird-detect-v0-onnx@0.1.1 and ornis-kd11001-onnx@1.0.0 in the dashboard.
+[device]
+id = "ornis-nano-01"
+
+[capture]
+source = "csi:0"
+width = 1280
+height = 720
+sample_fps = 2
+eof = "loop"
+max_retries = 3
+retry_interval_sec = 2
+
+[detector]
+precision = "fp32"
+
+[classifier]
+precision = "fp16"
+confidence_threshold = 0.7
+top_k = 3
+
+[observation]
+min_duration_sec = 1
+lost_timeout_sec = 3
+iou_threshold = 0.3
+
+[storage]
+database = "/var/lib/birdcam/observations.db"
+images = "/var/lib/birdcam/images"
+
+[sync]
+enabled = true
+retry_interval_sec = 10
+timeout_sec = 5
+batch_size = 8
+
+[deployment]
+enabled = true
+bootstrap = "registry"
+poll_interval_sec = 15
+activation_mode = "unload_first"
+cache = "/var/cache/birdcam/models"
+
+[runtime]
+profile = "nano_2gb"
+device = "tensorrt"
+tensorrt_build_on_load = true
+tensorrt_precision = "fp16"
+tensorrt_workspace_mib = 64
+# Prefer internal tactics. Only an exhausted tactic search allows the standard set.
+tensorrt_tactic_sources = "auto"
