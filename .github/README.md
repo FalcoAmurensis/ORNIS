@@ -6,7 +6,7 @@ ORNIS is an automated bird monitoring platform combining edge-based computer vis
 
 ORNIS currently identifies [50 bird species](../configs/species-50.json). The available data and computing resources limit how many species we can train the classifier to recognize. The model research below compares ways to train and deploy bird classifiers on resource-constrained devices.
 
-[한국어 사용 안내](../README.ko.md) · [Download the standalone Markdown file](../README.md?raw=1) · [Getting started](#getting-started) · [Model research and results](#ornis-model-research)
+[한국어 사용 안내](../README.ko.md) · [Download the standalone Markdown file](../README.md?raw=1) · [Getting started](#getting-started) · [Model Research](#ornis-model-research)
 
 ## Architecture
 
@@ -204,227 +204,122 @@ Training datasets, model weights, checkpoints, operational databases, and creden
 
 <a id="ornis-model-research" name="ornis-model-research"></a>
 
-## Model Research & Knowledge Distillation
+## Model Research
 
-The ORNIS experiments investigated how model architecture, knowledge distillation, and input resolution affect classification accuracy and inference cost on resource-constrained edge devices. The [model progress chart](#model-progress) compares training, accuracy and CPU time. The fixed test measures species classification on 4,451 photos. Evaluating the full camera pipeline also requires counting missed detections.
+**Once the camera detects a bird, how quickly and accurately can we identify it?** We established a training baseline, chose a backbone and trained it with predictions from a teacher model. We then pursued two goals within the same model family. Atto targeted lower CPU latency. Advanced knowledge distillation (KD) targeted higher accuracy at the same model size.
+
+### Baseline Selection
+
+We varied the number of training photos and how much of MobileNetV2 to fine-tune across 21 species. Validation favored fine-tuning the entire backbone with 1,200 photos per species. That model, trained on 25,200 photos, became **B0**.
 
 ### Backbone Selection
 
-The backbone study trained five classifiers at 224 × 224 with cross-entropy. MobileNetV2 (B0) was the baseline. ConvNeXt-Tiny (B1) had the highest mean Top-1 across three seeds and the lowest single-image latency on the test GPU.
+Keeping 1,200 photos per species brought the training set to 60,000. The 50-species studies share 4,455 validation photos and 4,451 test photos. We used **validation Macro-F1** to give each species equal weight during checkpoint selection. **Test Top-1** measures the share of photos classified correctly. Evaluating the camera pipeline also requires counting missed detections.
 
-| Backbone | Mean Top-1 | GMAC/image | Batch 1 p50 / p95 (ms) | Batch 32 images/s | Batch 32 peak GPU memory (MiB) |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| MobileNetV2 | 83.24% | 0.300 | 3.63 / 9.87 | 2,704.0 | 380.8 |
-| EfficientNet-B0 | 85.43% | 0.385 | 5.26 / 14.09 | 2,262.6 | 386.6 |
-| EfficientNet-B2 | 85.49% | 0.658 | 7.63 / 20.09 | 1,535.3 | 400.9 |
-| EfficientNet-B3 | 85.89% | 0.961 | 8.85 / 21.83 | 1,105.4 | 570.0 |
-| ConvNeXt-Tiny | 88.45% | 4.455 | 3.25 / 7.92 | 1,053.7 | 526.2 |
+We trained five backbones at 224 × 224 with cross-entropy (CE) and seeds 42, 43 and 44. **ConvNeXt-Tiny (B1)** led with a mean Top-1 of 88.45%, up 5.21 percentage points from MobileNetV2 retrained on 50 species (83.24%).
 
-GMAC counts billions of multiply–accumulate operations in convolutional and linear layers. The benchmark used the seed 42 checkpoints and 256 preprocessed images on an RTX 4070 SUPER. Timing covers the PyTorch FP32 forward pass. Peak memory counts allocated tensors.
+![Five backbones compared. Dots show training seeds, diamonds show means and bars show 95% intervals from resampling capture groups.](assets/readme/backbone-comparison.png)
 
-![Paired change in fixed-test Top-1 for four backbones relative to MobileNetV2](assets/readme/backbone-comparison.png)
+Five backbones compared. Dots show training seeds, diamonds show means and bars show 95% intervals from resampling capture groups.
 
-With cross-entropy training, ConvNeXt-Tiny gained an average of 5.21 percentage points over MobileNetV2 on the same 4,451 test photos. Each dot is one training seed (42, 43 or 44), the diamonds show the means, and the bars show 95% intervals from resampling capture groups.
+### Resolution & KD Experiment
 
-The separate **B2 candidate review** ranked the other four backbones by mean test Top-1. EfficientNet-B3 led that group but required 46.2% more multiply–accumulate operations per image than EfficientNet-B2 for a gain of 0.40 percentage points (95% interval −0.23 to +1.03).
+With BirdTrace (FastViT-MA36) as the teacher, we compared labels alone (KD00) with three additions to CE: logits (KD01), relationships between samples (KD02), or both (KD03). KD03 led on MobileNetV2 in validation. Would it also lead on B1 at either resolution?
 
-EfficientNet-B3 did not advance to distillation. The project’s B2 designation remains open. The `efficientnet-b2-ce-s42` package used to test model swaps takes its name from the EfficientNet-B2 architecture.
-
-### Knowledge Distillation
-
-BirdTrace (FastViT-MA36) is used as a teacher model for transferring classification knowledge to smaller student architectures. The initial experiments compared four training objectives.
-
-| Experiment | Training objective |
-|---|---|
-| KD00 | Cross-entropy baseline |
-| KD01 | Cross-entropy + logit distillation |
-| KD02 | Cross-entropy + relational distillation |
-| KD03 | Cross-entropy + logit and relational distillation |
-
-All four objectives use the ground-truth class labels. KD01 through KD03 add supervision from BirdTrace.
-
-![MobileNetV2 validation Macro-F1 by epoch and fixed-test scores for KD00 through KD03](assets/readme/initial-kd.png)
-
-For the 224 × 224 MobileNetV2 student, validation Macro-F1 selected KD03 (asterisk). On the fixed test, KD03 correctly classified 3,783 of 4,451 photos. KD01 had the highest test Top-1 with 3,789 correct.
-
-The B1 study repeated all four objectives at 224 × 224 and 384 × 384. The 384 × 384 logit student (`B1-384-KD01-s42`) had the highest validation Macro-F1. It classified 4,090 photos correctly (91.89%), up from 3,940 (88.52%) for the 224 × 224 cross-entropy baseline with the same seed. This student later served as a teacher for Atto.
-
-### ConvNeXt V2 Atto
-
-The Atto study tested how much of B1’s accuracy a smaller classifier could retain at a lower CPU cost. ConvNeXt V2 Atto has 3.4 million parameters, compared with 27.9 million for ConvNeXt-Tiny. All three Atto runs started from the same ImageNet weights (`convnextv2_atto.fcmae_ft_in1k`) and used 384 × 384 inputs, seed 42 and 24 epochs of classifier training with the backbone frozen.
-
-Z00 used ground-truth cross-entropy (CE) alone. Z01 and Z02 added logit distillation from different teachers, using CE + 0.5 × T² × KL(teacher ‖ student) at T = 2. Validation Macro-F1 selected the fine-tuning epoch for each run and **Z02** as the representative Atto model.
-
-Z02 classified 118 more photos correctly than Z00 (+2.65 percentage points, 95% interval +1.93 to +3.39) and 29 more than Z01 (+0.65 points, +0.02 to +1.27). It trailed its own Tiny teacher by 85 photos (1.91 points).
-
-### Model progress
-
-The three Atto runs share the same test set with two ConvNeXt-Tiny students and their teacher, BirdTrace. **KD11001** is the student selected by validation Macro-F1 in the [Advanced KD study](#advanced-knowledge-distillation). It finished two correct predictions behind BirdTrace. **Z02** was the strongest Atto student, with a median CPU inference time of 69.45 ms.
-
-![Validation curves, test Top-1, test Macro-F1 and CPU time for Atto, B1 Tiny, KD11001 and BirdTrace. Dashed arrows connect BirdTrace to Z01, B1 Tiny and KD11001, and B1 Tiny to Z02.](assets/readme/atto-comparison.png)
-
-Both test panels use the same 4,451 photos and percentage scale. Top-1 gives each photo equal weight. Macro-F1 averages the F1 scores of all 50 species, giving each species equal weight.
-
-Dashed arrows (`KD T->S`) point from teacher to student. BirdTrace taught Z01, B1 Tiny and KD11001 directly. B1 Tiny (`B1-384-KD01-s42`) then taught Z02. Z00 used labels alone. Open circles mark the selected checkpoints. The chart counts epochs from the start of training, while the table counts from the start of fine-tuning.
-
-| Model | Teacher | Selected epoch | Validation Macro-F1 | Correct / 4,451 | Test Top-1 | Test Macro-F1 |
-| --- | --- | ---: | ---: | ---: | ---: | ---: |
-| Z00 | None (CE only) | 11 | 87.98% | 3,887 | 87.33% | 87.10% |
-| Z01 | BirdTrace | 16 | 89.73% | 3,976 | 89.33% | 89.39% |
-| Z02 | B1 Tiny | 28 | 90.15% | 4,005 | 89.98% | 89.87% |
-| B1 Tiny | BirdTrace | 12 | 92.74% | 4,090 | 91.89% | 91.70% |
-| KD11001 | BirdTrace | 18 | 93.21% | 4,113 | 92.41% | 92.31% |
-| BirdTrace | — | — | — | 4,115 | 92.45% | 92.37% |
-
-#### CPU benchmark
-
-Each model ran in a separate process on one Intel Core i5-13600KF thread, with batch size 1, 16 warm-up calls and the same 256 test crops. KD11001 ran in a later session with the same benchmark and reproduced all 256 stored Top-1 predictions. The chart labels show median inference time for the forward pass. Gray segments show decoding and preprocessing separately. Peak resident memory (RSS) includes the runtime.
-
-| Model | CPU runtime | Inference p50 / p95 (ms) | Crops/s | Peak RSS (MiB) | Weights (MiB) |
-| --- | --- | ---: | ---: | ---: | ---: |
-| Z00 | PyTorch | 66.99 / 71.62 | 14.9 | 757.1 | 13.0 |
-| Z01 | PyTorch | 68.30 / 72.25 | 14.6 | 759.5 | 13.0 |
-| Z02 | PyTorch | 69.45 / 74.16 | 14.3 | 758.4 | 13.0 |
-| B1 Tiny | PyTorch | 254.57 / 260.46 | 3.9 | 859.0 | 106.3 |
-| KD11001 | PyTorch | 252.47 / 260.10 | 4.0 | 858.0 | 106.3 |
-| BirdTrace | ONNX Runtime | 458.74 / 468.20 | 2.2 | 466.6 | 212.1 |
-
-Z02 used 27.3% of its teacher’s median inference time and 12.2% of its weight storage. Peak RSS fell much less, from 859.0 to 758.4 MiB. These measurements apply to the host CPU. Performance on a Raspberry Pi Zero remains untested.
-
-### Advanced Knowledge Distillation
-
-A full factorial experiment evaluates four additional distillation techniques using an ImageNet-pretrained ConvNeXt-Tiny student at 384 × 384 resolution.
-
-| Method | Description |
-|---|---|
-| SDD | Scale-Decoupled Distillation using global and regional predictions |
-| CTKD | Curriculum Temperature Knowledge Distillation |
-| LS | Logit Standardization |
-| EA-KD | Entropy-based Adaptive Knowledge Distillation |
-
-All 16 combinations of the four techniques are evaluated alongside an independently trained cross-entropy control, resulting in 17 student configurations.
-
-#### Experimental Setup
-
-| Parameter | Configuration |
-|---|---|
-| Number of species | 50 |
-| Training images | 60,000 |
-| Validation images | 4,455 |
-| Test images | 4,451 |
-| Teacher | BirdTrace FastViT-MA36 |
-| Student | ConvNeXt-Tiny |
-| Student input resolution | 384 × 384 |
-| Initialization | ImageNet pretrained |
-| Advanced KD design | Full 2⁴ factorial |
-| Random seed | 42 |
-| Optimizer | AdamW |
-| Classifier head training (backbone frozen) | 24 epochs |
-| Fine-tuning | Up to 30 epochs |
-| Compute infrastructure | RunPod |
-| Training GPUs | RTX 5090, RTX PRO 4500 Blackwell |
-
-Checkpoints and the representative student model are selected using validation Macro-F1. Final comparisons are performed on a fixed test partition after model selection.
-
-![Validation Macro-F1 over head training and fine-tuning for all 17 students](assets/readme/advanced-kd-learning.png)
-
-The left panel covers 24 epochs of classifier-head training with the backbone frozen. The right panel follows fine-tuning. The highlighted lines show cross-entropy (CE), vanilla KD, CTKD and SDD + CTKD.
-
-#### Experimental Results
-
-The factorial study indicates that additional distillation techniques do not consistently improve classification performance. Their effectiveness depends on the combination of training objectives.
-
-| Configuration | Top-1 change vs. vanilla KD |
-|---|---:|
-| CTKD | +0.74 pp |
-| SDD + CTKD | +0.43 pp |
-| SDD + CTKD + LS + EA-KD | −1.21 pp |
-
-Validation Macro-F1 selected **KD11001** (SDD + CTKD). **KD01001** (CTKD alone) achieved the highest observed test accuracy, exceeding the BirdTrace teacher by 12 correctly classified images on the fixed test set.
-
-Across the factorial design, CTKD produced an average Top-1 effect of +0.24 percentage points, while Logit Standardization produced an average effect of −0.62 percentage points.
-
-These results suggest that improvements from individual distillation methods are not necessarily additive.
-
-![Fixed-test Top-1 and Macro-F1 for 17 students with BirdTrace Top-1 as a reference line](assets/readme/advanced-kd-test.png)
-
-Each row shows one student’s Top-1 and Macro-F1 on the same photos. The dotted line marks the teacher’s Top-1. On this test, KD11001 classified 108 more photos correctly than [Atto Z02](#convnext-v2-atto), a difference of 2.43 percentage points.
-
-| Model | Validation Macro-F1 | Correct / 4,451 | Test Top-1 | Test Macro-F1 |
+| B1 input · seed 42 | KD00 · CE | KD01 · Logits | KD02 · Relations | KD03 · Both |
 | --- | ---: | ---: | ---: | ---: |
-| Cross-entropy control | 90.38% | 4,042 | 90.81% | 90.68% |
-| Vanilla KD | 92.76% | 4,094 | 91.98% | 91.79% |
-| SDD + CTKD (validation-selected) | 93.21% | 4,113 | 92.41% | 92.31% |
-| CTKD (highest test Top-1) | 93.02% | 4,127 | 92.72% | 92.60% |
-| SDD + CTKD + LS + EA-KD | 90.63% | 4,040 | 90.77% | 90.63% |
-| BirdTrace (teacher) | — | 4,115 | 92.45% | 92.37% |
+| 224 × 224 | 88.52% | 90.27% | 88.81% | 90.36% |
+| 384 × 384 | 90.86% | **91.89%** | 90.63% | 91.69% |
 
-![Four main effects and eleven interactions on fixed-test Top-1 and Macro-F1](assets/readme/advanced-kd-effects.png)
+**Logit distillation at 384 × 384** led on both validation Macro-F1 and test Top-1. At seed 42, raising the resolution alone added 104 correct classifications. Adding logit distillation at that resolution gained another 46. The resulting student, `B1-384-KD01-s42`, became the teacher for Atto.
 
-Each main effect averages the change from enabling one technique across the eight settings of the other three. Interaction rows compare the eight positive-sign and eight negative-sign combinations. Bars show Top-1 change and diamonds show Macro-F1 change, both in percentage points.
+![Initial MobileNetV2 experiment. Validation selected KD03 (3,783 correct). KD01 led on the test set (3,789).](assets/readme/initial-kd.png)
 
-#### KD11001 linear probes
+Initial MobileNetV2 experiment. Validation selected KD03 (3,783 correct). KD01 led on the test set (3,789).
 
-Two follow-up runs changed how the classifier head learned while the backbone was frozen. KD11001-CE used only the labels. KD11001-Vanilla added BirdTrace logit distillation at T = 2. All three runs then fine-tuned the full model with CE + SDD + CTKD for up to 30 epochs, stopping after five epochs without a validation Macro-F1 improvement.
+### Atto Experiment
 
-| Run | Probe loss | Probe epochs | Fine-tuning epochs (selected) | Validation Macro-F1 | Test Top-1 (correct) | Test Macro-F1 |
-| --- | --- | ---: | ---: | ---: | ---: | ---: |
-| KD11001 | CE + SDD + CTKD | 24 | 23 (18) | 93.21% | 92.41% (4,113) | 92.31% |
-| KD11001-CE | CE | 7 | 17 (12) | 92.87% | 92.65% (4,124) | 92.52% |
-| KD11001-Vanilla | CE + logit KD | 7 | 19 (14) | 92.60% | 92.50% (4,117) | 92.38% |
+B1 has 27.9 million parameters. ConvNeXt V2 Atto has 3.4 million. We trained Atto from the same initial weights at 384 × 384 and varied the teacher.
 
-![Validation Macro-F1 for the three KD11001 training runs with open circles at the selected fine-tuning checkpoints](assets/readme/kd11001-probes.png)
+| Atto | Teacher | Correct | Test Top-1 |
+| --- | --- | ---: | ---: |
+| Z00 | None · CE | 3,887 | 87.33% |
+| Z01 | BirdTrace | 3,976 | 89.33% |
+| **Z02** | **B1 KD01** | **4,005** | **89.98%** |
 
-The original KD11001 retained the highest validation Macro-F1. Both follow-up probes stopped at epoch 7 under a 12-epoch limit with patience 3. The original ran on an RTX 5090, while the follow-ups used an RTX 4070 SUPER and a separately generated SDD cache. These differences limit how much of the result we can attribute to the probe loss alone.
+**Z02**, trained by B1, classified 29 more photos correctly than Z01 trained directly by BirdTrace. It gave up 85 correct predictions relative to B1 while cutting median CPU inference time from 254.57 ms to **69.45 ms**.
 
-### Evaluation and Statistical Analysis
+### Advanced KD
 
-The studies used the following metrics and comparisons.
+We returned to ConvNeXt-Tiny as the student and distilled directly from BirdTrace. We tested all 16 combinations of scale-decoupled distillation (SDD), curriculum temperature (CTKD), logit standardization (LS) and entropy-based adaptive distillation (EA-KD), plus a CE control.
 
-- Top-1 and Top-3 accuracy
-- Macro-F1 and balanced accuracy
-- Per-species recall and confusion matrices
-- Expected Calibration Error (ECE)
-- Negative Log-Likelihood (NLL)
-- Brier score
-- Paired prediction comparisons
-- Grouped bootstrap confidence intervals
-- Factorial main effects and interaction analysis
+| 384 × 384 · seed 42 | Validation Macro-F1 | Test Top-1 | Correct |
+| --- | ---: | ---: | ---: |
+| CE | 90.38% | 90.81% | 4,042 |
+| Vanilla KD | 92.76% | 91.98% | 4,094 |
+| KD11001 · SDD + CTKD | **93.21%** | 92.41% | 4,113 |
+| KD01001 · CTKD | 93.02% | **92.72%** | 4,127 |
+| SDD + CTKD + LS + EA-KD | 90.63% | 90.77% | 4,040 |
 
-The Atto, Advanced KD and linear probe comparisons use 10,000 paired bootstrap samples of the 3,248 capture groups. Resampling whole groups keeps related photos together. The intervals describe uncertainty from test-set composition. Each study used one training seed, so variation across training runs remains unmeasured.
+Validation selected **KD11001**, which finished two correct predictions behind its teacher. CTKD alone (KD01001) led on the test set. Combining all four methods cost 54 correct predictions relative to vanilla KD.
 
-On the same 4,451 photos, SDD + CTKD corrected 94 of vanilla KD’s errors and introduced 75 new errors. Its gain of 0.43 percentage points had a 95% interval of −0.16 to +1.00 when the 3,248 capture groups were resampled. For CTKD alone, 95 corrections and 62 new errors gave a gain of 0.74 points (95% interval +0.19 to +1.31).
+![Learning curves for all 17 students. We froze the backbone for 24 epochs and fine-tuned the full model for up to 30 more.](assets/readme/advanced-kd-learning.png)
 
-Compared with the original KD11001, the CE probe corrected 64 errors and introduced 53 (+11 correct, +0.25 points, 95% interval −0.21 to +0.73). The vanilla KD probe corrected 52 and introduced 48 (+4 correct, +0.09 points, −0.34 to +0.53). Both intervals include zero.
+Learning curves for all 17 students. We froze the backbone for 24 epochs and fine-tuned the full model for up to 30 more.
 
-### Inference and Deployment
+![Test results for all 17 students. The dotted line marks BirdTrace Top-1.](assets/readme/advanced-kd-test.png)
 
-Distillation methods are applied during training and do not introduce additional inference modules into the deployed student architecture.
+Test results for all 17 students. The dotted line marks BirdTrace Top-1.
 
-Selected models are evaluated for CPU and GPU execution, memory consumption, and compatibility with ONNX Runtime and TensorRT. The deployment pipeline is designed to support legacy NVIDIA Jetson hardware as well as general-purpose computing environments.
+![Main effects and interactions. Averaged over other settings, CTKD added 0.24 percentage points of Top-1 and LS cost 0.62.](assets/readme/advanced-kd-effects.png)
 
-![Eight B1 checkpoints, KD11001 and BirdTrace on an RTX 4070 SUPER. KD11001 achieved 92.41% Top-1, 3.15 ms median latency, 283.2 images/s and a 268 MiB increase in CUDA memory.](assets/readme/b1-inference-comparison.png)
+Main effects and interactions. Averaged over other settings, CTKD added 0.24 percentage points of Top-1 and LS cost 0.62.
 
-The B1 study measured eight ConvNeXt-Tiny checkpoints in PyTorch and BirdTrace in ONNX Runtime with CUDA. A later run used the same PyTorch benchmark for the original, validation-selected **KD11001**. It reproduced all 256 stored Top-1 predictions in each of five rounds.
+### KD Head Training
 
-Accuracy uses all 4,451 test photos. Each timed round cycled through the same 256 photos for at least three seconds on an RTX 4070 SUPER at FP32 and batch size 1. Timing covers the forward pass from GPU input to output logits. CUDA memory is the median peak increase over the pre-load baseline across three fresh processes.
+KD11001 used SDD and CTKD from the first stage, when the backbone was frozen. We tried CE alone and vanilla KD for that stage. All three runs used CE + SDD + CTKD for full fine-tuning.
 
-#### Jetson TX2 precision
+| Head training | Validation Macro-F1 | Test Top-1 | Change in correct predictions |
+| --- | ---: | ---: | ---: |
+| KD11001 | **93.21%** | 92.41% | — |
+| KD11001-CE | 92.87% | **92.65%** | +11 |
+| KD11001-Vanilla | 92.60% | 92.50% | +4 |
 
-The TX2 study ran the original KD11001 on TensorRT 8.2.1 at batch size 1. Accuracy covers all 4,451 test photos. Each mode processed the same 256 crops three times after 16 warm-up calls per process. The table measures classification from decoding an in-memory PNG through resizing, normalization, device transfers, inference and Top-3 output. Camera capture and detection are outside this timing window.
+Both variants scored lower on validation, and both 95% intervals for the test accuracy differences included zero. Head training duration, GPU and SDD cache also differed. We kept the original **KD11001** for device benchmarks.
 
-| Precision | Correct / 4,451 | Test Top-1 | Test Macro-F1 | Classification p50 / p95 (ms) | Crops/s |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| FP32 | 4,113 | 92.406% | 92.311% | 181.99 / 194.10 | 5.45 |
-| FP16 auto | 4,111 | 92.361% | 92.266% | 141.31 / 154.14 | 7.01 |
-| Mixed FP16/FP32 | 4,111 | 92.361% | 92.266% | 297.68 / 310.11 | 3.35 |
+![Validation curves. The original head trained for 24 epochs. Both follow-ups stopped after seven.](assets/readme/kd11001-probes.png)
 
-![Jetson TX2 mean time by processing stage and throughput for inference alone and full crop classification](assets/readme/kd11001-tx2-timing.png)
+Validation curves. The original head trained for 24 epochs. Both follow-ups stopped after seven.
 
-FP16 auto let TensorRT choose FP16 or FP32 kernels and reduced median classification time by 22.35% relative to FP32. Four Top-1 predictions changed, with two fewer correct. At a confidence threshold of 0.70, eight crops changed acceptance status.
+### Inference Benchmark
+
+| Model | Teacher | Test Top-1 | Median CPU time | Weights |
+| --- | --- | ---: | ---: | ---: |
+| Atto Z02 | B1 KD01 | 89.98% | 69.45 ms | 13.0 MiB |
+| B1 KD01 | BirdTrace | 91.89% | 254.57 ms | 106.3 MiB |
+| KD11001 | BirdTrace | 92.41% | 252.47 ms | 106.3 MiB |
+| BirdTrace | — | 92.45% | 458.74 ms | 212.1 MiB |
+
+**Atto Z02** was fastest on CPU. **KD11001** classified 23 more photos correctly than B1 KD01 at similar latency. We timed forward passes on the same 256 crops, one at a time on one i5-13600KF thread. Students ran in PyTorch and BirdTrace in ONNX Runtime.
+
+![Learning curves and CPU time. Dashed arrows connect teachers to students. Gray segments show decoding and preprocessing.](assets/readme/atto-comparison.png)
+
+Learning curves and CPU time. Dashed arrows connect teachers to students. Gray segments show decoding and preprocessing.
+
+![RTX 4070 SUPER comparison. KD11001 reached 283.2 images/s with a median FP32 forward pass of 3.15 ms at batch size 1.](assets/readme/b1-inference-comparison.png)
+
+RTX 4070 SUPER comparison. KD11001 reached 283.2 images/s with a median FP32 forward pass of 3.15 ms at batch size 1.
+
+### Jetson TX2 Benchmark
+
+On the TX2 we timed PNG decoding, preprocessing, transfers, inference and Top-3 output. Capture and detection were outside the timing window. KD11001 ran on TensorRT 8.2.1 at batch size 1, with 16 warm-ups and three passes over the same 256 crops.
+
+Letting TensorRT select FP16 kernels cut median classification time by 22.35%, from 181.99 to **141.31 ms**. Compared with FP32, this cost two correct predictions on 4,451 photos and changed acceptance for eight crops at a confidence threshold of 0.70.
+
+![Mean stage times and throughput by precision on Jetson TX2, comparing inference alone with full crop classification](assets/readme/kd11001-tx2-timing.png)
 
 ### Reproducibility
 
-The [50-species configuration](../configs/species-50.json) defines the class order. The archived studies are `b1-kd-resolution-factorial`, `atto-384` and `runpod-advanced-kd-50-s42`. The Atto and Advanced KD comparisons use matching photo IDs, capture groups and labels.
+The repository includes the [50-species class order](../configs/species-50.json) and [export tools](../src/tools/). Experiment scripts, data splits, teacher predictions and checkpoints are archived separately under `b1-kd-resolution-factorial`, `atto-384` and `runpod-advanced-kd-50-s42`.
 
-Reproducing these studies requires the separately archived experiment scripts, dataset splits, teacher predictions, and checkpoints. The [export utilities](../src/tools/) support model conversion and verification.
+For Atto, Advanced KD and the follow-ups, we computed 95% intervals from 10,000 paired bootstrap samples of 3,248 capture groups. Each study used one training seed, so the intervals reflect uncertainty from test composition only.
