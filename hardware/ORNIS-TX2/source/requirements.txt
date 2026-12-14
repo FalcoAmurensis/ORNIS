@@ -1,0 +1,9 @@
+cadquery==2.6.1
+cadquery-ocp==7.8.1.1.post1
+numpy==2.5.5
+scipy==1.18.1
+networkx==3.7
+lxml==6.1.1
+trimesh==5.2.5
+manifold3d==4.0.0
+ezdxf==1.4.5

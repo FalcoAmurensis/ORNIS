@@ -282,7 +282,7 @@ Teacher는 BirdTrace, Student는 ConvNeXt-Tiny로 고정. SDD(Scale-Decoupled Di
 | KD01001 · CTKD | 93.02% | **92.72%** | 4,127 |
 | SDD + CTKD + LS + EA-KD | 90.63% | 90.77% | 4,040 |
 
-검증 Macro-F1 기준 **KD11001** 선정. 테스트 정답 수는 BirdTrace보다 2장 적은 4,113장. 테스트 Top-1은 CTKD만 추가한 KD01001이 92.72%로 최고 기록. 네 기법을 모두 적용한 경우 Vanilla KD 대비 정답 54장 감소
+검증 Macro-F1 기준 **KD11001** 선정. 테스트 정답 수는 BirdTrace보다 2장 적은 4,113장. 초기 17개 모델 중 초기 17개 모델 중 테스트 Top-1은 CTKD만 추가한 KD01001이 92.72%로 최고 기록. 네 기법을 모두 적용한 경우 Vanilla KD 대비 정답 54장 감소
 
 ![Student 모델 17개의 학습 곡선 · 처음 24 epoch는 Classifier Head만 학습하고, 이후 최대 30 epoch 동안 전체 모델을 fine-tuning했습니다.](.github/assets/readme/advanced-kd-learning.png)
 
@@ -298,19 +298,43 @@ Student 17개의 테스트 결과. 점선은 BirdTrace의 Top-1
 
 ### KD Head Training
 
-KD11001의 Classifier Head 학습 단계에서 CE + SDD + CTKD를 CE 또는 Vanilla KD로 변경. 이후 전체 모델 fine-tuning에는 세 실험 모두 CE + SDD + CTKD 적용
+백본을 고정하고 분류기 헤드를 CE만으로 학습하거나 Vanilla KD(CE와 온도 2의 BirdTrace 로짓 증류)로 학습했다. 전체 미세조정에서는 각 기본형의 설정을 유지했다. 두 계열 모두 CE와 CTKD를 사용하고, KD11001 계열에만 SDD를 추가했다. 마지막 열은 같은 테스트 사진 4,451장에서 각 기본형 대비 정답 수 변화다.
 
-| Head 학습 | 검증 Macro-F1 | 테스트 Top-1 | 기존 대비 정답 수 |
-| --- | ---: | ---: | ---: |
-| KD11001 | **93.21%** | 92.41% | — |
-| KD11001-CE | 92.87% | **92.65%** | +11 |
-| KD11001-Vanilla | 92.60% | 92.50% | +4 |
+| 모델 | 검증 Macro-F1 | 테스트 Top-1 | 테스트 Macro-F1 | 정답 수 | 기본형 대비 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| KD11001 | **93.21%** | 92.41% | 92.31% | 4,113 | — |
+| KD11001-CE | 92.87% | 92.65% | 92.52% | 4,124 | +11 |
+| KD11001-Vanilla | 92.60% | 92.50% | 92.38% | 4,117 | +4 |
+| KD01001 | 93.02% | 92.72% | 92.60% | 4,127 | — |
+| KD01001-CE | 93.02% | 92.54% | 92.35% | 4,119 | −8 |
+| **KD01001-Vanilla** | 93.19% | **92.83%** | **92.70%** | **4,132** | +5 |
 
-두 후속 모델 모두 검증 Macro-F1 하락. 테스트 Top-1 차이의 95% 신뢰구간은 모두 0을 포함. Head 학습 기간과 GPU, SDD 캐시 차이를 고려해 기기별 성능 비교에는 기존 **KD11001** 유지
+**KD01001-Vanilla**가 테스트 두 지표에서 모두 1위를 기록했다. KD01001의 오답 41장을 바로잡고 36장을 새로 틀려 정답이 5장 늘었다. Vanilla KD는 KD11001에서도 정답이 4장 늘었다. CE는 KD11001에서 11장 늘고 KD01001에서 8장 줄었다.
 
-![세 실험의 검증 곡선 · 기존 모델은 Head를 24 epoch 학습했고 후속 실험은 모두 7 epoch에서 멈췄습니다.](.github/assets/readme/kd11001-probes.png)
+![KD01001 검증 곡선. 두 변형 모두 미세조정 13 epoch에서 최고점을 기록하고 18 epoch에서 종료했다.](.github/assets/readme/kd01001-probes.png)
 
-세 실험의 검증 곡선. Head 학습은 기존 모델 24 epoch, 후속 모델 모두 7 epoch에서 종료
+KD01001의 두 변형 모두 헤드 4 epoch와 미세조정 13 epoch를 선택했다. 빈 원은 선택한 체크포인트를 나타낸다.
+
+![KD11001 검증 곡선. 기본형의 검증 Macro-F1이 가장 높았다.](.github/assets/readme/kd11001-probes.png)
+
+검증 Macro-F1은 여섯 모델 중 KD11001이 가장 높았다. 두 기본형은 헤드를 24 epoch 학습했고, 네 변형은 모두 7 epoch에서 멈췄다.
+
+![기본형 대비 테스트 Top-1과 Macro-F1 변화. 네 변형 모두 두 지표의 95% 신뢰구간이 0을 포함한다.](.github/assets/readme/kd-probe-changes.png)
+
+KD01001-Vanilla의 Top-1은 **0.11%p** 올랐다. 그룹 부트스트랩 95% 신뢰구간은 −0.27~+0.50%p다. 단일 seed 결과이며 기본형과 변형의 GPU, 헤드 학습 기간이 다르고 KD11001 계열은 SDD 캐시도 달랐다. 모델 교체 전 독립 검증이 필요하다. 아래 Jetson TX2 측정값은 기존 **KD11001**에만 해당한다.
+
+### KD01001-Vanilla와 BirdTrace 비교
+
+같은 사진 4,451장을 50종 중 하나로 분류했을 때 **KD01001-Vanilla가 교사 BirdTrace보다 17장 더 맞혔다.** 학생만 맞힌 사진은 108장, 교사만 맞힌 사진은 91장이었다.
+
+| 모델 | 정답 수 | Top-1 | Macro-F1 | Top-3 | 최저 종별 재현율 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| BirdTrace | 4,115 | 92.45% | 92.37% | 95.80% | 58.89% |
+| KD01001-Vanilla | 4,132 | 92.83% | 92.70% | 96.25% | 84.44% |
+
+![BirdTrace 대비 학생 6개의 Top-1 차이와 KD01001-Vanilla의 정답 순증 17장에 대한 개똥지빠귀의 기여도](.github/assets/readme/kd01001-birdtrace.png)
+
+Top-1 차이는 +0.38%p였고 그룹 부트스트랩 95% 신뢰구간은 −0.23~+1.02%p였다. 결과를 종별로 나눠 보니 **개똥지빠귀 90장 중 KD01001-Vanilla는 80장, BirdTrace는 53장**을 맞혔다. 나머지 49종을 합치면 BirdTrace가 10장 더 맞혔다.
 
 ### Inference Benchmark
 
@@ -319,19 +343,18 @@ KD11001의 Classifier Head 학습 단계에서 CE + SDD + CTKD를 CE 또는 Vani
 | Atto Z02 | B1 KD01 | 89.98% | 69.45 ms | 13.0 MiB |
 | B1 KD01 | BirdTrace | 91.89% | 254.57 ms | 106.3 MiB |
 | KD11001 | BirdTrace | 92.41% | 252.47 ms | 106.3 MiB |
+| KD01001-Vanilla | BirdTrace | **92.83%** | 249.82 ms | 106.3 MiB |
 | BirdTrace | — | 92.45% | 458.74 ms | 212.1 MiB |
 
-CPU 추론 시간이 가장 짧은 모델은 **Atto Z02**. **KD11001**은 B1 KD01과 비슷한 추론 시간에 정답 수 23장 증가
+표에서 CPU 추론 시간이 가장 짧은 모델은 **Atto Z02**다. **KD01001-Vanilla**의 CPU 추론 시간 중앙값은 249.82ms로 KD11001의 252.47ms와 비슷했다. i5-13600KF 단일 스레드에서 같은 사진 256장을 한 장씩 처리했다. 학생 모델은 PyTorch, BirdTrace는 ONNX Runtime을 사용했다.
 
-i5-13600KF 단일 스레드에서 동일한 이미지 256장을 한 장씩 처리하며 forward pass 시간 측정. Student는 PyTorch, BirdTrace는 ONNX Runtime 사용
+![학생 모델의 검증 곡선과 모델별 테스트 Top-1, Macro-F1, CPU 추론 시간](.github/assets/readme/atto-comparison.png)
 
-![모델별 학습 곡선과 CPU 시간 · 점선 화살표는 Teacher에서 Student로 향합니다. 회색 구간은 디코딩과 전처리입니다.](.github/assets/readme/atto-comparison.png)
+점선 화살표는 교사에서 학생으로 향한다. KD01001-Vanilla는 8번째 epoch부터, 다른 학생은 25번째부터 전체 미세조정을 시작했다. CPU 막대의 회색 구간은 디코딩과 전처리이며 숫자는 추론 시간이다.
 
-모델별 학습 곡선과 CPU 시간. 점선 화살표는 Teacher → Student 관계, 회색 구간은 디코딩과 전처리 시간
+![RTX 4070 SUPER에서 측정한 모델별 Top-1, 추론 시간, 처리량과 GPU 메모리 증가량](.github/assets/readme/b1-inference-comparison.png)
 
-![RTX 4070 SUPER 비교 · KD11001의 FP32 batch size 1 기준 forward pass 중앙값은 3.15ms, 처리량은 초당 283.2장이었습니다.](.github/assets/readme/b1-inference-comparison.png)
-
-RTX 4070 SUPER에서 측정한 KD11001의 FP32 추론 성능. batch size 1 기준 forward pass 중앙값 3.15ms, 처리량 초당 283.2장
+RTX 4070 SUPER에서 **KD01001-Vanilla**의 FP32 배치 1 추론 시간 중앙값은 3.31ms, 처리량은 초당 268.8장이었다. 기존 모델과 같은 256장을 사용해 별도 세션에서 5회 측정했다.
 
 ### Jetson TX2 Benchmark
 

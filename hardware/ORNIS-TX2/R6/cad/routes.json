@@ -1,0 +1,76 @@
+{
+  "description": "Illustrative cable layout only, mm. Clearances include a conservative sampling deduction. Excludes slack, connector terminations, tolerances and cable restraints.",
+  "reference_diameters_mm": [
+    5.0,
+    1.13,
+    1.13
+  ],
+  "paths": {
+    "DC": {
+      "routed_centerline_mm": 196.88,
+      "min_bend_radius_approx_mm": 21.5,
+      "marker_clearance_mm": 81.02,
+      "lid_keeper_clearance_mm": 31.42,
+      "board_clearance_mm": 15.61,
+      "wall_clearance_mm": 2.42,
+      "other_post_clearance_mm": 16.39,
+      "length_to_K25_thread_mm": 187.88
+    },
+    "RF_A": {
+      "routed_centerline_mm": 134.49,
+      "min_bend_radius_approx_mm": 10.98,
+      "spare_nominal_mm": 8.81,
+      "spare_minimum_cable_mm": 6.81,
+      "switch_access_mm": 10.5,
+      "marker_clearance_mm": 0.96,
+      "lid_keeper_clearance_mm": 30.4,
+      "board_clearance_mm": 1.68,
+      "wall_clearance_mm": 0.31,
+      "gland_clearance_mm": 134.5,
+      "dc_plug_clearance_mm": 160.07
+    },
+    "RF_B": {
+      "routed_centerline_mm": 133.92,
+      "min_bend_radius_approx_mm": 8.42,
+      "spare_nominal_mm": 9.38,
+      "spare_minimum_cable_mm": 7.38,
+      "switch_access_mm": 24.92,
+      "marker_clearance_mm": 0.95,
+      "lid_keeper_clearance_mm": 25.17,
+      "board_clearance_mm": 2.6,
+      "wall_clearance_mm": 0.3,
+      "gland_clearance_mm": 80.77,
+      "dc_plug_clearance_mm": 163.89
+    }
+  },
+  "min_surface_spacing_mm": {
+    "DC_RF_A": 143.4,
+    "DC_RF_B": 99.15,
+    "RF_A_RF_B": 4.17
+  },
+  "mount_face_centres_XYZ_mm": [
+    [
+      -96,
+      -64.0,
+      55.0
+    ],
+    [
+      5.0,
+      105,
+      64.0
+    ]
+  ],
+  "nominal_centre_distance_mm": 197.09,
+  "coax": "Molex 146153-0150. Nominal 143.3 +/- 2 mm from feed edge to terminal centre (PS-1461530100 E2, p4). Verify current revision.",
+  "exclusions": "Terminal to first 5 mm at module cutout not in P2771 STEP. Both terminal positions inferred. Check plug, cooler access, extra length, strain relief and supplier minimum bend limit before bonding.",
+  "antenna_stock_bbox_separation_mm": {
+    "RF_A": {
+      "gap": 12.17,
+      "part": 1022
+    },
+    "RF_B": {
+      "gap": 30.51,
+      "part": 64
+    }
+  }
+}

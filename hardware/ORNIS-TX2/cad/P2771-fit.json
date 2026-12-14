@@ -1,0 +1,131 @@
+{
+  "reference": "https://developer.nvidia.com/downloads/jetson-tx2-developer-kit-p2771-3d-cad-step-model",
+  "source": "P2771_DevKit_3D_CAD_STEP_model.stp",
+  "sha256": "cd3cd864267b78b7b4a4ade1810ed7408be923214440be779cce8c4d66b2331c",
+  "transform": [
+    "Y - 90",
+    "90 - X",
+    "Z + 10.5"
+  ],
+  "retained_items": 1160,
+  "carrier_holes_XY_mm": [
+    [
+      -80.0125,
+      -78.7425
+    ],
+    [
+      -80.0125,
+      78.7375
+    ],
+    [
+      52.0675,
+      -78.7425
+    ],
+    [
+      74.9075,
+      78.7375
+    ]
+  ],
+  "bore_diameter_mm": 3.95,
+  "plate_size_mm": [
+    180,
+    180,
+    2.5
+  ],
+  "feet_bottom_Z_mm": 5.42,
+  "board_bottom_Z_mm": 24.4954,
+  "highest_Z_mm": 61.3444,
+  "S4_XYZ_mm": [
+    -78.0125,
+    27.7375,
+    31.7466
+  ],
+  "min_lid_reference_clearance_mm": 18.6556,
+  "seal_contact_mm2": {
+    "window": [
+      1361.28,
+      1361.28
+    ],
+    "lid": [
+      4425.53,
+      4425.53
+    ]
+  },
+  "common_volumes_mm3": {
+    "stock_0": 0,
+    "stock_1": 0,
+    "stock_2": 0,
+    "stock_3": 0,
+    "stock_4": 0,
+    "stock_5": 0,
+    "stock_27": 0,
+    "stock_63": 0,
+    "stock_1139": 0,
+    "stock_1150": 0,
+    "stock_1151": 0,
+    "stock_1152": 0,
+    "stock_1153": 0,
+    "stock_1154": 0,
+    "stock_1155": 0,
+    "stock_1156": 0,
+    "stock_1157": 0,
+    "stock_1158": 0,
+    "stock_1159": 0,
+    "plate_and_guides": 0,
+    "foot_sweep_1150": 0,
+    "foot_sweep_1151": 0,
+    "foot_sweep_1152": 0,
+    "foot_sweep_1153": 0,
+    "keeper_contact_0": 0,
+    "projection_1": 0,
+    "projection_2": 0,
+    "projection_3": 0,
+    "projection_4": 0,
+    "projection_27": 0,
+    "projection_360": 0,
+    "projection_1098": 0,
+    "projection_1139": 0,
+    "projection_1154": 0,
+    "projection_1155": 0,
+    "interior_sweep": 0,
+    "interior_lid": 0,
+    "keeper_play_0": 0,
+    "keeper_play_1": 0,
+    "keeper_play_2": 0,
+    "keeper_play_3": 0,
+    "access_switch": 0,
+    "switch_neighbor_1139": 0,
+    "power_gland": 0,
+    "gland_lid": 0,
+    "gland_sweep0": 0,
+    "external_antenna_0": 0,
+    "antenna_to_dc_0": 0,
+    "antenna_to_lid_0": 0,
+    "RF_flat_0": 0,
+    "RF_seat_0": 0,
+    "RF_nut_0": 0,
+    "RF_access_0": 0,
+    "external_antenna_1": 0,
+    "antenna_to_dc_1": 0,
+    "antenna_to_lid_1": 0,
+    "RF_flat_1": 0,
+    "RF_seat_1": 0,
+    "RF_nut_1": 0,
+    "RF_access_1": 0,
+    "camera_estimate": 0,
+    "camera_sweep": 0,
+    "FOV_80x54_0_body": 0,
+    "FOV_80x54_0_lock": 0,
+    "FOV_80x54_0_roof": 0,
+    "FOV_80x54_0_seal": 0,
+    "FOV_80x54_1_body": 0,
+    "FOV_80x54_1_lock": 0,
+    "FOV_80x54_1_roof": 0,
+    "FOV_80x54_1_seal": 0,
+    "FOV_80x54_2_body": 0,
+    "FOV_80x54_2_lock": 0,
+    "FOV_80x54_2_roof": 0,
+    "FOV_80x54_2_seal": 0
+  },
+  "scope": "Stock C02 reference. Camera and antennas estimated. FOV 80 x 54 deg from (-18,-79,39.4954). No physical tests of fit, seal force, temperature, radio or liquid ingress."
+}

@@ -1,0 +1,99 @@
+{
+  "description": "Illustrative pair of straight envelopes for existing ports, mm. Not a particular antenna or an RF approval.",
+  "assumptions": "P2771 C02 reference. Coupling fit and the two mating surfaces not tested. No boot beyond the first 24 mm. No play included except where stated. Sampled cable spacing subtracts 0.08 mm. Verify real parts and permissible bending.",
+  "connector_tip_x": 92.0875,
+  "envelope_x_range": [
+    87.9,
+    137.0
+  ],
+  "diameter": 11.0,
+  "unoccupied_wall_gap_from_port": 47.912499999999994,
+  "maximum_tested_projection": 44.912499999999994,
+  "remaining_wall_gap_with_0.65_shift": 2.3499999999999943,
+  "default_path_max_projections_for_dc_gap_mm": {
+    "0": 31.28,
+    "1": 29.67,
+    "2": 27.97
+  },
+  "pair_gap": 5.5,
+  "default_gap_at_29mm": 1.4084,
+  "default_at_44.9125mm": "collision with DC tail, both rods",
+  "low_path_parameters": {
+    "turn_down_from_horizontal_deg": 33,
+    "bend_radius": 21.5,
+    "dc_boot_diameter_length": [
+      11.8,
+      24.0
+    ],
+    "flexible_diameter": 5.0,
+    "centreline_length": 203.1996,
+    "xyz_samples": [
+      [
+        109.15,
+        -77.1625,
+        31.1704
+      ],
+      [
+        124.3528,
+        -71.8812,
+        27.7407
+      ],
+      [
+        130.65,
+        -59.1311,
+        19.4607
+      ],
+      [
+        130.65,
+        -47.4213,
+        15.9921
+      ],
+      [
+        130.65,
+        -8.7107,
+        24.496
+      ],
+      [
+        130.65,
+        30.0,
+        33.0
+      ],
+      [
+        118.825,
+        54.0,
+        33.0
+      ],
+      [
+        107.0,
+        78.0,
+        33.0
+      ],
+      [
+        107.0,
+        100.0,
+        33.0
+      ]
+    ]
+  },
+  "low_to_housing": 2.42,
+  "low_to_keepers": 31.42,
+  "low_to_antenna_markers": 81.0158,
+  "low_to_board": 15.6081,
+  "low_to_straight_pair": 2.9192,
+  "straight_1_boot": 2.1659,
+  "straight_1_board": 2.8125,
+  "straight_1_body_drop": 2.35,
+  "straight_1_roof_approach": 21.9933,
+  "straight_1_lock": 67.9216,
+  "straight_1_gland_M12": 158.3625,
+  "straight_1_gland_M16": 158.3625,
+  "straight_1_gland_K25": 149.3625,
+  "straight_2_boot": 18.159,
+  "straight_2_board": 2.8125,
+  "straight_2_body_drop": 2.35,
+  "straight_2_roof_approach": 35.3327,
+  "straight_2_lock": 79.9374,
+  "straight_2_gland_M12": 141.8625,
+  "straight_2_gland_M16": 141.8625,
+  "straight_2_gland_K25": 132.8625
+}

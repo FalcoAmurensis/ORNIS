@@ -1,0 +1,25 @@
+{
+  "note": "Inferred U.FL locations within RF recess, not provided as receptacles by P2771 STEP. Axial accessibility probe, not a tool recommendation or confirmation of access on actual unit.",
+  "approximate_terminals": [
+    {
+      "estimate": [
+        -34.5,
+        35.9,
+        36.65
+      ],
+      "XY_probe_D3_to_heatsink_mm3": 49.887585,
+      "XY_probe_D3_to_spreader_mm3": 0,
+      "plug_estimate_to_spreader_mm3": 0
+    },
+    {
+      "estimate": [
+        -34.5,
+        41.55,
+        36.65
+      ],
+      "XY_probe_D3_to_heatsink_mm3": 19.799098,
+      "XY_probe_D3_to_spreader_mm3": 0,
+      "plug_estimate_to_spreader_mm3": 0
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "notes": "Reference only. No actual radio connector geometry. Lead is a nominal clearance trajectory before slack. Gland is a keep-out volume. No mounting hardware or board. No print parts beyond 01..03.",
+  "route_lengths_mm": [
+    134.488,
+    133.925
+  ],
+  "common_volumes_mm3": {
+    "M12_wire_wall_0": 0,
+    "M12_wire_lid_0": 0,
+    "M12_wire_wall_1": 0,
+    "M12_wire_lid_1": 0,
+    "M16_wire_wall_0": 0,
+    "M16_wire_lid_0": 0,
+    "M16_wire_wall_1": 0,
+    "M16_wire_lid_1": 0,
+    "K25_wire_wall_0": 0,
+    "K25_wire_lid_0": 0,
+    "K25_wire_wall_1": 0,
+    "K25_wire_lid_1": 0
+  }
+}

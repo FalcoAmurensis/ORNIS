@@ -19,3 +19,8 @@ server_data/
 /Atlas/previews/
 /.local-archive/
 .env.*
+
+# Local eBird exports and redundant hardware bundles
+/ebd_*_rel*/
+/hardware/ORNIS-TX2/**/ORNIS_TX2_*_ALL.zip
+/hardware/ORNIS-TX2/R6-photos/ORNIS_TX2_R6_PHOTOS.zip

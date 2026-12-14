@@ -261,7 +261,7 @@ We returned to ConvNeXt-Tiny as the student and distilled directly from BirdTrac
 | KD01001 · CTKD | 93.02% | **92.72%** | 4,127 |
 | SDD + CTKD + LS + EA-KD | 90.63% | 90.77% | 4,040 |
 
-Validation selected **KD11001**, which finished two correct predictions behind its teacher. CTKD alone (KD01001) led on the test set. Combining all four methods cost 54 correct predictions relative to vanilla KD.
+Validation selected **KD11001**, which finished two correct predictions behind its teacher. CTKD alone (KD01001) led on the test set among the original 17 students. Combining all four methods cost 54 correct predictions relative to vanilla KD.
 
 ![Learning curves for all 17 students. We froze the backbone for 24 epochs and fine-tuned the full model for up to 30 more.](assets/readme/advanced-kd-learning.png)
 
@@ -277,19 +277,43 @@ Main effects and interactions. Averaged over other settings, CTKD added 0.24 per
 
 ### KD Head Training
 
-KD11001 used SDD and CTKD from the first stage, when the backbone was frozen. We tried CE alone and vanilla KD for that stage. All three runs used CE + SDD + CTKD for full fine-tuning.
+We froze the backbone and trained the classifier head with either CE alone or vanilla KD (CE plus BirdTrace logits at T = 2). For full fine-tuning, each variant used its original recipe with CE and CTKD. KD11001 also used SDD. The last column compares each variant with its own base model on the same 4,451 photos.
 
-| Head training | Validation Macro-F1 | Test Top-1 | Change in correct predictions |
-| --- | ---: | ---: | ---: |
-| KD11001 | **93.21%** | 92.41% | — |
-| KD11001-CE | 92.87% | **92.65%** | +11 |
-| KD11001-Vanilla | 92.60% | 92.50% | +4 |
+| Model | Validation Macro-F1 | Test Top-1 | Test Macro-F1 | Correct | Δ vs. base |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| KD11001 | **93.21%** | 92.41% | 92.31% | 4,113 | — |
+| KD11001-CE | 92.87% | 92.65% | 92.52% | 4,124 | +11 |
+| KD11001-Vanilla | 92.60% | 92.50% | 92.38% | 4,117 | +4 |
+| KD01001 | 93.02% | 92.72% | 92.60% | 4,127 | — |
+| KD01001-CE | 93.02% | 92.54% | 92.35% | 4,119 | −8 |
+| **KD01001-Vanilla** | 93.19% | **92.83%** | **92.70%** | **4,132** | +5 |
 
-Both variants scored lower on validation, and both 95% intervals for the test accuracy differences included zero. Head training duration, GPU and SDD cache also differed. We kept the original **KD11001** for device benchmarks.
+**KD01001-Vanilla** led on both test metrics. It corrected 41 errors and introduced 36, a net gain of five over KD01001. Vanilla KD also gained four correct predictions for KD11001. CE had opposite effects on the two models, gaining 11 for KD11001 and losing eight for KD01001.
 
-![Validation curves. The original head trained for 24 epochs. Both follow-ups stopped after seven.](assets/readme/kd11001-probes.png)
+![KD01001 validation curves. Both variants peaked at fine-tuning epoch 13 and stopped at 18.](assets/readme/kd01001-probes.png)
 
-Validation curves. The original head trained for 24 epochs. Both follow-ups stopped after seven.
+KD01001 variants selected head epoch 4 and fine-tuning epoch 13. Open circles mark the selected checkpoints.
+
+![KD11001 validation curves. The original model had the highest validation Macro-F1.](assets/readme/kd11001-probes.png)
+
+KD11001 retained the highest validation Macro-F1 across all six runs. Both original heads trained for 24 epochs. All four follow-ups stopped after seven.
+
+![Paired differences in test Top-1 and Macro-F1. All four comparisons with the corresponding base model include zero in both 95% intervals.](assets/readme/kd-probe-changes.png)
+
+The Top-1 gain for KD01001-Vanilla was **0.11 percentage points** (95% group bootstrap interval −0.27 to +0.50). These runs used one seed, different GPUs and different head training durations. The SDD cache also differed for KD11001. We will need independent validation before switching models. The Jetson TX2 measurements below cover **KD11001** only.
+
+### KD01001-Vanilla vs. BirdTrace
+
+On the same 4,451 photos with 50 possible species, **KD01001-Vanilla classified 17 more photos correctly** than its teacher. The student alone got 108 right and BirdTrace alone got 91 right.
+
+| Model | Correct | Top-1 | Macro-F1 | Top-3 | Lowest species recall |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| BirdTrace | 4,115 | 92.45% | 92.37% | 95.80% | 58.89% |
+| KD01001-Vanilla | 4,132 | 92.83% | 92.70% | 96.25% | 84.44% |
+
+![Top-1 differences for six students relative to BirdTrace and the contribution of Dusky Thrush to the 17-photo gain.](assets/readme/kd01001-birdtrace.png)
+
+The Top-1 difference was +0.38 percentage points (95% group bootstrap interval −0.23 to +1.02). A post hoc breakdown showed that KD01001-Vanilla identified **80 of 90 Dusky Thrush photos** correctly, compared with 53 for BirdTrace. Across the other 49 species, BirdTrace got 10 more photos right.
 
 ### Inference Benchmark
 
@@ -298,17 +322,18 @@ Validation curves. The original head trained for 24 epochs. Both follow-ups stop
 | Atto Z02 | B1 KD01 | 89.98% | 69.45 ms | 13.0 MiB |
 | B1 KD01 | BirdTrace | 91.89% | 254.57 ms | 106.3 MiB |
 | KD11001 | BirdTrace | 92.41% | 252.47 ms | 106.3 MiB |
+| KD01001-Vanilla | BirdTrace | **92.83%** | 249.82 ms | 106.3 MiB |
 | BirdTrace | — | 92.45% | 458.74 ms | 212.1 MiB |
 
-**Atto Z02** was fastest on CPU. **KD11001** classified 23 more photos correctly than B1 KD01 at similar latency. We timed forward passes on the same 256 crops, one at a time on one i5-13600KF thread. Students ran in PyTorch and BirdTrace in ONNX Runtime.
+**Atto Z02** was the fastest model in the table on CPU. **KD01001-Vanilla** had a median forward time of 249.82 ms, close to the 252.47 ms recorded for KD11001. We timed the same 256 crops, one at a time on one i5-13600KF thread. Students ran in PyTorch and BirdTrace in ONNX Runtime.
 
-![Learning curves and CPU time. Dashed arrows connect teachers to students. Gray segments show decoding and preprocessing.](assets/readme/atto-comparison.png)
+![Validation curves, test Top-1, Macro-F1 and median CPU inference time for the students and their teachers](assets/readme/atto-comparison.png)
 
-Learning curves and CPU time. Dashed arrows connect teachers to students. Gray segments show decoding and preprocessing.
+Dashed arrows connect teachers to students. Full fine-tuning began at epoch 8 for KD01001-Vanilla and epoch 25 for the other students. Gray segments show decoding and preprocessing. The CPU labels give inference time alone.
 
-![RTX 4070 SUPER comparison. KD11001 reached 283.2 images/s with a median FP32 forward pass of 3.15 ms at batch size 1.](assets/readme/b1-inference-comparison.png)
+![RTX 4070 SUPER comparison of test Top-1, latency, throughput and increase in device memory usage](assets/readme/b1-inference-comparison.png)
 
-RTX 4070 SUPER comparison. KD11001 reached 283.2 images/s with a median FP32 forward pass of 3.15 ms at batch size 1.
+On the RTX 4070 SUPER, **KD01001-Vanilla** reached 268.8 images/s with a median FP32 forward pass of 3.31 ms at batch size 1. We measured it in a separate session over five rounds using the same 256 crops.
 
 ### Jetson TX2 Benchmark
 

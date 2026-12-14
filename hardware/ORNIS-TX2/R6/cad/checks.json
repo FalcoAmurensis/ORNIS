@@ -1,0 +1,275 @@
+{
+  "rev": "Field R6",
+  "units": "mm",
+  "print": {
+    "01_body": {
+      "bounds_mm": [
+        296.0,
+        248.5,
+        80.0
+      ],
+      "triangles": 33208,
+      "volume_cm3": 697.001,
+      "closed": true,
+      "manifold": true,
+      "bodies": 1,
+      "min_triangle_mm2": 2.643e-05,
+      "quantity": 1
+    },
+    "02_lid": {
+      "bounds_mm": [
+        282.0,
+        262.282,
+        81.884
+      ],
+      "triangles": 23216,
+      "volume_cm3": 474.827,
+      "closed": true,
+      "manifold": true,
+      "bodies": 1,
+      "min_triangle_mm2": 6.314e-05,
+      "quantity": 1
+    },
+    "03_window_lock": {
+      "bounds_mm": [
+        109.8,
+        70.8,
+        10.25
+      ],
+      "triangles": 1016,
+      "volume_cm3": 20.96,
+      "closed": true,
+      "manifold": true,
+      "bodies": 1,
+      "min_triangle_mm2": 0.00050755,
+      "quantity": 1
+    }
+  },
+  "test_only": {
+    "A_tap_DC": {
+      "bounds_mm": [
+        136.0,
+        53.0,
+        14.0
+      ],
+      "triangles": 3140,
+      "volume_cm3": 30.962,
+      "closed": true,
+      "manifold": true,
+      "bodies": 1,
+      "min_triangle_mm2": 0.00014542
+    },
+    "B_track": {
+      "bounds_mm": [
+        26.0,
+        28.5,
+        80.0
+      ],
+      "triangles": 1310,
+      "volume_cm3": 36.313,
+      "closed": true,
+      "manifold": true,
+      "bodies": 1,
+      "min_triangle_mm2": 0.00012362
+    },
+    "C_key": {
+      "bounds_mm": [
+        14.9,
+        10.25,
+        70.8
+      ],
+      "triangles": 496,
+      "volume_cm3": 4.847,
+      "closed": true,
+      "manifold": true,
+      "bodies": 1,
+      "min_triangle_mm2": 0.00050805
+    }
+  },
+  "alternativeBodies": {
+    "M16": {
+      "bounds_mm": [
+        296.0,
+        248.5,
+        80.0
+      ],
+      "triangles": 33208,
+      "volume_cm3": 696.641,
+      "closed": true,
+      "manifold": true,
+      "bodies": 1,
+      "min_triangle_mm2": 2.643e-05
+    },
+    "K25": {
+      "bounds_mm": [
+        296.0,
+        248.5,
+        80.0
+      ],
+      "triangles": 33208,
+      "volume_cm3": 695.466,
+      "closed": true,
+      "manifold": true,
+      "bodies": 1,
+      "min_triangle_mm2": 2.643e-05
+    }
+  },
+  "defaultBody": "M12",
+  "common_volumes_mm3": {
+    "01_body__02_lid": 0,
+    "01_body__03_window_lock": 0,
+    "01_body__04_clear_PC_CUT": 0,
+    "01_body__05_lid_seal_CUT": 0,
+    "01_body__06_window_seal_CUT": 0,
+    "02_lid__03_window_lock": 0,
+    "02_lid__04_clear_PC_CUT": 0,
+    "02_lid__05_lid_seal_CUT": 0,
+    "02_lid__06_window_seal_CUT": 0,
+    "03_window_lock__04_clear_PC_CUT": 0,
+    "03_window_lock__05_lid_seal_CUT": 0,
+    "03_window_lock__06_window_seal_CUT": 0,
+    "04_clear_PC_CUT__05_lid_seal_CUT": 0,
+    "04_clear_PC_CUT__06_window_seal_CUT": 0,
+    "05_lid_seal_CUT__06_window_seal_CUT": 0,
+    "screw_clear0": 0,
+    "washer_seat0": 0,
+    "button_head0": 0,
+    "driver0": 0,
+    "pilot_0": 0,
+    "bolt_to_seal0": 0,
+    "screw_clear1": 0,
+    "washer_seat1": 0,
+    "button_head1": 0,
+    "driver1": 0,
+    "pilot_1": 0,
+    "bolt_to_seal1": 0,
+    "screw_clear2": 0,
+    "washer_seat2": 0,
+    "button_head2": 0,
+    "driver2": 0,
+    "pilot_2": 0,
+    "bolt_to_seal2": 0,
+    "screw_clear3": 0,
+    "washer_seat3": 0,
+    "button_head3": 0,
+    "driver3": 0,
+    "pilot_3": 0,
+    "bolt_to_seal3": 0,
+    "M4_0": 0,
+    "driver_M4_0": 0,
+    "M4_1": 0,
+    "driver_M4_1": 0,
+    "M4_2": 0,
+    "driver_M4_2": 0,
+    "M4_3": 0,
+    "driver_M4_3": 0,
+    "lid_path_0.5": 0,
+    "lid_path_3": 0,
+    "lid_path_9": 0,
+    "lid_path_12": 0,
+    "lid_path_29": 0,
+    "lid_path_51": 0,
+    "lid_path_69": 0,
+    "lid_path_80": 0,
+    "lid_path_110": 0,
+    "window_drop": 0,
+    "lock_slide_0.5": 0,
+    "lock_slide_1.0": 0,
+    "lock_slide_2.0": 0,
+    "lock_slide_4.0": 0,
+    "lock_slide_8.0": 0,
+    "lock_slide_12.0": 0,
+    "lock_slide_17.0": 0,
+    "lock_slide_21.0": 0,
+    "lock_slide_22.5": 0,
+    "lock_slide_30.0": 0,
+    "lock_slide_40.0": 0,
+    "lock_slide_45.0": 0,
+    "lock_slide_55.0": 0,
+    "lock_slide_65.0": 0,
+    "lock_slide_70.0": 0,
+    "lock_slide_80.0": 0,
+    "lock_slide_90.0": 0,
+    "handle_stop": 0
+  },
+  "hardware_centres_mm": {
+    "plate_Z": 10.5,
+    "pcb_Z": 24.4954,
+    "original_pcb_XY": [
+      [
+        -80.0125,
+        -78.7425
+      ],
+      [
+        52.0675,
+        -78.7425
+      ],
+      [
+        -80.0125,
+        78.7375
+      ],
+      [
+        74.9075,
+        78.7375
+      ]
+    ],
+    "lid_m3_XY": [
+      [
+        -83.0,
+        -107.5
+      ],
+      [
+        -83.0,
+        116.5
+      ],
+      [
+        127.0,
+        -107.5
+      ],
+      [
+        127.0,
+        116.5
+      ]
+    ],
+    "M4_XY": [
+      [
+        -118.0,
+        -65.0
+      ],
+      [
+        -118.0,
+        65.0
+      ],
+      [
+        162.0,
+        -65.0
+      ],
+      [
+        162.0,
+        65.0
+      ]
+    ],
+    "gland_XZ": [
+      107.0,
+      33.0
+    ],
+    "port_diameters": {
+      "M12": 12.3,
+      "M16": 16.3,
+      "K25": 25.3
+    },
+    "aerials_XYZ": [
+      [
+        -96,
+        -64.0,
+        55.0
+      ],
+      [
+        5.0,
+        105,
+        64.0
+      ]
+    ]
+  },
+  "scope": "Nominal geometry only. Tap after printing. No physical, fatigue, leak, cable flexibility, thermal or radio tests."
+}

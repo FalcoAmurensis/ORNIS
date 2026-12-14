@@ -1,0 +1,148 @@
+{
+  "antenna": "TE 2108792-1, 40 x 10 mm, MHF I, two required instead of Molex or Linx",
+  "centres_mm": [
+    [
+      -96.0,
+      -23.5,
+      65.0
+    ],
+    [
+      -40.0,
+      105.0,
+      64.0
+    ]
+  ],
+  "centre_separation_mm": 140.176,
+  "guide_offset_from_Molex_mm": [
+    [
+      0.0,
+      40.5,
+      10.0
+    ],
+    [
+      -45.0,
+      0.0,
+      0.0
+    ]
+  ],
+  "lead": "C-C-2108792. B = 120 nominal and W = 10. Budget 110 mm edge to plug minus 3 mm length tolerance = 107 mm before slack. Exit modelled 19.41 mm from left edge. Verify stock.",
+  "assumptions": "No actual cables or terminals measured. First five millimetres of each launch excluded against four simplified module bounds. Check length, bends, excess lead, orientation, fan lead, access and antenna isolation before bonding.",
+  "keepout": "TE datasheet p4, screen for conductive parts only. Extended both sides of each axis by 10 mm, 18 mm from inside wall. Plastic wall and dielectric features excluded. Own feed lead exempt.",
+  "common_volumes_mm3": {
+    "TE_A_body_pad": 0,
+    "TE_A_body_cable": 0,
+    "TE_A_cover_pad": 0,
+    "TE_A_cover_cable": 0,
+    "TE_A_zone_to_M12": 0,
+    "TE_A_zone_to_M16": 0,
+    "TE_A_zone_to_K25": 0,
+    "TE_A_zone_hardware_0": 0,
+    "TE_A_zone_hardware_1": 0,
+    "TE_A_zone_hardware_2": 0,
+    "TE_A_zone_hardware_3": 0,
+    "TE_A_zone_hardware_4": 0,
+    "TE_A_zone_hardware_5": 0,
+    "TE_A_zone_hardware_6": 0,
+    "TE_A_zone_hardware_7": 0,
+    "TE_B_body_pad": 0,
+    "TE_B_body_cable": 0,
+    "TE_B_cover_pad": 0,
+    "TE_B_cover_cable": 0,
+    "TE_B_zone_to_M12": 0,
+    "TE_B_zone_to_M16": 0,
+    "TE_B_zone_to_K25": 0,
+    "TE_B_zone_hardware_0": 0,
+    "TE_B_zone_hardware_1": 0,
+    "TE_B_zone_hardware_2": 0,
+    "TE_B_zone_hardware_3": 0,
+    "TE_B_zone_hardware_4": 0,
+    "TE_B_zone_hardware_5": 0,
+    "TE_B_zone_hardware_6": 0,
+    "TE_B_zone_hardware_7": 0,
+    "TE_A_other_lead": 0,
+    "TE_B_other_lead": 0,
+    "coax_pair": 0,
+    "zones_separation": 0
+  },
+  "paths": {
+    "TE_A": {
+      "route_length_mm": 101.443,
+      "spare_of_107_mm": 5.557,
+      "estimated_minimum_bend_radius_mm": 9.752,
+      "cable_to_wall_mm": 0.305,
+      "cable_to_board_mm": 1.741,
+      "cable_to_lid_foot_mm": 54.753,
+      "cable_to_switch_access_mm": 9.724,
+      "conductor_zone_to_board_bounds_mm": 2.234,
+      "conductor_zone_to_DC_cable_mm": 186.997,
+      "pad_envelope_to_board_bounds_mm": 11.234,
+      "conductor_zone_to_board_with_play_mm": 1.584,
+      "cable_to_DC_mm": 143.405
+    },
+    "TE_B": {
+      "route_length_mm": 102.014,
+      "spare_of_107_mm": 4.986,
+      "estimated_minimum_bend_radius_mm": 10.315,
+      "cable_to_wall_mm": 0.305,
+      "cable_to_board_mm": 2.528,
+      "cable_to_lid_foot_mm": 19.65,
+      "cable_to_switch_access_mm": 21.76,
+      "conductor_zone_to_board_bounds_mm": 15.21,
+      "conductor_zone_to_DC_cable_mm": 115.509,
+      "pad_envelope_to_board_bounds_mm": 28.884,
+      "conductor_zone_to_board_with_play_mm": 14.245,
+      "cable_to_DC_mm": 142.146
+    }
+  },
+  "mounting_mm": [
+    {
+      "centre": [
+        -96.0,
+        -23.5,
+        65.0
+      ],
+      "keepout": [
+        [
+          -96.0,
+          -53.5,
+          50.0
+        ],
+        [
+          -78.0,
+          6.5,
+          80.0
+        ]
+      ],
+      "feed_edge": [
+        -95.05,
+        -24.09,
+        60.0
+      ]
+    },
+    {
+      "centre": [
+        -40.0,
+        105.0,
+        64.0
+      ],
+      "keepout": [
+        [
+          -70.0,
+          87.0,
+          49.0
+        ],
+        [
+          -10.0,
+          105.0,
+          79.0
+        ]
+      ],
+      "feed_edge": [
+        -40.59,
+        104.05,
+        59.0
+      ]
+    }
+  ],
+  "minimum_coax_separation_mm": 4.092
+}

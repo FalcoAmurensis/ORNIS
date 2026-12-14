@@ -1,0 +1,41 @@
+{
+  "description": "Illustrative cable layout only, mm. Clearances include a conservative sampling deduction. Excludes slack, connector terminations, tolerances and cable restraints.",
+  "reference_diameters_mm": [
+    5.0,
+    2.5,
+    2.5
+  ],
+  "paths": {
+    "DC": {
+      "routed_centerline_mm": 187.88,
+      "min_bend_radius_approx_mm": 21.5,
+      "lid_keeper_clearance_mm": 31.42,
+      "board_clearance_mm": 15.61,
+      "wall_clearance_mm": 6.77,
+      "other_plug_clearance_mm": 7.76
+    },
+    "RF_A": {
+      "routed_centerline_mm": 367.39,
+      "min_bend_radius_approx_mm": 16.0,
+      "lid_keeper_clearance_mm": 3.82,
+      "board_clearance_mm": 2.52,
+      "wall_clearance_mm": 2.17,
+      "gland_clearance_mm": 13.41,
+      "other_plug_clearance_mm": 6.34
+    },
+    "RF_B": {
+      "routed_centerline_mm": 239.09,
+      "min_bend_radius_approx_mm": 14.5,
+      "lid_keeper_clearance_mm": 13.32,
+      "board_clearance_mm": 1.6,
+      "wall_clearance_mm": 2.17,
+      "gland_clearance_mm": 18.62,
+      "other_plug_clearance_mm": 9.92
+    }
+  },
+  "min_surface_spacing_mm": {
+    "DC_RF_A": 4.31,
+    "DC_RF_B": 9.53,
+    "RF_A_RF_B": 3.41
+  }
+}
