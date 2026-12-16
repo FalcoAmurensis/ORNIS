@@ -20,7 +20,10 @@ server_data/
 /.local-archive/
 .env.*
 
-# Local eBird exports and redundant hardware bundles
+# Local eBird exports
 /ebd_*_rel*/
-/hardware/ORNIS-TX2/**/ORNIS_TX2_*_ALL.zip
-/hardware/ORNIS-TX2/R6-photos/ORNIS_TX2_R6_PHOTOS.zip
+
+# Local ORNIS TX2 enclosure files, assembly guide and fabrication attributes
+/hardware/ORNIS-TX2/
+/hardware/README.md
+/hardware/.gitattributes
